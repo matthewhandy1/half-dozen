@@ -282,9 +282,74 @@ app.post("/api/auth/logout", (req, res) => {
   });
 });
 
+// Contact form: clean the submission before it is emailed
+const escapeHtml = (s: string) =>
+  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+
+const EMAIL_RE = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
+
+const buildContactEmail = (body: any): { error: string } | { subject: string; html: string; text: string; replyTo: string } => {
+  const clean = (v: unknown, max: number) =>
+    (typeof v === "string" ? v : "")
+      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "") // control characters
+      .trim()
+      .slice(0, max);
+  const name = clean(body?.name, 100).replace(/[\r\n]+/g, " ");
+  const email = clean(body?.email, 254);
+  const message = clean(body?.message, 5000);
+
+  if (!EMAIL_RE.test(email)) return { error: "Please enter a valid email address." };
+  if (!message) return { error: "Please enter a message." };
+
+  return {
+    subject: `Contact Form: ${name || "New Submission"}`,
+    replyTo: email,
+    html: `
+        <h1>New Contact Form Submission</h1>
+        <p><strong>Name:</strong> ${name ? escapeHtml(name) : "Not provided"}</p>
+        <p><strong>Email:</strong> ${escapeHtml(email)}</p>
+        <p><strong>Message:</strong></p>
+        <p style="white-space: pre-wrap">${escapeHtml(message)}</p>
+      `,
+    text: `Name: ${name || "Not provided"}\nEmail: ${email}\n\nMessage:\n${message}`,
+  };
+};
+
+// Delete the logged-in user's account and everything stored for it
+app.post("/api/auth/delete-account", authLimiter, requireAuth, async (req, res) => {
+  const userId = req.session.userId!;
+  const { password } = req.body || {};
+  if (!password) return res.status(400).json({ error: "Please enter your password to confirm." });
+
+  const client = await db.connect();
+  try {
+    const result = await client.sql`SELECT password FROM users WHERE id = ${userId}`;
+    const user = result.rows[0];
+    if (!user) return res.status(404).json({ error: "Account not found" });
+    if (!user.password || !(await bcrypt.compare(password, user.password))) {
+      return res.status(401).json({ error: "Incorrect password" });
+    }
+
+    await client.sql`BEGIN`;
+    await client.sql`DELETE FROM sync_data WHERE user_id = ${userId}`;
+    await client.sql`DELETE FROM "session" WHERE sess->>'userId' = ${String(userId)}`;
+    await client.sql`DELETE FROM users WHERE id = ${userId}`;
+    await client.sql`COMMIT`;
+
+    console.log(`Account ${userId} deleted at user request`);
+    req.session.destroy(() => res.json({ success: true }));
+  } catch (error) {
+    await client.sql`ROLLBACK`.catch(() => {});
+    console.error("Delete account error:", error);
+    res.status(500).json({ error: "Failed to delete account" });
+  } finally {
+    client.release();
+  }
+});
+
 // API Routes
 app.post("/api/contact", contactLimiter, async (req, res) => {
-  const { name, email, message, website } = req.body;
+  const { website } = req.body;
 
   // Honeypot check
   if (website) {
@@ -299,21 +364,19 @@ app.post("/api/contact", contactLimiter, async (req, res) => {
     return res.status(500).json({ error: "Email service not configured" });
   }
 
+  const built = buildContactEmail(req.body);
+  if ("error" in built) return res.status(400).json({ error: built.error });
+
   const resend = new Resend(resendKey);
 
   try {
     const { data, error } = await resend.emails.send({
       from: "Half Dozen Contact <info@halfdozen.ca>",
       to: ["info@halfdozen.ca"],
-      subject: `Contact Form: ${name || "New Submission"}`,
-      replyTo: email,
-      html: `
-        <h1>New Contact Form Submission</h1>
-        <p><strong>Name:</strong> ${name || "Not provided"}</p>
-        <p><strong>Email:</strong> ${email}</p>
-        <p><strong>Message:</strong></p>
-        <p>${message}</p>
-      `,
+      subject: built.subject,
+      replyTo: built.replyTo,
+      html: built.html,
+      text: built.text,
     });
 
     if (error) {

@@ -97,6 +97,30 @@ export const VaultModal: React.FC<VaultModalProps> = (props) => {
     avatar: props.profile.avatar 
   });
   const [copySuccess, setCopySuccess] = useState(false);
+  const [showDeleteAccount, setShowDeleteAccount] = useState(false);
+  const [deletePassword, setDeletePassword] = useState('');
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [isDeletingAccount, setIsDeletingAccount] = useState(false);
+
+  const handleDeleteAccount = async () => {
+    setIsDeletingAccount(true);
+    setDeleteError(null);
+    try {
+      const res = await fetch('/api/auth/delete-account', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: deletePassword }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Failed to delete account');
+      ['half-dozen-sync-id', 'half-dozen-teams', 'half-dozen-box', 'half-dozen-enemy-teams', 'half-dozen-profile']
+        .forEach(k => localStorage.removeItem(k));
+      window.location.reload();
+    } catch (e: any) {
+      setDeleteError(e.message);
+      setIsDeletingAccount(false);
+    }
+  };
   const [importKey, setImportKey] = useState('');
   const [addingToSlot, setAddingToSlot] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -492,7 +516,7 @@ export const VaultModal: React.FC<VaultModalProps> = (props) => {
                       <input className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-[10px] font-mono text-indigo-300 outline-none" placeholder="Paste Backup Key..." value={importKey} onChange={e => setImportKey(e.target.value)} />
                       <button onClick={handleImport} disabled={!importKey || isProcessing} className="w-full py-4 bg-indigo-600 text-white rounded-2xl font-black uppercase text-[10px] sm:text-xs shadow-lg transition-all flex items-center justify-center gap-2">{isProcessing ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />} Restore All Data</button>
                     </div>
-                    {props.onLogout && (
+                    {props.onLogout && props.auth?.user && (
                       <div className="bg-slate-950 p-6 rounded-3xl border border-slate-800 space-y-4 shadow-xl md:col-span-2">
                         <h4 className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Account Management</h4>
                         <div className="grid grid-cols-1 gap-4">
@@ -507,6 +531,45 @@ export const VaultModal: React.FC<VaultModalProps> = (props) => {
                           >
                             Sign Out of Architect Account
                           </button>
+                          {!showDeleteAccount ? (
+                            <button
+                              onClick={() => { setShowDeleteAccount(true); setDeleteError(null); }}
+                              className="w-full py-3 text-slate-500 hover:text-red-400 font-black uppercase text-[10px] transition-all"
+                            >
+                              Delete my account
+                            </button>
+                          ) : (
+                            <div className="p-4 rounded-2xl border border-red-500/30 bg-red-950/20 space-y-3">
+                              <p className="text-[10px] sm:text-xs text-red-300 font-bold leading-relaxed">
+                                This permanently deletes your account and all teams, box Pokémon and rivals saved to it. This can't be undone.
+                              </p>
+                              <input
+                                type="password"
+                                autoComplete="current-password"
+                                className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 outline-none focus:border-red-500/50"
+                                placeholder="Enter your password to confirm"
+                                value={deletePassword}
+                                onChange={e => setDeletePassword(e.target.value)}
+                              />
+                              {deleteError && <p className="text-[10px] text-red-400 font-bold">{deleteError}</p>}
+                              <div className="grid grid-cols-2 gap-3">
+                                <button
+                                  onClick={() => { setShowDeleteAccount(false); setDeletePassword(''); setDeleteError(null); }}
+                                  disabled={isDeletingAccount}
+                                  className="py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl font-black uppercase text-[10px] transition-all"
+                                >
+                                  Cancel
+                                </button>
+                                <button
+                                  onClick={handleDeleteAccount}
+                                  disabled={!deletePassword || isDeletingAccount}
+                                  className="py-3 bg-red-600 hover:bg-red-500 disabled:opacity-50 text-white rounded-xl font-black uppercase text-[10px] transition-all flex items-center justify-center gap-2"
+                                >
+                                  {isDeletingAccount && <Loader2 className="w-3 h-3 animate-spin" />} Delete forever
+                                </button>
+                              </div>
+                            </div>
+                          )}
                         </div>
                       </div>
                     )}
