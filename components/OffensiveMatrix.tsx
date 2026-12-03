@@ -20,7 +20,7 @@ const OFFENSIVE_ARCHETYPES: Record<string, { pokemon: string; types: string[]; i
   'fairy-fighting': { pokemon: 'Iron Valiant', types: ['fairy', 'fighting'], id: 'iron-valiant' },
 };
 
-export const OffensiveMatrix: React.FC<OffensiveMatrixProps> = ({ team, generation, onReplace }) => {
+const OffensiveMatrixView: React.FC<OffensiveMatrixProps> = ({ team, generation, onReplace }) => {
   const [hoveredType, setHoveredType] = useState<string | null>(null);
   const [isReplacing, setIsReplacing] = useState(false);
   const chart = getChartForGen(generation);
@@ -90,7 +90,7 @@ export const OffensiveMatrix: React.FC<OffensiveMatrixProps> = ({ team, generati
                 <th className="h-10 border border-slate-800 bg-slate-950 text-slate-600 text-[6px] sm:text-[9px] uppercase font-black w-[15%] sm:w-16">Defender</th>
                 {team.map((p, i) => (
                   <th key={i} className="h-10 border border-slate-800 bg-slate-950 w-[8%] sm:w-12">
-                    {p ? <img src={p.sprite} className="w-5 h-5 sm:w-8 sm:h-8 object-contain mx-auto" /> : <span className="text-[6px] text-slate-800">{i+1}</span>}
+                    {p ? <img loading="lazy" decoding="async" alt="" src={p.sprite} className="w-5 h-5 sm:w-8 sm:h-8 object-contain mx-auto" /> : <span className="text-[6px] text-slate-800">{i+1}</span>}
                   </th>
                 ))}
                 <th className="h-10 border border-slate-800 bg-slate-950 text-emerald-400/60 text-[6px] sm:text-[8px] uppercase font-black w-[8%] sm:w-12 italic">SE</th>
@@ -132,3 +132,6 @@ export const OffensiveMatrix: React.FC<OffensiveMatrixProps> = ({ team, generati
     </div>
   );
 };
+
+// Redraws only when its own props change, not on every change elsewhere in the app
+export const OffensiveMatrix = React.memo(OffensiveMatrixView);

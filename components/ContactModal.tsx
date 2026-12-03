@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { notify } from './Notice';
+import { Modal } from './Modal';
 import { X, Send, Mail, User, MessageSquare, CheckCircle2, Loader2 } from 'lucide-react';
 
 interface ContactModalProps {
@@ -38,20 +40,20 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) =
       setFormData({ name: '', email: '', message: '', website: '' });
     } catch (error: any) {
       console.error("Contact form error:", error);
-      alert(`Error: ${error.message}`);
+      notify(error.message || "Your message couldn't be sent. Please try again.");
       setStatus('error');
     }
   };
 
   return (
-    <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4 sm:p-6 bg-slate-950/95 backdrop-blur-xl animate-in fade-in duration-200">
+    <Modal label="Contact" onClose={onClose} className="fixed inset-0 z-[1000] flex items-center justify-center p-4 sm:p-6 bg-slate-950/95 backdrop-blur-xl animate-in fade-in duration-200">
       <div className="bg-slate-900 border border-slate-700 rounded-[2rem] sm:rounded-[3rem] shadow-2xl w-full max-w-lg overflow-hidden animate-in zoom-in-95 duration-300 relative">
         <div className="p-6 sm:p-10 border-b border-slate-800 flex items-center justify-between bg-slate-900/80 backdrop-blur-lg">
           <div>
             <h2 className="text-xl sm:text-2xl font-black text-white italic tracking-tighter uppercase leading-none">Contact Support</h2>
             <p className="text-[8px] sm:text-[10px] text-slate-500 font-bold uppercase tracking-widest mt-1">Send us a message</p>
           </div>
-          <button onClick={onClose} className="p-2 bg-slate-800 text-white rounded-xl hover:bg-slate-700 transition-colors">
+          <button aria-label="Close" onClick={onClose} className="p-2 bg-slate-800 text-white rounded-xl hover:bg-slate-700 transition-colors">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -150,6 +152,6 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) =
           )}
         </div>
       </div>
-    </div>
+    </Modal>
   );
 };

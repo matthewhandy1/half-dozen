@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect, useRef } from 'react';
+import { Modal } from './Modal';
 import { PokemonData, MoveDetails, SelectedMove } from '../types';
 import { POKEMON_TYPES, TYPE_COLORS } from '../constants';
 import { Search, X, Edit3, Disc, Check, Settings2, Zap, ShieldCheck, Trash2, PackagePlus, Info, Fingerprint, Save, Loader2, LayoutGrid, ArrowUpCircle } from 'lucide-react';
@@ -25,7 +26,7 @@ const INFLUENTIAL_ABILITIES = [
   'well-baked-body', 'wind-rider', 'purifying-salt', 'heatproof'
 ];
 
-export const PokemonCard: React.FC<PokemonCardProps> = ({ 
+const PokemonCardView: React.FC<PokemonCardProps> = ({ 
   index, pokemon, onSelect, onSaveToBox, pokemonList, allMovesList, generation 
 }) => {
   const [isPickerOpen, setIsPickerOpen] = useState(false);
@@ -155,7 +156,7 @@ export const PokemonCard: React.FC<PokemonCardProps> = ({
                   <ControlTooltip text="Save to Box" />
                 </div>
               </div>
-              <div className="hidden lg:flex absolute top-4 right-4 z-20"><button onClick={(e) => { e.stopPropagation(); onSelect(index, null); }} className="p-2 rounded-xl bg-slate-800/60 text-slate-400 hover:text-red-400 transition-all"><X className="w-3.5 h-3.5" /></button></div>
+              <div className="hidden lg:flex absolute top-4 right-4 z-20"><button aria-label="Remove Pokemon" onClick={(e) => { e.stopPropagation(); onSelect(index, null); }} className="p-2 rounded-xl bg-slate-800/60 text-slate-400 hover:text-red-400 transition-all"><X className="w-3.5 h-3.5" /></button></div>
 
               <div className={`relative w-16 h-16 sm:w-18 lg:w-20 transition-transform duration-500 flex items-center justify-center`}>
                 <img src={pokemon.sprite} alt={pokemon.name} className="w-full h-full object-contain drop-shadow-2xl" />
@@ -193,7 +194,7 @@ export const PokemonCard: React.FC<PokemonCardProps> = ({
       />
 
       {isArchitectOpen && pokemon && (
-        <div className="fixed inset-0 z-[400] bg-slate-950 flex flex-col animate-in slide-in-from-bottom duration-300">
+        <Modal label="Configure Pokemon" onClose={() => setIsArchitectOpen(false)} className="fixed inset-0 z-[400] bg-slate-950 flex flex-col animate-in slide-in-from-bottom duration-300">
           <div className="p-6 border-b border-slate-800 flex items-center justify-between bg-slate-900/50">
             <div className="flex items-center gap-4">
               <img src={pokemon.sprite} className="w-14 h-14 object-contain" />
@@ -202,7 +203,7 @@ export const PokemonCard: React.FC<PokemonCardProps> = ({
                 <p className="text-[10px] text-indigo-400 font-bold uppercase tracking-widest">Configure Pokemon</p>
               </div>
             </div>
-            <button onClick={() => setIsArchitectOpen(false)} className="p-3 text-slate-500 hover:text-white transition-colors"><X className="w-8 h-8" /></button>
+            <button aria-label="Close" onClick={() => setIsArchitectOpen(false)} className="p-3 text-slate-500 hover:text-white transition-colors"><X className="w-8 h-8" /></button>
           </div>
           <div className="flex-1 overflow-y-auto p-6 space-y-8 max-w-4xl mx-auto w-full pb-48 scrollbar-thin">
             <section className="bg-slate-900/40 rounded-[2rem] p-6 border border-slate-800/50">
@@ -267,8 +268,11 @@ export const PokemonCard: React.FC<PokemonCardProps> = ({
               <button onClick={() => { onSelect(index, null); setIsArchitectOpen(false); }} className="flex-1 py-5 bg-slate-800 text-slate-400 hover:text-red-400 rounded-2xl font-black uppercase text-xs border border-slate-700">Remove Pokemon</button>
             </div>
           </div>
-        </div>
+        </Modal>
       )}
     </>
   );
 };
+
+// Redraws only when its own props change, not on every change elsewhere in the app
+export const PokemonCard = React.memo(PokemonCardView);

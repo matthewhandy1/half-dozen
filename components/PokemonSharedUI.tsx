@@ -15,7 +15,7 @@ export const TrainerSprite: React.FC<{ id: string; name?: string; className?: st
     <div className={`relative flex items-center justify-center overflow-hidden bg-slate-900/50 ${className}`}>
       {status === 'loading' && <Loader2 className="absolute w-6 h-6 animate-spin text-slate-700" />}
       {status === 'error' && <User className="w-1/2 h-1/2 text-slate-700" />}
-      <img 
+      <img loading="lazy" decoding="async" 
         src={spriteUrl} 
         alt={name || "Trainer"} 
         className={`${status === 'success' ? 'opacity-100' : 'opacity-0'} transition-opacity duration-300 object-contain w-full h-full`}

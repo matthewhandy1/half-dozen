@@ -1,5 +1,6 @@
 
 import React from 'react';
+import { Modal } from './Modal';
 import { X, HelpCircle, LayoutGrid, Fingerprint, Package, ShieldAlert, Zap, Dna, Share2, Swords, ShieldCheck, Trophy, Map, Link as LinkIcon, RefreshCw, Database } from 'lucide-react';
 
 interface InfoModalProps {
@@ -8,7 +9,7 @@ interface InfoModalProps {
 
 export const InfoModal: React.FC<InfoModalProps> = ({ onClose }) => {
   return (
-    <div className="fixed inset-0 z-[500] flex items-center justify-center p-4 sm:p-6 bg-slate-950/95 backdrop-blur-xl animate-in fade-in duration-200">
+    <Modal label="Help and app guide" onClose={onClose} className="fixed inset-0 z-[500] flex items-center justify-center p-4 sm:p-6 bg-slate-950/95 backdrop-blur-xl animate-in fade-in duration-200">
       <div className="bg-slate-900 border border-slate-700 rounded-[2rem] sm:rounded-[3rem] shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-300">
         
         {/* Header */}
@@ -22,7 +23,7 @@ export const InfoModal: React.FC<InfoModalProps> = ({ onClose }) => {
               <p className="text-slate-500 text-xs font-bold uppercase tracking-widest">How to use Half Dozen</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-3 text-slate-500 hover:text-white transition-colors hover:bg-slate-800 rounded-2xl">
+          <button aria-label="Close" onClick={onClose} className="p-3 text-slate-500 hover:text-white transition-colors hover:bg-slate-800 rounded-2xl">
             <X className="w-6 h-6" />
           </button>
         </div>
@@ -145,6 +146,6 @@ export const InfoModal: React.FC<InfoModalProps> = ({ onClose }) => {
           </button>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 };

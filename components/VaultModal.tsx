@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { notify, confirmAction } from './Notice';
+import { Modal } from './Modal';
 import { UserProfile, PokemonTeam, BoxPokemon, SavedTeam, SavedEnemyTeam, PokemonData, SelectedMove, AuthState } from '../types';
 import { 
   X, Fingerprint, Users, Package, ShieldAlert, 
@@ -159,7 +161,7 @@ export const VaultModal: React.FC<VaultModalProps> = (props) => {
       setExchangeFeedback("Data Restored!");
       setTimeout(() => setExchangeFeedback(null), 3000);
     } catch (e) {
-      alert("That file isn't a Half Dozen backup.");
+      notify("That file isn't a Half Dozen backup.");
     } finally {
       setIsProcessing(false);
       if (restoreFileRef.current) restoreFileRef.current.value = '';
@@ -197,14 +199,14 @@ export const VaultModal: React.FC<VaultModalProps> = (props) => {
       setTimeout(() => setExchangeFeedback(null), 2000);
       if (props.auth?.user) loadMyShares();
     } catch (e: any) {
-      alert(e.message);
+      notify(e.message);
     } finally {
       setIsCreatingShortLink(false);
     }
   };
 
   const handleDeleteShare = async (id: string) => {
-    if (!confirm("Delete this short link? Anyone who has it won't be able to open it.")) return;
+    if (!(await confirmAction("Delete this short link? Anyone who has it won't be able to open it.", { confirmLabel: 'Delete link' }))) return;
     const res = await fetch(`/api/share/${id}`, { method: 'DELETE' });
     if (res.ok) setMyShares(prev => (prev || []).filter(x => x.id !== id));
   };
@@ -230,7 +232,7 @@ export const VaultModal: React.FC<VaultModalProps> = (props) => {
       setExchangeFeedback("Data Restored!");
       setTimeout(() => setExchangeFeedback(null), 3000);
     } catch (e) {
-      alert("Invalid Sync Key!");
+      notify("That sync key or backup didn't work. Check it and try again.");
     } finally {
       setIsProcessing(false);
     }
@@ -259,7 +261,7 @@ export const VaultModal: React.FC<VaultModalProps> = (props) => {
       props.onLoadEnemyTeam(team, { name: rival.name, avatar: rival.avatar });
       props.onClose();
     } catch (e) {
-      alert("Failed to load rival team.");
+      notify("Couldn't load that rival team. Please try again.");
     } finally {
       setIsProcessing(false);
     }
@@ -333,7 +335,7 @@ export const VaultModal: React.FC<VaultModalProps> = (props) => {
       setExchangeFeedback("Showdown Team Imported!");
       setCurrentTab('teams');
     } catch (e) {
-      alert("Failed to import Showdown text.");
+      notify("Couldn't import that Showdown text.");
     } finally {
       setIsProcessing(false);
     }
@@ -368,7 +370,7 @@ export const VaultModal: React.FC<VaultModalProps> = (props) => {
       setExchangeFeedback("Data Loaded!");
       setTimeout(() => setExchangeFeedback(null), 3000);
     } catch (e) {
-      alert("Invalid code format.");
+      notify("That link or code didn't work. Check it and try again.");
     } finally {
       setIsProcessing(false);
     }
@@ -411,14 +413,14 @@ export const VaultModal: React.FC<VaultModalProps> = (props) => {
   const shareLink = `https://halfdozen.ca/#share=${exchangeCode}`;
 
   return (
-    <div className="fixed inset-0 z-[300] flex items-center justify-center p-2 sm:p-6 bg-slate-950/95 backdrop-blur-xl animate-in fade-in duration-200">
+    <Modal label="Storage and vault" onClose={props.onClose} className="fixed inset-0 z-[300] flex items-center justify-center p-2 sm:p-6 bg-slate-950/95 backdrop-blur-xl animate-in fade-in duration-200">
       <div className="bg-slate-900 border border-slate-700 rounded-[2rem] sm:rounded-[3.5rem] shadow-2xl w-full max-w-6xl h-[95vh] sm:h-[85vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-300 relative">
         <div className="p-4 sm:p-8 border-b border-slate-800 flex items-center justify-between shrink-0 bg-slate-900/80 backdrop-blur-lg z-[320]">
           <div>
             <h2 className="text-xl sm:text-2xl font-black text-white italic tracking-tighter uppercase leading-none">Storage & Vault</h2>
             <p className="text-[8px] sm:text-[10px] text-slate-500 font-bold uppercase tracking-widest mt-1">Manage Your Data</p>
           </div>
-          <button onClick={props.onClose} className="p-3 bg-slate-800 text-white rounded-xl sm:rounded-2xl shadow-xl active:scale-95 transition-transform"><X className="w-5 h-5 sm:w-6 sm:h-6" /></button>
+          <button aria-label="Close" onClick={props.onClose} className="p-3 bg-slate-800 text-white rounded-xl sm:rounded-2xl shadow-xl active:scale-95 transition-transform"><X className="w-5 h-5 sm:w-6 sm:h-6" /></button>
         </div>
 
         {exchangeFeedback && exchangeMode === 'none' && !isProcessing && (
@@ -429,7 +431,7 @@ export const VaultModal: React.FC<VaultModalProps> = (props) => {
 
         {(exchangeMode !== 'none' || isProcessing) && (
           <div className="absolute inset-0 z-[330] bg-slate-950/95 backdrop-blur-xl flex flex-col items-center justify-center p-4 sm:p-6 animate-in fade-in zoom-in-95 duration-300">
-            {exchangeMode !== 'none' && !isProcessing && <button onClick={() => setExchangeMode('none')} className="absolute top-4 right-4 sm:top-8 sm:right-8 p-3 bg-slate-800 rounded-2xl text-slate-400 hover:text-white transition-colors"><X className="w-6 h-6" /></button>}
+            {exchangeMode !== 'none' && !isProcessing && <button aria-label="Close" onClick={() => setExchangeMode('none')} className="absolute top-4 right-4 sm:top-8 sm:right-8 p-3 bg-slate-800 rounded-2xl text-slate-400 hover:text-white transition-colors"><X className="w-6 h-6" /></button>}
             
             {isProcessing ? (
               <div className="text-center space-y-6">
@@ -629,8 +631,8 @@ export const VaultModal: React.FC<VaultModalProps> = (props) => {
                         <h4 className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Account Management</h4>
                         <div className="grid grid-cols-1 gap-4">
                           <button 
-                            onClick={() => {
-                              if (confirm("Are you sure you want to log out?")) {
+                            onClick={async () => {
+                              if (await confirmAction("Sign out of your account on this device?", { confirmLabel: 'Sign out' })) {
                                 props.onLogout?.();
                                 props.onClose();
                               }
@@ -726,7 +728,7 @@ export const VaultModal: React.FC<VaultModalProps> = (props) => {
                             <div className="flex justify-center gap-1 mb-4">
                               {t.pokemon.map((pId, idx) => (
                                 <div key={idx} className="w-6 h-6 bg-slate-900 border border-slate-800 rounded-full p-0.5 shrink-0 shadow-sm flex items-center justify-center">
-                                  <img src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pId}.png`} className="w-full h-full object-contain" />
+                                  <img loading="lazy" decoding="async" alt="" src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pId}.png`} className="w-full h-full object-contain" />
                                 </div>
                               ))}
                             </div>
@@ -752,7 +754,7 @@ export const VaultModal: React.FC<VaultModalProps> = (props) => {
                             <div key={t.id} className="bg-slate-950/50 border border-slate-800 rounded-2xl p-3 flex flex-col hover:border-indigo-500/30 transition-all shadow-md">
                               <h4 className="text-[11px] font-black text-white uppercase italic truncate mb-2">{t.name}</h4>
                               <div className="flex justify-center gap-1 mb-4 overflow-hidden">
-                                {t.pokemon.map((p, idx) => (p ? <div key={idx} className="w-6 h-6 bg-slate-900 border border-slate-800 rounded-lg p-0.5 shrink-0"><img src={p.sprite} className="w-full h-full object-contain" /></div> : <div key={idx} className="w-6 h-6 border border-dashed border-slate-800 rounded-lg shrink-0" />))}
+                                {t.pokemon.map((p, idx) => (p ? <div key={idx} className="w-6 h-6 bg-slate-900 border border-slate-800 rounded-lg p-0.5 shrink-0"><img loading="lazy" decoding="async" alt="" src={p.sprite} className="w-full h-full object-contain" /></div> : <div key={idx} className="w-6 h-6 border border-dashed border-slate-800 rounded-lg shrink-0" />))}
                               </div>
                               <div className="flex gap-2 mt-auto">
                                 <button onClick={() => props.onDeleteEnemyTeam(t.id)} className="p-2 bg-slate-900 text-slate-700 hover:text-red-500 rounded-lg transition-colors"><Trash2 className="w-4 h-4" /></button>
@@ -780,7 +782,7 @@ export const VaultModal: React.FC<VaultModalProps> = (props) => {
                         <ActionGroup onRename={() => startRename(t.id, t.name)} onExport={() => handleExportIndividual('team', t)} onDelete={() => props.onDeleteTeam(t.id)} />
                       </div>
                       <div className="bg-slate-900/50 rounded-xl p-3 flex items-center justify-between border border-slate-800/50 gap-4">
-                        <div className="flex -space-x-3">{t.pokemon.map((p, idx) => p ? <img key={idx} src={p.sprite} className="w-8 h-8 sm:w-10 sm:h-10 object-contain drop-shadow-md" /> : <div key={idx} className="w-8 h-8 sm:w-10 sm:h-10 rounded-full border border-dashed border-slate-800" />)}</div>
+                        <div className="flex -space-x-3">{t.pokemon.map((p, idx) => p ? <img loading="lazy" decoding="async" alt="" key={idx} src={p.sprite} className="w-8 h-8 sm:w-10 sm:h-10 object-contain drop-shadow-md" /> : <div key={idx} className="w-8 h-8 sm:w-10 sm:h-10 rounded-full border border-dashed border-slate-800" />)}</div>
                         <button onClick={() => { props.onLoadTeam(t.pokemon); props.onClose(); }} className="px-5 py-2.5 bg-indigo-600 text-white rounded-xl font-black uppercase text-[10px] italic shadow-lg active:scale-95">Load Team</button>
                       </div>
                     </div>
@@ -795,7 +797,7 @@ export const VaultModal: React.FC<VaultModalProps> = (props) => {
                   ) : props.box.map(p => (
                     <div key={p.instanceId} className="bg-slate-950/50 border border-slate-800 rounded-[1.5rem] sm:rounded-3xl p-4 hover:border-amber-500/30 transition-all flex flex-col gap-4">
                       <div className="flex gap-4">
-                        <div className="w-16 h-16 bg-slate-900 rounded-xl flex items-center justify-center p-2 shrink-0"><img src={p.sprite} className="w-full h-full object-contain" /></div>
+                        <div className="w-16 h-16 bg-slate-900 rounded-xl flex items-center justify-center p-2 shrink-0"><img loading="lazy" decoding="async" alt="" src={p.sprite} className="w-full h-full object-contain" /></div>
                         <div className="flex-1 min-w-0">
                           {editingId === p.instanceId ? (<div className="flex items-center gap-1.5 animate-in zoom-in-95"><input autoFocus className="bg-slate-900 border border-amber-500 text-white text-[10px] font-black p-2 rounded-lg w-full outline-none uppercase" value={tempRenameValue} onChange={e => setTempRenameValue(e.target.value)} onKeyDown={e => e.key === 'Enter' && confirmRename('box')} /><button onClick={() => confirmRename('box')} className="p-2 bg-amber-600 text-white rounded-lg"><Check className="w-4 h-4" /></button></div>) : (<><h4 className="text-xs sm:text-sm font-black text-white uppercase italic truncate">{p.nickname || p.name}</h4><p className="text-[8px] text-slate-600 font-black uppercase tracking-widest">{p.name}</p><div className="flex gap-1 mt-1">{(p.customTypes || p.types.map(t => t.name)).map(tName => <div key={tName} className="w-2 h-2 rounded-full" style={{backgroundColor: TYPE_COLORS[tName] || '#777'}} />)}</div></>)}
                         </div>
@@ -812,6 +814,6 @@ export const VaultModal: React.FC<VaultModalProps> = (props) => {
           </div>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 };

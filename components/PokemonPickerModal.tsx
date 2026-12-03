@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
+import { Modal } from './Modal';
 import { X, Search, Filter, Zap, Shield, Loader2, ChevronRight } from 'lucide-react';
 import { POKEMON_TYPES, TYPE_COLORS } from '../constants';
 import { fetchPokemonByType, fetchPokemonByAbility, fetchAllAbilities } from '../services/pokeApi';
@@ -75,7 +76,7 @@ export const PokemonPickerModal: React.FC<PokemonPickerModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[500] flex items-center justify-center p-4 sm:p-6 bg-slate-950/95 backdrop-blur-xl animate-in fade-in duration-200">
+    <Modal label="Choose a Pokemon" onClose={onClose} className="fixed inset-0 z-[500] flex items-center justify-center p-4 sm:p-6 bg-slate-950/95 backdrop-blur-xl animate-in fade-in duration-200">
       <div className="bg-slate-900 border border-slate-700 rounded-[2.5rem] shadow-2xl w-full max-w-4xl h-[90vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-300">
         <div className="p-6 border-b border-slate-800 flex items-center justify-between shrink-0 bg-slate-900/50">
           <div className="flex items-center gap-4">
@@ -87,7 +88,7 @@ export const PokemonPickerModal: React.FC<PokemonPickerModalProps> = ({
               <p className="text-[10px] text-indigo-400 font-bold uppercase tracking-widest">Browse & Search Database</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-3 text-slate-500 hover:text-white transition-colors">
+          <button aria-label="Close" onClick={onClose} className="p-3 text-slate-500 hover:text-white transition-colors">
             <X className="w-8 h-8" />
           </button>
         </div>
@@ -183,11 +184,10 @@ export const PokemonPickerModal: React.FC<PokemonPickerModalProps> = ({
                 >
                   <div className="w-16 h-16 flex items-center justify-center relative">
                     <div className="absolute inset-0 bg-indigo-500/5 rounded-full blur-xl group-hover:bg-indigo-500/10 transition-all" />
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${p.id}.png`}
                       alt={p.name}
                       className="w-full h-full object-contain relative z-10 drop-shadow-md group-hover:scale-110 transition-transform"
-                      loading="lazy"
                       referrerPolicy="no-referrer"
                     />
                   </div>
@@ -218,6 +218,6 @@ export const PokemonPickerModal: React.FC<PokemonPickerModalProps> = ({
           </div>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 };

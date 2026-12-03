@@ -1,5 +1,6 @@
 
 import React from 'react';
+import { Modal } from './Modal';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import { PokemonTeam } from '../types';
 import { STAT_ABBREVIATIONS } from '../constants';
@@ -54,7 +55,7 @@ export const TeamStats: React.FC<TeamStatsProps> = ({ team, onClose }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-[300] flex items-center justify-center p-4 sm:p-6 bg-slate-950/90 backdrop-blur-md animate-in fade-in duration-200 overflow-hidden">
+    <Modal label="Team stats" onClose={onClose} className="fixed inset-0 z-[300] flex items-center justify-center p-4 sm:p-6 bg-slate-950/90 backdrop-blur-md animate-in fade-in duration-200 overflow-hidden">
       <div 
         className="bg-slate-900 border border-slate-700 rounded-3xl sm:rounded-[3rem] shadow-2xl w-full max-w-4xl max-h-[90vh] sm:max-h-none flex flex-col overflow-hidden animate-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
@@ -69,7 +70,7 @@ export const TeamStats: React.FC<TeamStatsProps> = ({ team, onClose }) => {
               <p className="text-slate-500 text-[9px] sm:text-xs font-bold uppercase tracking-widest">Base Stat Averages</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-2 sm:p-3 text-slate-500 hover:text-white transition-colors hover:bg-slate-800 rounded-xl sm:rounded-2xl">
+          <button aria-label="Close" onClick={onClose} className="p-2 sm:p-3 text-slate-500 hover:text-white transition-colors hover:bg-slate-800 rounded-xl sm:rounded-2xl">
             <X className="w-5 h-5 sm:w-6 sm:h-6" />
           </button>
         </div>
@@ -125,6 +126,6 @@ export const TeamStats: React.FC<TeamStatsProps> = ({ team, onClose }) => {
           </div>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 };

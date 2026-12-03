@@ -1,6 +1,9 @@
 
 import React from 'react';
 import ReactDOM from 'react-dom/client';
+// Fonts are served from this site, not Google Fonts (one less connection before text shows)
+import '@fontsource-variable/inter';
+import '@fontsource-variable/outfit';
 import './index.css';
 import App from './App';
 

@@ -1,14 +1,11 @@
 
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback, lazy, Suspense } from 'react';
+import { notify, NoticeHost } from './components/Notice';
+import { Modal } from './components/Modal';
 import { PokemonCard } from './components/PokemonCard';
 import { TypeChart } from './components/TypeChart';
 import { OffensiveMatrix } from './components/OffensiveMatrix';
-import { TeamStats } from './components/TeamStats';
 import { TeamRecommendations } from './components/TeamRecommendations';
-import { VaultModal } from './components/VaultModal';
-import { InfoModal } from './components/InfoModal';
-import { ContactModal } from './components/ContactModal';
-import { AuthModal } from './components/AuthModal';
 import { EnemyTeamSection } from './components/EnemyTeamSection';
 import { PokemonData, PokemonTeam, BoxPokemon, SavedTeam, SavedEnemyTeam, UserProfile, MasterSyncPackage, User, AuthState } from './types';
 import { fetchAllPokemonNames, fetchPokemon, fetchAllMoves, fetchAllItems, fetchItemDescription, fetchMoveDetails } from './services/pokeApi';
@@ -16,6 +13,21 @@ import { STAT_ABBREVIATIONS, GENERATIONS } from './constants';
 import { Trash2, Save, Check, BarChart3, LayoutGrid, Fingerprint, PackagePlus, X, User as UserIcon, Loader2, Info, Heart, Layers, HelpCircle, Download, ShieldAlert, LogIn } from 'lucide-react';
 import { TrainerSprite } from './components/PokemonSharedUI';
 import { DEFAULT_RIVAL_TEAM } from './defaultRival';
+
+// Pop-up windows load on first open, so the charting library and the vault
+// aren't part of the first download. If the site was updated since this page
+// loaded, the old file is gone: say so instead of crashing the page.
+const UpdatedSinceLoad: React.FC = () => {
+  useEffect(() => notify("Half Dozen was just updated. Refresh the page to open this."), []);
+  return null;
+};
+const lazyPart = <C extends React.ComponentType<any>>(load: () => Promise<C>) =>
+  lazy<C>(() => load().then(c => ({ default: c }), () => ({ default: UpdatedSinceLoad as unknown as C })));
+const TeamStats = lazyPart(() => import('./components/TeamStats').then(m => m.TeamStats));
+const VaultModal = lazyPart(() => import('./components/VaultModal').then(m => m.VaultModal));
+const InfoModal = lazyPart(() => import('./components/InfoModal').then(m => m.InfoModal));
+const ContactModal = lazyPart(() => import('./components/ContactModal').then(m => m.ContactModal));
+const AuthModal = lazyPart(() => import('./components/AuthModal').then(m => m.AuthModal));
 
 const APP_VERSION = "6.5.0";
 
@@ -325,7 +337,7 @@ const App: React.FC = () => {
           const { payload } = await res.json();
           if (payload?.v === 2) setPendingShare({ type: payload.t, data: payload.d });
         } catch (e) {
-          alert("That share link doesn't exist or was deleted.");
+          notify("That share link doesn't exist or was deleted.");
         }
         window.history.replaceState(null, "", "/");
         return;
@@ -394,7 +406,7 @@ const App: React.FC = () => {
         setVaultState({ open: true, tab: 'box' });
       }
     } catch (e) {
-      alert("Failed to load shared content.");
+      notify("Couldn't load the shared item. Please try again.");
     } finally {
       setIsProcessingShare(false);
       setPendingShare(null);
@@ -432,16 +444,16 @@ const App: React.FC = () => {
     } catch (e) { console.error("Hydration Error:", e); }
   };
 
+  // Signed out: keep each list in this browser, rewriting only the one that changed.
+  // Signed in, the account in the cloud is the copy (local keys were cleared at login).
+  const signedOut = !auth.loading && !auth.user;
+  useEffect(() => { if (signedOut) localStorage.setItem('half-dozen-box', JSON.stringify(box)); }, [box, signedOut]);
+  useEffect(() => { if (signedOut) localStorage.setItem('half-dozen-teams', JSON.stringify(teams)); }, [teams, signedOut]);
+  useEffect(() => { if (signedOut) localStorage.setItem('half-dozen-enemy-teams', JSON.stringify(enemyTeams)); }, [enemyTeams, signedOut]);
+  useEffect(() => { if (signedOut) localStorage.setItem('half-dozen-profile', JSON.stringify(profile)); }, [profile, signedOut]);
+
+  // Signed in: save to the cloud 2s after the last change (skipped while the account is loading)
   useEffect(() => {
-    // Only save to local storage if NOT logged in
-    if (!auth.user) {
-      localStorage.setItem('half-dozen-box', JSON.stringify(box));
-      localStorage.setItem('half-dozen-teams', JSON.stringify(teams));
-      localStorage.setItem('half-dozen-enemy-teams', JSON.stringify(enemyTeams));
-      localStorage.setItem('half-dozen-profile', JSON.stringify(profile));
-    }
-    
-    // Auto-sync to cloud if logged in and not currently loading initial data
     if (auth.user && !isInitialLoading.current) {
       const timer = setTimeout(() => {
         triggerCloudSync();
@@ -450,25 +462,22 @@ const App: React.FC = () => {
     }
   }, [box, teams, enemyTeams, profile, team, auth.user]);
 
-  const handleSelectPokemon = (index: number, pokemon: PokemonData | null) => {
-    const newTeam = [...team];
-    newTeam[index] = pokemon;
-    setTeam(newTeam);
-  };
+  // Stable callbacks, so memoized cards and panels only redraw when their own data changes
+  const handleSelectPokemon = useCallback((index: number, pokemon: PokemonData | null) => {
+    setTeam(prev => { const next = [...prev]; next[index] = pokemon; return next; });
+  }, []);
 
-  const handleSelectEnemyPokemon = (index: number, pokemon: PokemonData | null) => {
-    const newEnemyTeam = [...enemyTeam];
-    newEnemyTeam[index] = pokemon;
-    setEnemyTeam(newEnemyTeam);
-  };
+  const handleSelectEnemyPokemon = useCallback((index: number, pokemon: PokemonData | null) => {
+    setEnemyTeam(prev => { const next = [...prev]; next[index] = pokemon; return next; });
+  }, []);
 
-  const handleSaveToBox = (pokemon: PokemonData) => {
+  const handleSaveToBox = useCallback((pokemon: PokemonData) => {
     const newEntry: BoxPokemon = {
       ...miniaturize(pokemon), 
       instanceId: Date.now().toString() + Math.random().toString(36).substr(2, 9)
     } as BoxPokemon;
     setBox(prev => [newEntry, ...prev]);
-  };
+  }, []);
 
   const handleSaveAllToBox = () => {
     const activePokemon = team.filter((p): p is NonNullable<typeof p> => p !== null);
@@ -514,21 +523,21 @@ const App: React.FC = () => {
     setTeam([null, null, null, null, null, null]);
   };
 
-  const handleReplacePokemon = async (index: number, identifier: string | number) => {
+  const handleReplacePokemon = useCallback(async (index: number, identifier: string | number) => {
     try {
       const pokemon = await fetchPokemon(identifier, selectedGen);
-      const newTeam = [...team];
-      newTeam[index] = pokemon;
-      setTeam(newTeam);
+      setTeam(prev => { const next = [...prev]; next[index] = pokemon; return next; });
     } catch (e) {
       console.error("Replacement Error:", e);
     }
-  };
+  }, [selectedGen]);
 
-  const handleClearEnemyTeam = () => {
+  const handleClearEnemyTeam = useCallback(() => {
     setEnemyTeam([null, null, null, null, null, null]);
     setActiveRival(null);
-  };
+  }, []);
+
+  const openIntel = useCallback(() => setVaultState({ open: true, tab: 'intel' }), []);
 
   const handleStartSaveTeam = () => {
     if (!team.some(p => p !== null)) return;
@@ -553,7 +562,7 @@ const App: React.FC = () => {
     } catch (err) { console.error(err); }
   };
 
-  const handleSaveEnemyTeam = (name: string) => {
+  const handleSaveEnemyTeam = useCallback((name: string) => {
     if (!enemyTeam.some(p => p !== null)) return;
     const miniEnemyTeam = enemyTeam.map(p => miniaturize(p as PokemonData));
     const newEntry: SavedEnemyTeam = {
@@ -563,7 +572,7 @@ const App: React.FC = () => {
       timestamp: Date.now()
     };
     setEnemyTeams(prev => [newEntry, ...prev]);
-  };
+  }, [enemyTeam]);
 
   const handleDeleteTeam = (id: string) => setTeams(prev => prev.filter(t => t.id !== id));
   const handleDeleteEnemyTeam = (id: string) => setEnemyTeams(prev => prev.filter(t => t.id !== id));
@@ -825,14 +834,14 @@ const App: React.FC = () => {
           pokemonList={pokemonList}
           onSaveEnemyTeam={handleSaveEnemyTeam}
           onClearEnemyTeam={handleClearEnemyTeam}
-          onOpenLoadEnemyTeams={() => setVaultState({ open: true, tab: 'intel' })}
+          onOpenLoadEnemyTeams={openIntel}
           generation={selectedGen}
         />
       </main>
 
       <footer className="max-w-[1920px] mx-auto px-8 py-12 mt-12 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-6 text-slate-400">
         <div className="flex items-center gap-3">
-          <img 
+          <img loading="lazy" decoding="async" 
             src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/598.png" 
             alt="Ferrothorn" 
             className="w-10 h-10 object-contain hover:grayscale-0 transition-all cursor-help drop-shadow-[0_0_8px_rgba(100,116,139,0.3)]"
@@ -864,7 +873,7 @@ const App: React.FC = () => {
       </div>
 
       {pendingShare && (
-        <div className="fixed inset-0 z-[1000] flex items-center justify-center p-6 bg-slate-950/95 backdrop-blur-2xl animate-in fade-in duration-300">
+        <Modal label="Shared item" onClose={() => { if (!isProcessingShare) setPendingShare(null); }} className="fixed inset-0 z-[1000] flex items-center justify-center p-6 bg-slate-950/95 backdrop-blur-2xl animate-in fade-in duration-300">
           <div className="bg-slate-900 border border-slate-700 rounded-[2.5rem] p-8 sm:p-12 w-full max-w-xl shadow-2xl text-center animate-in zoom-in-95 duration-500">
             <div className="w-20 h-20 bg-indigo-600 rounded-3xl flex items-center justify-center text-white mx-auto mb-8 shadow-2xl">
               <Download className={`w-10 h-10 ${isProcessingShare ? 'animate-bounce' : ''}`} />
@@ -891,15 +900,15 @@ const App: React.FC = () => {
               </button>
             </div>
           </div>
-        </div>
+        </Modal>
       )}
 
       {isNamingTeam && (
-        <div className="fixed inset-0 z-[400] flex items-center justify-center p-6 bg-slate-950/90 backdrop-blur-md animate-in fade-in duration-200">
+        <Modal label="Name your team" onClose={() => setIsNamingTeam(false)} className="fixed inset-0 z-[400] flex items-center justify-center p-6 bg-slate-950/90 backdrop-blur-md animate-in fade-in duration-200">
           <div className="bg-slate-900 border border-slate-700 rounded-3xl p-8 w-full max-w-md shadow-2xl animate-in zoom-in-95">
              <div className="flex justify-between items-center mb-6">
                 <h3 className="text-xl font-black text-white uppercase italic tracking-tight">Name Your Team</h3>
-                <button onClick={() => setIsNamingTeam(false)} className="p-2 text-slate-500"><X className="w-5 h-5" /></button>
+                <button aria-label="Close" onClick={() => setIsNamingTeam(false)} className="p-2 text-slate-500"><X className="w-5 h-5" /></button>
              </div>
              <input 
               autoFocus
@@ -912,7 +921,7 @@ const App: React.FC = () => {
                <button onClick={handleConfirmSaveTeam} className="flex-1 bg-indigo-600 text-white py-4 rounded-2xl font-black uppercase text-sm shadow-xl hover:bg-indigo-500 transition-all">Save Team</button>
              </div>
           </div>
-        </div>
+        </Modal>
       )}
 
       {/* Migration Prompt */}
@@ -931,6 +940,7 @@ const App: React.FC = () => {
             </div>
             <div className="flex items-center gap-2">
               <button 
+                aria-label="Dismiss"
                 onClick={() => setShowMigrationPrompt(false)}
                 className="p-2 text-white/60 hover:text-white transition-colors"
               >
@@ -946,14 +956,15 @@ const App: React.FC = () => {
           </div>
       )}
 
-      <AuthModal 
+      <Suspense fallback={null}>
+      {isAuthOpen && <AuthModal 
         isOpen={isAuthOpen}
         onClose={() => { setIsAuthOpen(false); setResetToken(null); }}
         onSuccess={handleAuthSuccess}
         migrationData={showMigrationPrompt}
         initialMode={resetToken ? 'reset' : 'login'}
         resetToken={resetToken}
-      />
+      />}
 
       {vaultState.open && (
         <VaultModal 
@@ -996,12 +1007,15 @@ const App: React.FC = () => {
         <InfoModal onClose={() => setIsInfoOpen(false)} />
       )}
 
-      <ContactModal 
+      {isContactOpen && <ContactModal 
         isOpen={isContactOpen} 
         onClose={() => setIsContactOpen(false)} 
-      />
+      />}
       
       {isStatsModalOpen && <TeamStats team={team} onClose={() => setIsStatsModalOpen(false)} />}
+      </Suspense>
+
+      <NoticeHost />
     </div>
   );
 };

@@ -9,7 +9,7 @@ interface TeamRecommendationsProps {
   generation: number;
 }
 
-export const TeamRecommendations: React.FC<TeamRecommendationsProps> = ({ team, generation }) => {
+const TeamRecommendationsView: React.FC<TeamRecommendationsProps> = ({ team, generation }) => {
   const activePokemon = team.filter((p): p is PokemonData => p !== null);
   const chart = getChartForGen(generation);
   const types = getTypesForGen(generation);
@@ -217,3 +217,6 @@ export const TeamRecommendations: React.FC<TeamRecommendationsProps> = ({ team, 
     </div>
   );
 };
+
+// Redraws only when its own props change, not on every change elsewhere in the app
+export const TeamRecommendations = React.memo(TeamRecommendationsView);

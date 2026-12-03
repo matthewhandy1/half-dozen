@@ -20,7 +20,7 @@ interface EnemyTeamSectionProps {
   generation: number;
 }
 
-export const EnemyTeamSection: React.FC<EnemyTeamSectionProps> = ({ 
+const EnemyTeamSectionView: React.FC<EnemyTeamSectionProps> = ({ 
   userTeam, 
   enemyTeam, 
   activeRival,
@@ -139,7 +139,7 @@ export const EnemyTeamSection: React.FC<EnemyTeamSectionProps> = ({
                 </h2>
               </div>
             </div>
-            <button 
+            <button aria-label="Dismiss rival"
               onClick={onClearEnemyTeam}
               className="p-3 bg-red-600/10 hover:bg-red-600/20 text-red-500 rounded-xl transition-all active:scale-95"
               title="Dismiss Rival"
@@ -206,8 +206,8 @@ const EnemyPokemonSelector: React.FC<{
         </div>
       ) : (
         <div className="bg-slate-900 border border-slate-800 rounded-xl sm:rounded-2xl p-3 sm:p-4 h-32 sm:h-40 flex flex-col items-center justify-between relative group shadow-lg">
-          <button onClick={() => onSelect(index, null)} className="absolute top-1.5 right-1.5 p-1 text-slate-700 hover:text-red-500 transition-colors z-10"><X className="w-3.5 h-3.5" /></button>
-          <img src={pokemon.sprite} alt={pokemon.name} className="w-16 h-16 sm:w-20 sm:h-20 object-contain drop-shadow-xl" />
+          <button aria-label="Remove Pokemon" onClick={() => onSelect(index, null)} className="absolute top-1.5 right-1.5 p-1 text-slate-700 hover:text-red-500 transition-colors z-10"><X className="w-3.5 h-3.5" /></button>
+          <img loading="lazy" decoding="async" src={pokemon.sprite} alt={pokemon.name} className="w-16 h-16 sm:w-20 sm:h-20 object-contain drop-shadow-xl" />
           <h4 className="text-[10px] sm:text-[11px] font-black text-white uppercase italic truncate w-full text-center px-1">{pokemon.name}</h4>
         </div>
       )}
@@ -258,7 +258,7 @@ const RivalMatchupMatrix: React.FC<{ userTeam: PokemonTeam, enemyTeam: PokemonTe
               <th className="p-1 sm:p-3 border border-slate-800 bg-slate-950 text-slate-500 text-[7px] sm:text-[10px] uppercase font-black w-[45px] sm:w-24">YOU \ RIVAL</th>
               {activeEnemy.map((p, i) => (
                 <th key={i} className="p-1 sm:p-3 border border-slate-800 bg-slate-950">
-                  <img src={p.sprite} className="w-8 h-8 sm:w-10 sm:h-10 object-contain mx-auto" />
+                  <img loading="lazy" decoding="async" alt="" src={p.sprite} className="w-8 h-8 sm:w-10 sm:h-10 object-contain mx-auto" />
                 </th>
               ))}
             </tr>
@@ -268,7 +268,7 @@ const RivalMatchupMatrix: React.FC<{ userTeam: PokemonTeam, enemyTeam: PokemonTe
               <tr key={i}>
                 <td className="p-1 border border-slate-800 bg-slate-900">
                    <div className="flex flex-col items-center justify-center">
-                     <img src={userPkmn.sprite} className="w-6 h-6 sm:w-8 sm:h-8 object-contain" />
+                     <img loading="lazy" decoding="async" alt="" src={userPkmn.sprite} className="w-6 h-6 sm:w-8 sm:h-8 object-contain" />
                    </div>
                 </td>
                 {activeEnemy.map((enemyPkmn, j) => {
@@ -297,3 +297,6 @@ const RivalMatchupMatrix: React.FC<{ userTeam: PokemonTeam, enemyTeam: PokemonTe
     </div>
   );
 };
+
+// Redraws only when its own props change, not on every change elsewhere in the app
+export const EnemyTeamSection = React.memo(EnemyTeamSectionView);

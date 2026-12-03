@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
+import { Modal } from './Modal';
 import { X, Mail, Lock, User, LogIn, UserPlus, Loader2, ShieldCheck, AlertCircle, KeyRound, CheckCircle2 } from 'lucide-react';
 import { User as UserType } from '../types';
 
@@ -111,7 +112,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <Modal label="Sign in" onClose={onClose} className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
       <div
         className="animate-in fade-in zoom-in-90 slide-in-from-bottom-5 duration-200 relative w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden"
       >
@@ -126,7 +127,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
               {{ login: 'Sign in to sync your teams', signup: 'Join the architect community', forgot: "We'll email you a link to choose a new one", reset: 'This signs you out everywhere else' }[mode]}
             </p>
           </div>
-          <button 
+          <button aria-label="Close" 
             onClick={onClose}
             className="p-2 hover:bg-slate-800 rounded-full text-slate-400 transition-colors"
           >
@@ -281,6 +282,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
           </div>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 };
