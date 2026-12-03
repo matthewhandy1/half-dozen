@@ -13,5 +13,3 @@ Pokémon team builder (React + Vite front end, Express API in `api/index.ts`, Ve
 3. `npx tsx --env-file=.env.local api/index.ts`, then open http://localhost:3000
 
 Note: `POSTGRES_URL` from Vercel is the live database.
-
-After changing tables, run `npx tsx --env-file=.env.local scripts/db-setup.ts` once. The app doesn't set up tables on start, so Neon can sleep.
