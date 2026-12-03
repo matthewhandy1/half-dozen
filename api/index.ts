@@ -502,10 +502,13 @@ async function startServer() {
     }
   } else {
     app.use(express.static(path.resolve(__dirname, "..", "dist")));
-    app.get("*", (req, res) => {
+    app.get("/{*splat}", (req, res) => { // Express 5 catch-all syntax
       res.sendFile(path.resolve(__dirname, "..", "dist", "index.html"));
     });
   }
+
+  // On Vercel the platform serves the app and calls the exported handler
+  if (process.env.VERCEL) return;
 
   app.listen(PORT, "0.0.0.0", () => {
     console.log(`Server running on http://localhost:${PORT}`);
