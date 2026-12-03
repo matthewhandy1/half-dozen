@@ -1,19 +1,19 @@
 import React, { useEffect, useState } from 'react';
-import { AlertCircle, CheckCircle2, X } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Info, X } from 'lucide-react';
 import { Modal } from './Modal';
 
 // In-app replacements for the browser's alert() and confirm() pop-ups.
 // Call notify()/confirmAction() from anywhere; <NoticeHost /> in App shows them.
 
-type Toast = { id: number; message: string; tone: 'error' | 'success' };
+type Toast = { id: number; message: string; tone: 'error' | 'success' | 'info'; action?: { label: string; onClick: () => void } };
 type Ask = { message: string; confirmLabel: string; danger: boolean; resolve: (ok: boolean) => void };
 
 let showToast: ((t: Toast) => void) | null = null;
 let showAsk: ((a: Ask) => void) | null = null;
 let nextId = 1;
 
-export const notify = (message: string, tone: Toast['tone'] = 'error') => {
-  if (showToast) showToast({ id: nextId++, message, tone });
+export const notify = (message: string, tone: Toast['tone'] = 'error', action?: Toast['action']) => {
+  if (showToast) showToast({ id: nextId++, message, tone, action });
   else console.warn(message);
 };
 
@@ -30,7 +30,7 @@ export const NoticeHost: React.FC = () => {
   useEffect(() => {
     showToast = (t) => {
       setToasts(prev => prev.some(x => x.message === t.message) ? prev : [...prev, t]);
-      setTimeout(() => setToasts(prev => prev.filter(x => x.id !== t.id)), 5000);
+      setTimeout(() => setToasts(prev => prev.filter(x => x.id !== t.id)), t.action ? 9000 : 5000);
     };
     showAsk = (a) => setAsk(prev => { prev?.resolve(false); return a; });
     return () => { showToast = null; showAsk = null; };
@@ -49,11 +49,21 @@ export const NoticeHost: React.FC = () => {
             key={t.id}
             role={t.tone === 'error' ? 'alert' : 'status'}
             className={`pointer-events-auto animate-in fade-in slide-in-from-top-4 duration-200 flex items-start gap-3 p-4 rounded-2xl border shadow-2xl text-sm font-bold ${
-              t.tone === 'error' ? 'bg-red-950/95 border-red-500/30 text-red-200' : 'bg-emerald-950/95 border-emerald-500/30 text-emerald-200'
+              t.tone === 'error' ? 'bg-red-950/95 border-red-500/30 text-red-200'
+                : t.tone === 'info' ? 'bg-indigo-950/95 border-indigo-500/30 text-indigo-100'
+                : 'bg-emerald-950/95 border-emerald-500/30 text-emerald-200'
             }`}
           >
-            {t.tone === 'error' ? <AlertCircle className="w-5 h-5 shrink-0" /> : <CheckCircle2 className="w-5 h-5 shrink-0" />}
+            {t.tone === 'error' ? <AlertCircle className="w-5 h-5 shrink-0" /> : t.tone === 'info' ? <Info className="w-5 h-5 shrink-0" /> : <CheckCircle2 className="w-5 h-5 shrink-0" />}
             <span className="flex-1">{t.message}</span>
+            {t.action && (
+              <button
+                onClick={() => { t.action!.onClick(); setToasts(prev => prev.filter(x => x.id !== t.id)); }}
+                className="shrink-0 px-3 py-1 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-black uppercase"
+              >
+                {t.action.label}
+              </button>
+            )}
             <button aria-label="Dismiss" onClick={() => setToasts(prev => prev.filter(x => x.id !== t.id))} className="opacity-60 hover:opacity-100">
               <X className="w-4 h-4" />
             </button>

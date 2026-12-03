@@ -108,7 +108,15 @@ const defaultProfile = (): UserProfile => ({
 const emptyTeam = (): PokemonTeam => [null, null, null, null, null, null];
 
 const App: React.FC = () => {
-  const [team, setTeam] = useState<PokemonTeam>([null, null, null, null, null, null]);
+  // Signed out, the active team is kept in this browser (without the move/stat lists,
+  // which are re-fetched on load) so a refresh doesn't lose it
+  const [team, setTeam] = useState<PokemonTeam>(() => {
+    try {
+      const stored = JSON.parse(localStorage.getItem('half-dozen-team') || 'null');
+      if (Array.isArray(stored) && stored.length === 6) return stored;
+    } catch (e) {}
+    return emptyTeam();
+  });
   const [enemyTeam, setEnemyTeam] = useState<PokemonTeam>(() => DEFAULT_RIVAL_TEAM.map(p => p && { ...p }));
   const [activeRival, setActiveRival] = useState<{ name: string; avatar: string } | null>(null);
   const [pokemonList, setPokemonList] = useState<{ name: string; id: number }[]>([]);
@@ -253,6 +261,7 @@ const App: React.FC = () => {
     localStorage.removeItem('half-dozen-box');
     localStorage.removeItem('half-dozen-enemy-teams');
     localStorage.removeItem('half-dozen-profile');
+    localStorage.removeItem('half-dozen-team');
     
     isInitialLoading.current = true;
     await fetchLatestCloudData();
@@ -455,6 +464,21 @@ const App: React.FC = () => {
   useEffect(() => { if (signedOut) localStorage.setItem('half-dozen-teams', JSON.stringify(teams)); }, [teams, signedOut]);
   useEffect(() => { if (signedOut) localStorage.setItem('half-dozen-enemy-teams', JSON.stringify(enemyTeams)); }, [enemyTeams, signedOut]);
   useEffect(() => { if (signedOut) localStorage.setItem('half-dozen-profile', JSON.stringify(profile)); }, [profile, signedOut]);
+  useEffect(() => { if (signedOut) localStorage.setItem('half-dozen-team', JSON.stringify(team.map(p => miniaturize(p)))); }, [team, signedOut]);
+
+  // The first time someone signed out saves something (a team, a Box Pokemon, a rival),
+  // tell them once that it lives in this browser only, and offer sign-in
+  const savedCount = teams.length + box.length + enemyTeams.length;
+  const lastSavedCount = useRef<number | null>(null);
+  useEffect(() => {
+    if (!signedOut) { lastSavedCount.current = null; return; }
+    const before = lastSavedCount.current;
+    lastSavedCount.current = savedCount;
+    if (before === null || savedCount <= before) return;
+    if (localStorage.getItem('half-dozen-signin-nudged')) return;
+    localStorage.setItem('half-dozen-signin-nudged', '1');
+    notify('Saved on this device. Sign in to keep it on all your devices.', 'info', { label: 'Sign in', onClick: () => setIsAuthOpen(true) });
+  }, [savedCount, signedOut]);
 
   // Signed in: save to the cloud 2s after the last change (skipped while the account is loading)
   useEffect(() => {
