@@ -56,19 +56,6 @@ const miniaturize = (p: PokemonData | null): PokemonData | null => {
   } as PokemonData;
 };
 
-const compress = async (text: string) => {
-  const stream = new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'));
-  const compressedBlob = await new Response(stream).blob();
-  const reader = new FileReader();
-  return new Promise<string>((resolve) => {
-    reader.onload = () => {
-      const base64 = (reader.result as string).split(',')[1];
-      resolve(`H6_${base64}`);
-    };
-    reader.readAsDataURL(compressedBlob);
-  });
-};
-
 const decompress = async (encoded: string) => {
   if (!encoded.startsWith('H6_')) {
     // Fallback for legacy raw base64
@@ -157,32 +144,43 @@ const App: React.FC = () => {
     } catch (e) { return []; }
   });
 
+  // Cloud copy of the account: version from the server, last JSON we know it holds
+  const cloudVersion = useRef(0);
+  const lastSyncedJson = useRef<string | null>(null);
+
+  const buildSyncPackage = (): MasterSyncPackage => ({ profile, team, box, teams, enemyTeams, version: APP_VERSION });
+
+  const applyCloudData = (decoded: MasterSyncPackage, version: number) => {
+    cloudVersion.current = version;
+    lastSyncedJson.current = JSON.stringify(decoded);
+    if (decoded.profile) {
+      setProfile(decoded.profile);
+      setAuth(prev => ({
+        ...prev,
+        user: prev.user ? { ...prev.user, name: decoded.profile.name, avatar: decoded.profile.avatar } : null
+      }));
+    }
+    if (decoded.team) setTeam(decoded.team);
+    if (decoded.box) setBox(decoded.box);
+    if (decoded.teams) setTeams(decoded.teams);
+    if (decoded.enemyTeams) setEnemyTeams(decoded.enemyTeams);
+    (decoded.team || []).forEach((p: any, idx: number) => {
+      if (p) hydrateSlot(idx, p);
+    });
+  };
+
   const fetchLatestCloudData = async () => {
     try {
-      const res = await fetch('/api/sync/user');
+      localStorage.removeItem('half-dozen-sync-id'); // old system, no longer used
+      const res = await fetch('/api/me/data');
       if (!res.ok) return;
-      const { syncs } = await res.json();
-      if (syncs && syncs.length > 0) {
-        const latest = syncs[0]; // Ordered by updated_at DESC
-        const decoded = latest.data;
-        
-        if (decoded.profile) {
-          setProfile(decoded.profile);
-          setAuth(prev => ({
-            ...prev,
-            user: prev.user ? { ...prev.user, name: decoded.profile.name, avatar: decoded.profile.avatar } : null
-          }));
-        }
-        if (decoded.team) setTeam(decoded.team);
-        if (decoded.box) setBox(decoded.box);
-        if (decoded.teams) setTeams(decoded.teams);
-        if (decoded.enemyTeams) setEnemyTeams(decoded.enemyTeams);
-        
-        localStorage.setItem('half-dozen-sync-id', latest.sync_id);
-        
-        decoded.team.forEach((p: any, idx: number) => {
-          if (p) hydrateSlot(idx, p);
-        });
+      const { data, version } = await res.json();
+      if (data) {
+        applyCloudData(data, version);
+      } else {
+        // New account: whatever is on screen becomes the first save
+        cloudVersion.current = 0;
+        lastSyncedJson.current = null;
       }
     } catch (err) {
       console.error("Failed to fetch cloud data", err);
@@ -240,41 +238,64 @@ const App: React.FC = () => {
   };
 
   const triggerCloudSync = async () => {
-    const syncId = localStorage.getItem('half-dozen-sync-id') || `S-${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
-    if (!localStorage.getItem('half-dozen-sync-id')) {
-      localStorage.setItem('half-dozen-sync-id', syncId);
-    }
-
-    const payload: MasterSyncPackage = {
-      profile,
-      team,
-      box,
-      teams,
-      enemyTeams,
-      version: APP_VERSION
-    };
+    const payload = buildSyncPackage();
+    const json = JSON.stringify(payload);
+    if (json === lastSyncedJson.current) return; // nothing changed
 
     try {
-      console.log("Triggering cloud sync for ID:", syncId);
-      const res = await fetch('/api/sync/save', {
-        method: 'POST',
+      const res = await fetch('/api/me/data', {
+        method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ syncId, data: payload })
+        body: JSON.stringify({ data: payload, version: cloudVersion.current })
       });
-      if (!res.ok) {
-        const errData = await res.json();
-        console.error("Cloud sync failed with status:", res.status, errData);
+      const body = await res.json().catch(() => ({}));
+      if (res.ok) {
+        cloudVersion.current = body.version;
+        lastSyncedJson.current = json;
+      } else if (res.status === 409 && body.data) {
+        // Another tab or device saved newer data: switch to it
+        console.warn("Newer data found in the cloud, loading it");
+        applyCloudData(body.data, body.version);
       } else {
-        console.log("Cloud sync successful");
+        console.error("Cloud sync failed with status:", res.status, body);
       }
     } catch (e) {
       console.error("Cloud sync network error", e);
     }
   };
 
+  // Coming back to the tab: pick up changes made elsewhere
+  useEffect(() => {
+    if (!auth.user) return;
+    const onVisible = async () => {
+      if (document.visibilityState !== 'visible' || isInitialLoading.current) return;
+      try {
+        const res = await fetch('/api/me/data');
+        if (!res.ok) return;
+        const { data, version } = await res.json();
+        if (data && version > cloudVersion.current) applyCloudData(data, version);
+      } catch (e) { /* offline: try again next time */ }
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [auth.user]);
+
   // Share detection logic
   useEffect(() => {
     const checkHash = async () => {
+      const shortMatch = window.location.pathname.match(/^\/t\/([A-Za-z0-9]{10})\/?$/);
+      if (shortMatch) {
+        try {
+          const res = await fetch(`/api/share/${shortMatch[1]}`);
+          if (!res.ok) throw new Error('not found');
+          const { payload } = await res.json();
+          if (payload?.v === 2) setPendingShare({ type: payload.t, data: payload.d });
+        } catch (e) {
+          alert("That share link doesn't exist or was deleted.");
+        }
+        window.history.replaceState(null, "", "/");
+        return;
+      }
       const hash = window.location.hash;
       if (hash.startsWith('#share=')) {
         const code = hash.substring(7);
@@ -550,43 +571,35 @@ const App: React.FC = () => {
     setTeams(prev => prev.map(t => t.id === id ? { ...t, name: newName } : t));
   };
 
-  const handleExportMasterKey = async () => {
-    const pkg: MasterSyncPackage = { 
-      profile, 
-      team: team.map(p => miniaturize(p)), 
-      box: box.map(p => miniaturize(p) as BoxPokemon), 
-      teams, 
-      enemyTeams, 
-      version: APP_VERSION 
+  const handleDownloadBackup = () => {
+    const pkg: MasterSyncPackage = {
+      profile,
+      team: team.map(p => miniaturize(p)),
+      box: box.map(p => miniaturize(p) as BoxPokemon),
+      teams,
+      enemyTeams,
+      version: APP_VERSION
     };
-    
-    // Generate a unique sync ID if not already present or use profile ID
-    const syncId = `SYNC-${profile.trainerId}-${Math.random().toString(36).substring(2, 7)}`.toUpperCase();
-    
-    try {
-      const response = await fetch("/api/sync/save", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ syncId, data: pkg }),
-      });
-      
-      if (!response.ok) throw new Error("Cloud sync failed");
-      
-      // We return the syncId so the UI can show it to the user
-      return syncId;
-    } catch (error) {
-      console.error("Cloud Sync Error:", error);
-      // Fallback to local compression if cloud fails
-      const jsonStr = JSON.stringify(pkg);
-      return await compress(jsonStr);
-    }
+    const blob = new Blob([JSON.stringify(pkg)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `half-dozen-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   const handleImportMasterKey = async (key: string) => {
     try {
       let decoded: MasterSyncPackage;
       
-      if (key.startsWith("SYNC-")) {
+      key = key.trim();
+      if (key.startsWith("{")) {
+        // Backup file
+        decoded = JSON.parse(key);
+      } else if (key.startsWith("SYNC-")) {
         // Cloud Load
         const response = await fetch(`/api/sync/load/${key}`);
         if (!response.ok) throw new Error("Cloud data not found or expired");
@@ -976,7 +989,7 @@ const App: React.FC = () => {
           onDeleteEnemyTeam={handleDeleteEnemyTeam}
           onLoadEnemyTeam={handleLoadEnemyTeam}
           onClearAllEnemyTeams={() => setEnemyTeams([])}
-          onExportMasterKey={handleExportMasterKey}
+          onDownloadBackup={handleDownloadBackup}
           onImportMasterKey={handleImportMasterKey}
           onLogout={handleLogout}
         />

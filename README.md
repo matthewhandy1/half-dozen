@@ -2,19 +2,14 @@
 <img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
 </div>
 
-# Run and deploy your AI Studio app
+# Half Dozen
 
-This contains everything you need to run your app locally.
+Pokémon team builder (React + Vite front end, Express API in `api/index.ts`, Vercel Postgres).
 
-View your app in AI Studio: https://ai.studio/apps/e62e570b-67d5-4376-a7a9-dffe480d97ad
+## Run locally
 
-## Run Locally
+1. `npm install`
+2. Put `POSTGRES_URL`, `RESEND_API_KEY` and `SESSION_SECRET` in `.env.local`
+3. `npx tsx --env-file=.env.local api/index.ts`, then open http://localhost:3000
 
-**Prerequisites:**  Node.js
-
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+Note: `POSTGRES_URL` from Vercel is the live database.

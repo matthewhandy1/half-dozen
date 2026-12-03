@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { UserProfile, PokemonTeam, BoxPokemon, SavedTeam, SavedEnemyTeam, PokemonData, SelectedMove, AuthState } from '../types';
 import { 
   X, Fingerprint, Users, Package, ShieldAlert, 
@@ -35,7 +35,7 @@ interface VaultModalProps {
   onDeleteEnemyTeam: (id: string) => void;
   onLoadEnemyTeam: (team: PokemonTeam, metadata?: { name: string; avatar: string }) => void;
   onClearAllEnemyTeams: () => void;
-  onExportMasterKey: () => Promise<string>;
+  onDownloadBackup: () => void;
   onImportMasterKey: (key: string) => Promise<void>;
   onLogout?: () => void;
   auth?: AuthState;
@@ -129,6 +129,11 @@ export const VaultModal: React.FC<VaultModalProps> = (props) => {
   const [confirmClearType, setConfirmClearType] = useState<'teams' | 'box' | 'intel' | null>(null);
   const [exchangeMode, setExchangeMode] = useState<'none' | 'import' | 'export' | 'showdown'>('none');
   const [exchangeCode, setExchangeCode] = useState('');
+  const [exchangePayload, setExchangePayload] = useState<any>(null);
+  const [shortLink, setShortLink] = useState<string | null>(null);
+  const [isCreatingShortLink, setIsCreatingShortLink] = useState(false);
+  const [myShares, setMyShares] = useState<{ id: string; kind: string; name: string | null; created_at: string }[] | null>(null);
+  const restoreFileRef = useRef<HTMLInputElement>(null);
   const [exchangeFeedback, setExchangeFeedback] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [intelCategory, setIntelCategory] = useState<'gym' | 'elite' | 'champion' | 'rival'>('gym');
@@ -140,18 +145,80 @@ export const VaultModal: React.FC<VaultModalProps> = (props) => {
     { id: 'intel', label: 'Rival Intel', icon: ShieldAlert, color: 'text-red-400', bg: 'bg-red-500/10' },
   ] as const;
 
-  const handleCopyKey = async () => {
+  const handleDownloadBackup = () => {
+    props.onDownloadBackup();
+    setCopySuccess(true);
+    setTimeout(() => setCopySuccess(false), 2000);
+  };
+
+  const handleRestoreFile = async (file: File | undefined) => {
+    if (!file) return;
     setIsProcessing(true);
     try {
-      const key = await props.onExportMasterKey();
-      await navigator.clipboard.writeText(key);
-      setCopySuccess(true);
-      setTimeout(() => setCopySuccess(false), 2000);
+      await props.onImportMasterKey(await file.text());
+      setExchangeFeedback("Data Restored!");
+      setTimeout(() => setExchangeFeedback(null), 3000);
     } catch (e) {
-      console.error("Export Error:", e);
+      alert("That file isn't a Half Dozen backup.");
     } finally {
       setIsProcessing(false);
+      if (restoreFileRef.current) restoreFileRef.current.value = '';
     }
+  };
+
+  const shareUrl = (id: string) => `${window.location.origin}/t/${id}`;
+
+  const loadMyShares = async () => {
+    try {
+      const res = await fetch('/api/share/mine');
+      if (res.ok) setMyShares((await res.json()).shares);
+    } catch (e) { /* ignore */ }
+  };
+
+  useEffect(() => {
+    if (currentTab === 'profile' && props.auth?.user) loadMyShares();
+  }, [currentTab, props.auth?.user]);
+
+  const handleCreateShortLink = async () => {
+    if (!exchangePayload) return;
+    setIsCreatingShortLink(true);
+    try {
+      const res = await fetch('/api/share', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ payload: exchangePayload }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error || 'Could not create link');
+      const link = shareUrl(body.id);
+      setShortLink(link);
+      await navigator.clipboard.writeText(link).catch(() => {});
+      setExchangeFeedback("Short Link Copied!");
+      setTimeout(() => setExchangeFeedback(null), 2000);
+      if (props.auth?.user) loadMyShares();
+    } catch (e: any) {
+      alert(e.message);
+    } finally {
+      setIsCreatingShortLink(false);
+    }
+  };
+
+  const handleDeleteShare = async (id: string) => {
+    if (!confirm("Delete this short link? Anyone who has it won't be able to open it.")) return;
+    const res = await fetch(`/api/share/${id}`, { method: 'DELETE' });
+    if (res.ok) setMyShares(prev => (prev || []).filter(x => x.id !== id));
+  };
+
+  // Turns a pasted link or code into a share payload
+  const resolveSharePayload = async (input: string) => {
+    const val = input.trim();
+    const short = val.match(/(?:\/t\/)?([A-Za-z0-9]{10})\/?$/);
+    if (short && (val.includes('/t/') || val.length === 10)) {
+      const res = await fetch(`/api/share/${short[1]}`);
+      if (!res.ok) throw new Error('not found');
+      return (await res.json()).payload;
+    }
+    return decompressHelper(val.includes('#share=') ? val.split('#share=')[1] : val);
   };
 
   const handleImport = async () => {
@@ -222,6 +289,8 @@ export const VaultModal: React.FC<VaultModalProps> = (props) => {
       const payload = { v: 2, t: type === 'pkmn' ? 'p' : 't', d: compactData };
       const code = await compressHelper(JSON.stringify(payload));
       setExchangeCode(code);
+      setExchangePayload(payload);
+      setShortLink(null);
       setExchangeMode('export');
       setExchangeFeedback(null);
     } catch (e) {
@@ -275,8 +344,8 @@ export const VaultModal: React.FC<VaultModalProps> = (props) => {
     if (!exchangeCode.trim()) return;
     setIsProcessing(true);
     try {
-      const payload = await decompressHelper(exchangeCode);
-      if (payload.v === 2) {
+      const payload = await resolveSharePayload(exchangeCode);
+      if (payload?.v === 2) {
         if (payload.t === 't') {
           const pData = await Promise.all(payload.d.p.map((dna: any) => dna ? reconstructPkmnFromDNA(dna) : null));
           const newTeam: SavedTeam = {
@@ -352,6 +421,12 @@ export const VaultModal: React.FC<VaultModalProps> = (props) => {
           <button onClick={props.onClose} className="p-3 bg-slate-800 text-white rounded-xl sm:rounded-2xl shadow-xl active:scale-95 transition-transform"><X className="w-5 h-5 sm:w-6 sm:h-6" /></button>
         </div>
 
+        {exchangeFeedback && exchangeMode === 'none' && !isProcessing && (
+          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-[340] px-6 py-2 bg-emerald-600 text-white rounded-full text-xs font-black uppercase shadow-xl flex items-center gap-2 animate-in fade-in slide-in-from-bottom-2">
+            <Check className="w-4 h-4" /> {exchangeFeedback}
+          </div>
+        )}
+
         {(exchangeMode !== 'none' || isProcessing) && (
           <div className="absolute inset-0 z-[330] bg-slate-950/95 backdrop-blur-xl flex flex-col items-center justify-center p-4 sm:p-6 animate-in fade-in zoom-in-95 duration-300">
             {exchangeMode !== 'none' && !isProcessing && <button onClick={() => setExchangeMode('none')} className="absolute top-4 right-4 sm:top-8 sm:right-8 p-3 bg-slate-800 rounded-2xl text-slate-400 hover:text-white transition-colors"><X className="w-6 h-6" /></button>}
@@ -381,6 +456,19 @@ export const VaultModal: React.FC<VaultModalProps> = (props) => {
                     >
                       <Copy className="w-5 h-5" /> Copy Raw Code
                     </button>
+                    <button
+                      onClick={handleCreateShortLink}
+                      disabled={isCreatingShortLink || !exchangePayload}
+                      className="w-full py-5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white rounded-2xl font-black uppercase text-xs flex items-center justify-center gap-3 shadow-lg active:scale-95 transition-all"
+                    >
+                      {isCreatingShortLink ? <Loader2 className="w-5 h-5 animate-spin" /> : <LinkIcon className="w-5 h-5" />} Create Short Link
+                    </button>
+                    {shortLink && (
+                      <div className="w-full flex items-center gap-2 bg-slate-950 border border-slate-800 rounded-2xl p-3">
+                        <span className="flex-1 truncate text-left text-xs font-mono text-emerald-300">{shortLink}</span>
+                        <button onClick={() => { navigator.clipboard.writeText(shortLink); setExchangeFeedback("Short Link Copied!"); setTimeout(() => setExchangeFeedback(null), 2000); }} className="p-2 text-slate-400 hover:text-white" title="Copy"><Copy className="w-4 h-4" /></button>
+                      </div>
+                    )}
                 </div>
                 
                 {exchangeFeedback && (
@@ -400,9 +488,7 @@ export const VaultModal: React.FC<VaultModalProps> = (props) => {
                 </div>
                 <div className="space-y-4 w-full">
                   <textarea className="w-full bg-slate-900 border border-slate-700 rounded-2xl sm:rounded-3xl p-4 sm:p-6 text-[10px] font-mono text-indigo-300 outline-none h-32 focus:ring-2 focus:ring-indigo-500/50" placeholder={exchangeMode === 'showdown' ? "Paste Showdown text here..." : "Paste link or code here..."} value={exchangeCode} onChange={e => {
-                    let val = e.target.value;
-                    if (val.includes('#share=')) val = val.split('#share=')[1];
-                    setExchangeCode(val);
+                    setExchangeCode(e.target.value);
                   }} />
                   <button onClick={handleImportIndividual} disabled={isProcessing || !exchangeCode.trim()} className="w-full py-4 sm:py-5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl sm:rounded-3xl font-black uppercase text-xs sm:text-sm shadow-xl flex items-center justify-center gap-3">
                     <RefreshCw className="w-5 h-5" /> Load Shared Item
@@ -507,15 +593,37 @@ export const VaultModal: React.FC<VaultModalProps> = (props) => {
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
                     <div className="bg-slate-950 p-6 rounded-3xl border border-slate-800 space-y-4 shadow-xl">
-                      <h4 className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Master Data Backup</h4>
-                      <p className="text-[10px] text-slate-500 font-bold uppercase italic">Copy this key to save your entire vault.</p>
-                      <button onClick={handleCopyKey} disabled={isProcessing} className={`w-full py-4 rounded-2xl font-black uppercase text-[10px] sm:text-xs transition-all flex items-center justify-center gap-2 ${copySuccess ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`}>{isProcessing ? <Loader2 className="w-4 h-4 animate-spin" /> : copySuccess ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />} Copy Backup Key</button>
+                      <h4 className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Backup</h4>
+                      <p className="text-[10px] text-slate-500 font-bold uppercase italic">
+                        {props.auth?.user ? 'Your account saves automatically. Download a copy any time.' : 'Download a file with your teams, box and profile.'}
+                      </p>
+                      <button onClick={handleDownloadBackup} disabled={isProcessing} className={`w-full py-4 rounded-2xl font-black uppercase text-[10px] sm:text-xs transition-all flex items-center justify-center gap-2 ${copySuccess ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`}>{copySuccess ? <Check className="w-4 h-4" /> : <Download className="w-4 h-4" />} Download Backup</button>
                     </div>
                     <div className="bg-slate-950 p-6 rounded-3xl border border-slate-800 space-y-4 shadow-xl">
                       <h4 className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Restore From Backup</h4>
-                      <input className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-[10px] font-mono text-indigo-300 outline-none" placeholder="Paste Backup Key..." value={importKey} onChange={e => setImportKey(e.target.value)} />
-                      <button onClick={handleImport} disabled={!importKey || isProcessing} className="w-full py-4 bg-indigo-600 text-white rounded-2xl font-black uppercase text-[10px] sm:text-xs shadow-lg transition-all flex items-center justify-center gap-2">{isProcessing ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />} Restore All Data</button>
+                      <input ref={restoreFileRef} type="file" accept=".json,application/json" className="hidden" onChange={e => handleRestoreFile(e.target.files?.[0])} />
+                      <button onClick={() => restoreFileRef.current?.click()} disabled={isProcessing} className="w-full py-4 bg-indigo-600 text-white rounded-2xl font-black uppercase text-[10px] sm:text-xs shadow-lg transition-all flex items-center justify-center gap-2">{isProcessing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />} Restore From File</button>
+                      <div className="flex gap-2">
+                        <input className="flex-1 min-w-0 bg-slate-900 border border-slate-800 rounded-xl p-3 text-[10px] font-mono text-indigo-300 outline-none" placeholder="Or paste an old backup key..." value={importKey} onChange={e => setImportKey(e.target.value)} />
+                        <button onClick={handleImport} disabled={!importKey || isProcessing} className="px-4 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl font-black uppercase text-[10px] transition-all"><RefreshCw className="w-4 h-4" /></button>
+                      </div>
                     </div>
+                    {props.auth?.user && myShares && myShares.length > 0 && (
+                      <div className="bg-slate-950 p-6 rounded-3xl border border-slate-800 space-y-3 shadow-xl md:col-span-2">
+                        <h4 className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Your Short Links</h4>
+                        <div className="space-y-2 max-h-64 overflow-y-auto">
+                          {myShares.map(sh => (
+                            <div key={sh.id} className="flex items-center gap-3 bg-slate-900 border border-slate-800 rounded-xl px-3 py-2">
+                              <span className="text-[9px] font-black uppercase text-slate-500 w-14 shrink-0">{sh.kind === 'team' ? 'Team' : 'Pokémon'}</span>
+                              <span className="flex-1 truncate text-xs text-slate-300">{sh.name || 'Untitled'}</span>
+                              <span className="hidden sm:block text-[10px] text-slate-600 shrink-0">{new Date(sh.created_at).toLocaleDateString()}</span>
+                              <button onClick={() => { navigator.clipboard.writeText(shareUrl(sh.id)); setExchangeFeedback("Link Copied!"); setTimeout(() => setExchangeFeedback(null), 2000); }} className="p-2 text-slate-500 hover:text-white" title="Copy link"><Copy className="w-4 h-4" /></button>
+                              <button onClick={() => handleDeleteShare(sh.id)} className="p-2 text-slate-600 hover:text-red-500" title="Delete link"><Trash2 className="w-4 h-4" /></button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                     {props.onLogout && props.auth?.user && (
                       <div className="bg-slate-950 p-6 rounded-3xl border border-slate-800 space-y-4 shadow-xl md:col-span-2">
                         <h4 className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Account Management</h4>
