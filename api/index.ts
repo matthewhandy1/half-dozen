@@ -62,136 +62,6 @@ const contactLimiter = rateLimit({
   skip: (req) => process.env.NODE_ENV !== 'production',
 });
 
-// Initialize Database (Lazy & Thread-safe)
-let isDbInitialized = false;
-let dbInitPromise: Promise<void> | null = null;
-
-const initDb = async () => {
-  if (isDbInitialized) return;
-  if (dbInitPromise) return dbInitPromise;
-  
-  dbInitPromise = (async () => {
-    if (!process.env.POSTGRES_URL) {
-      console.warn("POSTGRES_URL not found. Database features will be disabled.");
-      return;
-    }
-    try {
-      console.log("Initializing database tables...");
-      
-      // Users table
-      await db.sql`
-        CREATE TABLE IF NOT EXISTS users (
-          id SERIAL PRIMARY KEY,
-          email TEXT UNIQUE NOT NULL,
-          password TEXT,
-          google_id TEXT UNIQUE,
-          name TEXT,
-          avatar TEXT,
-          is_premium BOOLEAN DEFAULT FALSE,
-          created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
-        )
-      `;
-
-      // Migration for is_premium
-      await db.sql`
-        DO $$
-        BEGIN
-          IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='users' AND column_name='is_premium') THEN
-            ALTER TABLE users ADD COLUMN is_premium BOOLEAN DEFAULT FALSE;
-          END IF;
-        END $$
-      `;
-
-      // Sync data table
-      await db.sql`
-        CREATE TABLE IF NOT EXISTS sync_data (
-          sync_id TEXT PRIMARY KEY,
-          user_id INTEGER REFERENCES users(id),
-          data JSONB NOT NULL,
-          updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
-        )
-      `;
-
-      // Migration
-      await db.sql`
-        DO $$
-        BEGIN
-          IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='sync_data' AND column_name='user_id') THEN
-            ALTER TABLE sync_data ADD COLUMN user_id INTEGER REFERENCES users(id);
-          END IF;
-        END $$
-      `;
-
-      // Session table
-      await db.sql`
-        CREATE TABLE IF NOT EXISTS "session" (
-          "sid" varchar NOT NULL COLLATE "default",
-          "sess" json NOT NULL,
-          "expire" timestamp(6) NOT NULL
-        ) WITH (OIDS=FALSE)
-      `;
-      
-      await db.sql`
-        DO $$
-        BEGIN
-          IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'session_pkey') THEN
-            ALTER TABLE "session" ADD CONSTRAINT "session_pkey" PRIMARY KEY ("sid") NOT DEFERRABLE INITIALLY IMMEDIATE;
-          END IF;
-        END $$
-      `;
-      
-      await db.sql`
-        CREATE INDEX IF NOT EXISTS "IDX_session_expire" ON "session" ("expire")
-      `;
-
-      // One saved record per account; version guards against stale overwrites
-      await db.sql`
-        CREATE TABLE IF NOT EXISTS user_data (
-          user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
-          data JSONB NOT NULL,
-          version INTEGER NOT NULL DEFAULT 1,
-          updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
-        )
-      `;
-
-      // Short share links: server-made random id, never edited after creation
-      await db.sql`
-        CREATE TABLE IF NOT EXISTS shared_items (
-          id TEXT PRIMARY KEY,
-          user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
-          kind TEXT NOT NULL,
-          name TEXT,
-          data JSONB NOT NULL,
-          created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
-        )
-      `;
-      await db.sql`CREATE INDEX IF NOT EXISTS "IDX_shared_items_user" ON shared_items (user_id)`;
-
-      // Copy each account's latest old-style sync record across. Rows still at
-      // version 1 (never saved by the new system) take newer old-style saves.
-      await db.sql`
-        INSERT INTO user_data (user_id, data, version, updated_at)
-        SELECT DISTINCT ON (user_id) user_id, data, 1, updated_at
-        FROM sync_data
-        WHERE user_id IS NOT NULL AND user_id IN (SELECT id FROM users)
-        ORDER BY user_id, updated_at DESC
-        ON CONFLICT (user_id) DO UPDATE
-          SET data = EXCLUDED.data, updated_at = EXCLUDED.updated_at
-          WHERE user_data.version = 1 AND EXCLUDED.updated_at > user_data.updated_at
-      `;
-
-      isDbInitialized = true;
-      console.log("Database initialized successfully.");
-    } catch (error) {
-      console.error("Database initialization failed:", error);
-      dbInitPromise = null; // Allow retry
-      throw error;
-    }
-  })();
-  
-  return dbInitPromise;
-};
-
 app.use(express.json({ limit: '10mb' }));
 
 // Middleware to ensure DB is ready - MUST be before session
@@ -213,7 +83,7 @@ const sessionConfig: session.SessionOptions = {
     secure: true, // Required for SameSite=None
     sameSite: 'none', // Required for cross-origin iframe
     partitioned: true, // Enable CHIPS for modern browser iframe support
-    maxAge: 30 * 24 * 60 * 60 * 1000 // 30 days
+    maxAge: 60 * 24 * 60 * 60 * 1000 // 60 days from login (not extended by activity)
   }
 };
 
@@ -221,7 +91,11 @@ if (process.env.POSTGRES_URL) {
   sessionConfig.store = new PostgresStore({
     conString: process.env.POSTGRES_URL,
     tableName: 'session',
-    createTableIfMissing: false
+    createTableIfMissing: false,
+    // Don't write to the database on every request just to extend the expiry,
+    // and don't run a background cleanup timer: both keep Neon awake.
+    disableTouch: true,
+    pruneSessionInterval: false
   });
 }
 
@@ -234,6 +108,11 @@ const requireAuth = (req: any, res: any, next: any) => {
     return res.status(401).json({ error: "Unauthorized" });
   }
   next();
+};
+
+// Clear out expired logins now and then (only on login/signup, so it never wakes the DB on its own)
+const pruneExpiredSessions = () => {
+  db.sql`DELETE FROM "session" WHERE expire < now()`.catch((err) => console.error("Session prune error:", err));
 };
 
 // Auth Routes
@@ -256,6 +135,7 @@ app.post("/api/auth/signup", authLimiter, async (req, res) => {
       RETURNING id, email, name;
     `;
     const user = result.rows[0];
+    pruneExpiredSessions();
     req.session.userId = user.id;
     req.session.save((err) => {
       if (err) {
@@ -281,6 +161,7 @@ app.post("/api/auth/login", authLimiter, async (req, res) => {
       return res.status(401).json({ error: "Invalid email or password" });
     }
 
+    pruneExpiredSessions();
     req.session.userId = user.id;
     req.session.save((err) => {
       if (err) {
@@ -590,8 +471,7 @@ app.get("/api/health", (req, res) => {
   res.json({ 
     status: "ok", 
     env: process.env.NODE_ENV,
-    database: process.env.POSTGRES_URL ? "configured" : "missing",
-    dbInitialized: isDbInitialized
+    database: process.env.POSTGRES_URL ? "configured" : "missing"
   });
 });
 
@@ -608,13 +488,6 @@ app.use((err: any, req: any, res: any, next: any) => {
 
 // Setup Vite or Static serving
 async function startServer() {
-  // Initialize DB on startup
-  try {
-    await initDb();
-  } catch (err) {
-    console.error("Critical: Initial DB initialization failed:", err);
-  }
-
   if (process.env.NODE_ENV !== "production") {
     try {
       const { createServer: createViteServer } = await import("vite");
