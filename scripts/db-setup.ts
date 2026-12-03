@@ -96,6 +96,18 @@ async function main() {
   `;
   await db.sql`CREATE INDEX IF NOT EXISTS "IDX_shared_items_user" ON shared_items (user_id)`;
 
+  // Password reset links: only a hash of the token is stored; one use, short expiry
+  await db.sql`
+    CREATE TABLE IF NOT EXISTS password_resets (
+      token_hash TEXT PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      expires_at TIMESTAMP WITH TIME ZONE NOT NULL,
+      used_at TIMESTAMP WITH TIME ZONE,
+      created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+    )
+  `;
+  await db.sql`CREATE INDEX IF NOT EXISTS "IDX_password_resets_user" ON password_resets (user_id)`;
+
   // Copy each account's latest old-style sync record across. Rows still at
   // version 1 (never saved by the new system) take newer old-style saves.
   await db.sql`

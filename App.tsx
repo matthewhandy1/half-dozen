@@ -101,6 +101,7 @@ const App: React.FC = () => {
   const [vaultState, setVaultState] = useState<{ open: boolean, tab: 'profile' | 'teams' | 'box' | 'intel' }>({ open: false, tab: 'profile' });
   const [isStatsModalOpen, setIsStatsModalOpen] = useState(false);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
+  const [resetToken, setResetToken] = useState<string | null>(null);
   const [auth, setAuth] = useState<AuthState>({ user: null, loading: true });
   const [showMigrationPrompt, setShowMigrationPrompt] = useState(false);
 
@@ -283,6 +284,16 @@ const App: React.FC = () => {
   // Share detection logic
   useEffect(() => {
     const checkHash = async () => {
+      // Password reset link from email: open the new-password form, then tidy the address bar
+      if (window.location.pathname.replace(/\/$/, '') === '/reset') {
+        const token = new URLSearchParams(window.location.search).get('token');
+        window.history.replaceState(null, "", "/");
+        if (token) {
+          setResetToken(token);
+          setIsAuthOpen(true);
+        }
+        return;
+      }
       const shortMatch = window.location.pathname.match(/^\/t\/([A-Za-z0-9]{10})\/?$/);
       if (shortMatch) {
         try {
@@ -953,9 +964,11 @@ const App: React.FC = () => {
 
       <AuthModal 
         isOpen={isAuthOpen}
-        onClose={() => setIsAuthOpen(false)}
+        onClose={() => { setIsAuthOpen(false); setResetToken(null); }}
         onSuccess={handleAuthSuccess}
         migrationData={showMigrationPrompt}
+        initialMode={resetToken ? 'reset' : 'login'}
+        resetToken={resetToken}
       />
 
       {vaultState.open && (

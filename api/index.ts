@@ -10,7 +10,7 @@ import connectPgSimple from "connect-pg-simple";
 import * as bcrypt from "bcryptjs";
 import helmet from "helmet";
 import { rateLimit } from "express-rate-limit";
-import { randomBytes } from "crypto";
+import { randomBytes, createHash } from "crypto";
 
 dotenv.config();
 
@@ -126,6 +126,7 @@ app.post("/api/auth/signup", authLimiter, async (req, res) => {
   }
 
   if (!email || !password) return res.status(400).json({ error: "Email and password required" });
+  if (String(password).length < 8) return res.status(400).json({ error: "Use at least 8 characters for your password" });
 
   try {
     const hashedPassword = await bcrypt.hash(password, 8);
@@ -197,6 +198,124 @@ app.post("/api/auth/logout", (req, res) => {
   req.session.destroy(() => {
     res.json({ success: true });
   });
+});
+
+// Password reset: email a one-time link that lasts an hour
+const resetLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 5,
+  message: { error: "Too many reset requests, please try again later." },
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: (req) => process.env.NODE_ENV !== 'production',
+});
+
+const RESET_TTL_MINUTES = 60;
+const MIN_PASSWORD_LENGTH = 8;
+const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
+// Links always point at the real site, never at whatever Host header a request sent
+const appUrl = () => process.env.APP_URL || (process.env.NODE_ENV === 'production' ? "https://www.halfdozen.ca" : `http://localhost:${PORT}`);
+
+app.post("/api/auth/forgot", resetLimiter, async (req, res) => {
+  const email = String(req.body?.email || "").trim().slice(0, 254);
+  if (!EMAIL_RE.test(email)) return res.status(400).json({ error: "Enter a valid email address" });
+  // Same answer whether or not the email has an account, so this can't be used to look people up
+  const done = () => res.json({ success: true });
+
+  const resendKey = process.env.RESEND_API_KEY;
+  if (!resendKey) {
+    console.error("RESEND_API_KEY not configured");
+    return res.status(500).json({ error: "Email service not configured" });
+  }
+
+  try {
+    // Older accounts may differ in capital letters, so match without case
+    const result = await db.sql`SELECT id, email FROM users WHERE lower(email) = lower(${email}) ORDER BY id`;
+    if (result.rows.length === 0) return done();
+
+    const links: { email: string; url: string }[] = [];
+    for (const user of result.rows) {
+      const token = randomBytes(32).toString("base64url");
+      await db.sql`
+        INSERT INTO password_resets (token_hash, user_id, expires_at)
+        VALUES (${hashToken(token)}, ${user.id}, now() + make_interval(mins => ${RESET_TTL_MINUTES}))
+      `;
+      links.push({ email: user.email, url: `${appUrl()}/reset?token=${token}` });
+    }
+    db.sql`DELETE FROM password_resets WHERE expires_at < now() - interval '1 day'`.catch(() => {});
+
+    const intro = links.length > 1
+      ? "More than one Half Dozen account uses this email address. Pick the one you want to reset:"
+      : "Someone asked to reset the password for your Half Dozen account.";
+    const outro = `The link works once and expires in ${RESET_TTL_MINUTES} minutes. If you didn't ask for this, ignore this email; your password hasn't changed.`;
+    const html = `<p>${intro}</p>` +
+      links.map(l => `<p>${links.length > 1 ? escapeHtml(l.email) + "<br>" : ""}<a href="${escapeHtml(l.url)}">Choose a new password</a></p>`).join("") +
+      `<p>${outro}</p>`;
+    const text = `${intro}\n\n` +
+      links.map(l => `${links.length > 1 ? l.email + "\n" : ""}${l.url}`).join("\n\n") +
+      `\n\n${outro}`;
+
+    const { error } = await new Resend(resendKey).emails.send({
+      from: "Half Dozen <info@halfdozen.ca>",
+      to: [result.rows[0].email],
+      subject: "Reset your Half Dozen password",
+      html,
+      text,
+    });
+    if (error) {
+      console.error("Reset email error:", error);
+      return res.status(500).json({ error: "Couldn't send the email, please try again" });
+    }
+    done();
+  } catch (error) {
+    console.error("Forgot password error:", error);
+    res.status(500).json({ error: "Something went wrong, please try again" });
+  }
+});
+
+app.post("/api/auth/reset", authLimiter, async (req, res) => {
+  const token = String(req.body?.token || "");
+  const password = String(req.body?.password || "");
+  if (!token || token.length > 100) return res.status(400).json({ error: "This reset link isn't valid" });
+  if (password.length < MIN_PASSWORD_LENGTH) return res.status(400).json({ error: `Use at least ${MIN_PASSWORD_LENGTH} characters` });
+  if (password.length > 200) return res.status(400).json({ error: "That password is too long" });
+
+  const client = await db.connect();
+  try {
+    await client.sql`BEGIN`;
+    // Claim the token in one step so it can't be used twice
+    const claimed = await client.sql`
+      UPDATE password_resets SET used_at = now()
+      WHERE token_hash = ${hashToken(token)} AND used_at IS NULL AND expires_at > now()
+      RETURNING user_id
+    `;
+    if (claimed.rows.length === 0) {
+      await client.sql`ROLLBACK`;
+      return res.status(400).json({ error: "This reset link has expired or was already used. Ask for a new one." });
+    }
+    const userId = claimed.rows[0].user_id;
+    const hashed = await bcrypt.hash(password, 10);
+    const updated = await client.sql`UPDATE users SET password = ${hashed} WHERE id = ${userId} RETURNING id, email, name, avatar`;
+    // Other reset links and every existing login stop working
+    await client.sql`DELETE FROM password_resets WHERE user_id = ${userId} AND used_at IS NULL`;
+    await client.sql`DELETE FROM "session" WHERE sess->>'userId' = ${String(userId)}`;
+    await client.sql`COMMIT`;
+
+    const user = updated.rows[0];
+    const publicUser = { id: user.id, email: user.email, name: user.name, avatar: user.avatar };
+    // Sign them straight in on this device
+    req.session.regenerate((err) => {
+      if (err) return res.json({ success: true, user: null });
+      req.session.userId = user.id;
+      req.session.save((err2) => res.json({ success: true, user: err2 ? null : publicUser }));
+    });
+  } catch (error) {
+    await client.sql`ROLLBACK`.catch(() => {});
+    console.error("Reset password error:", error);
+    res.status(500).json({ error: "Something went wrong, please try again" });
+  } finally {
+    client.release();
+  }
 });
 
 // Contact form: clean the submission before it is emailed
