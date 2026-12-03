@@ -1,7 +1,7 @@
 
 import React, { useState, useMemo } from 'react';
 import { PokemonTeam, PokemonData } from '../types';
-import { getChartForGen, getTypesForGen, TYPE_COLORS } from '../constants';
+import { getChartForGen, getTypesForGen, getMoveMultiplier, TYPE_COLORS } from '../constants';
 import { Sword } from 'lucide-react';
 import { TypeTooltip } from './PokemonSharedUI';
 
@@ -31,7 +31,7 @@ export const OffensiveMatrix: React.FC<OffensiveMatrixProps> = ({ team, generati
     const damagingMoves = pokemon.selectedMoves.filter(m => m.name && m.damageClass !== 'status');
     if (damagingMoves.length === 0) return -1;
     damagingMoves.forEach(move => {
-      const multiplier = (chart[move.type]?.[defendingType] ?? 1);
+      const multiplier = getMoveMultiplier(move, defendingType, chart);
       if (multiplier > maxMultiplier) maxMultiplier = multiplier;
     });
     return maxMultiplier;

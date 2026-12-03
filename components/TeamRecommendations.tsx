@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { PokemonTeam, PokemonData } from '../types';
-import { getChartForGen, getTypesForGen, TYPE_COLORS } from '../constants';
+import { getChartForGen, getTypesForGen, getMoveMultiplier, TYPE_COLORS } from '../constants';
 import { Shield, Sword, AlertCircle, CheckCircle2, Zap } from 'lucide-react';
 
 interface TeamRecommendationsProps {
@@ -61,7 +61,7 @@ export const TeamRecommendations: React.FC<TeamRecommendationsProps> = ({ team, 
       activePokemon.forEach(pkmn => {
         pkmn.selectedMoves.forEach(move => {
           if (move.power !== null && move.power > 0) {
-            const m = chart[move.type]?.[defenderType] ?? 1;
+            const m = getMoveMultiplier(move, defenderType, chart);
             if (m > 1.1) isCovered = true;
           }
         });

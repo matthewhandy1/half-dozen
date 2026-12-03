@@ -124,6 +124,25 @@ export const getTypesForGen = (genId: number) => {
 
 export const TYPE_CHART = MODERN_CHART; // Default fallback
 
+// Moves whose effectiveness doesn't follow their type on the chart.
+const normalizeMoveName = (name: string) => (name || '').toLowerCase().replace(/[^a-z]/g, '');
+
+// Multiplier for one move against one defending type. Dual types: multiply per type.
+export const getMoveMultiplier = (
+  move: { name: string; type: string },
+  defendingType: string,
+  chart: Record<string, Record<string, number>>
+): number => {
+  const key = normalizeMoveName(move.name);
+  // Freeze-Dry: Ice move that is super effective on Water
+  if (key === 'freezedry' && defendingType === 'water') return 2;
+  // Flying Press: Fighting and Flying at once
+  if (key === 'flyingpress') return (chart.fighting?.[defendingType] ?? 1) * (chart.flying?.[defendingType] ?? 1);
+  // Thousand Arrows: Ground move that hits Flying for neutral damage
+  if (key === 'thousandarrows' && defendingType === 'flying') return 1;
+  return chart[move.type]?.[defendingType] ?? 1;
+};
+
 export const STAT_ABBREVIATIONS: Record<string, string> = {
   hp: 'HP',
   attack: 'ATK',

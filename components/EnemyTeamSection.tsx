@@ -1,7 +1,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { PokemonTeam, PokemonData } from '../types';
-import { getChartForGen, getTypesForGen, TYPE_COLORS } from '../constants';
+import { getChartForGen, getTypesForGen, getMoveMultiplier, TYPE_COLORS } from '../constants';
 import { Search, X, ShieldAlert, Loader2, Save, FolderOpen, Sword, Check, AlertCircle, Trash2, LayoutGrid } from 'lucide-react';
 import { fetchPokemonBasic } from '../services/pokeApi';
 import { TrainerSprite } from './PokemonSharedUI';
@@ -234,7 +234,7 @@ const RivalMatchupMatrix: React.FC<{ userTeam: PokemonTeam, enemyTeam: PokemonTe
       let moveMult = 1;
       enemyTypes.forEach(eType => { 
         if (relevantTypes.includes(eType)) {
-          moveMult *= (chart[move.type]?.[eType] ?? 1); 
+          moveMult *= getMoveMultiplier(move, eType, chart); 
         }
       });
       if (moveMult > maxMultiplier) maxMultiplier = moveMult;
