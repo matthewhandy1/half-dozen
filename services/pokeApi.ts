@@ -42,9 +42,35 @@ function formatName(slug: string): string {
 }
 
 /**
+ * PokeAPI data never changes during a visit, so each URL is fetched once and the
+ * parsed result is shared. A failed request is forgotten so it can be retried.
+ * Resolves to null when the server says not found (or another error status).
+ */
+const jsonCache = new Map<string, Promise<any | null>>();
+function getJson(url: string): Promise<any | null> {
+  let hit = jsonCache.get(url);
+  if (!hit) {
+    hit = fetch(url).then(res => (res.ok ? res.json() : null));
+    hit.catch(() => jsonCache.delete(url));
+    jsonCache.set(url, hit);
+  }
+  return hit;
+}
+
+const colorCache = new Map<string, Promise<string[]>>();
+function getDominantColors(imageUrl: string): Promise<string[]> {
+  let hit = colorCache.get(imageUrl);
+  if (!hit) {
+    hit = computeDominantColors(imageUrl);
+    colorCache.set(imageUrl, hit);
+  }
+  return hit;
+}
+
+/**
  * Extracts dominant colors from an image URL using a hidden canvas.
  */
-async function getDominantColors(imageUrl: string): Promise<string[]> {
+async function computeDominantColors(imageUrl: string): Promise<string[]> {
   return new Promise((resolve) => {
     const img = new Image();
     img.crossOrigin = 'Anonymous';
@@ -122,20 +148,14 @@ const GEN_TO_VERSION_GROUPS: Record<number, string[]> = {
  * Full fetch for the active team cards.
  */
 export async function fetchPokemon(identifier: string | number, genId: number = 9): Promise<PokemonData> {
-  const response = await fetch(`https://pokeapi.co/api/v2/pokemon/${identifier.toString().toLowerCase()}`);
-  if (!response.ok) {
-    throw new Error('Pokemon not found');
-  }
-  const data = await response.json();
+  const data = await getJson(`https://pokeapi.co/api/v2/pokemon/${identifier.toString().toLowerCase()}`);
+  if (!data) throw new Error('Pokemon not found');
 
   // Fetch species color
   let speciesHex = '#475569'; // Default gray
   try {
-    const speciesRes = await fetch(data.species.url);
-    if (speciesRes.ok) {
-      const speciesData = await speciesRes.json();
-      speciesHex = SPECIES_COLORS[speciesData.color.name] || speciesHex;
-    }
+    const speciesData = await getJson(data.species.url);
+    if (speciesData) speciesHex = SPECIES_COLORS[speciesData.color.name] || speciesHex;
   } catch (e) {
     console.warn('Could not fetch species color');
   }
@@ -143,8 +163,7 @@ export async function fetchPokemon(identifier: string | number, genId: number = 
   // Fetch descriptions for all abilities
   const abilityPromises = data.abilities.map(async (a: any): Promise<PokemonAbility> => {
     try {
-      const abilityRes = await fetch(a.ability.url);
-      const abilityData = await abilityRes.json();
+      const abilityData = await getJson(a.ability.url);
       const entry = abilityData.effect_entries.find((e: any) => e.language.name === 'en');
       return {
         name: a.ability.name,
@@ -200,18 +219,14 @@ export async function fetchPokemon(identifier: string | number, genId: number = 
  * Light fetch for Enemy Scouting. 
  */
 export async function fetchPokemonBasic(identifier: string | number): Promise<PokemonData> {
-  const response = await fetch(`https://pokeapi.co/api/v2/pokemon/${identifier.toString().toLowerCase()}`);
-  if (!response.ok) throw new Error('Pokemon not found');
-  const data = await response.json();
+  const data = await getJson(`https://pokeapi.co/api/v2/pokemon/${identifier.toString().toLowerCase()}`);
+  if (!data) throw new Error('Pokemon not found');
 
   // Fetch species color for consistency
   let speciesHex = '#475569';
   try {
-    const speciesRes = await fetch(data.species.url);
-    if (speciesRes.ok) {
-      const speciesData = await speciesRes.json();
-      speciesHex = SPECIES_COLORS[speciesData.color.name] || speciesHex;
-    }
+    const speciesData = await getJson(data.species.url);
+    if (speciesData) speciesHex = SPECIES_COLORS[speciesData.color.name] || speciesHex;
   } catch (e) {}
 
   const spriteUrl = data.sprites.other['official-artwork'].front_default || data.sprites.front_default;
@@ -239,8 +254,7 @@ export async function fetchAllPokemonNames(genId: number = 9): Promise<{ name: s
   const gen = GENERATIONS.find(g => g.id === genId);
   const limit = 2000; // Increase to 2000 to include all regional forms and variants (Mega, G-Max, etc.)
   
-  const response = await fetch(`https://pokeapi.co/api/v2/pokemon?limit=${limit}`);
-  const data = await response.json();
+  const data = await getJson(`https://pokeapi.co/api/v2/pokemon?limit=${limit}`);
   
   return data.results.map((r: any) => {
     const id = parseInt(r.url.split('/').filter(Boolean).pop() || '0');
@@ -262,21 +276,18 @@ export async function fetchAllPokemonNames(genId: number = 9): Promise<{ name: s
 }
 
 export async function fetchAllMoves(): Promise<string[]> {
-  const response = await fetch('https://pokeapi.co/api/v2/move?limit=1500');
-  const data = await response.json();
+  const data = await getJson('https://pokeapi.co/api/v2/move?limit=1500');
   return data.results.map((r: any) => formatName(r.name)).sort();
 }
 
 export async function fetchAllAbilities(): Promise<string[]> {
-  const response = await fetch('https://pokeapi.co/api/v2/ability?limit=1000');
-  const data = await response.json();
+  const data = await getJson('https://pokeapi.co/api/v2/ability?limit=1000');
   return data.results.map((r: any) => formatName(r.name)).sort();
 }
 
 export async function fetchPokemonByType(type: string): Promise<{ name: string; id: number }[]> {
-  const response = await fetch(`https://pokeapi.co/api/v2/type/${type.toLowerCase()}`);
-  if (!response.ok) return [];
-  const data = await response.json();
+  const data = await getJson(`https://pokeapi.co/api/v2/type/${type.toLowerCase()}`);
+  if (!data) return [];
   return data.pokemon.map((p: any) => {
     const id = parseInt(p.pokemon.url.split('/').filter(Boolean).pop() || '0');
     return { name: formatName(p.pokemon.name), id };
@@ -285,22 +296,11 @@ export async function fetchPokemonByType(type: string): Promise<{ name: string; 
 
 export async function fetchPokemonByAbility(ability: string): Promise<{ name: string; id: number }[]> {
   const formattedAbility = ability.toLowerCase().replace(/\s+/g, '-');
-  const response = await fetch(`https://pokeapi.co/api/v2/ability/${formattedAbility}`);
-  if (!response.ok) return [];
-  const data = await response.json();
+  const data = await getJson(`https://pokeapi.co/api/v2/ability/${formattedAbility}`);
+  if (!data) return [];
   return data.pokemon.map((p: any) => {
     const id = parseInt(p.pokemon.url.split('/').filter(Boolean).pop() || '0');
     return { name: formatName(p.pokemon.name), id };
-  });
-}
-
-export async function fetchPokemonByGeneration(genId: number): Promise<{ name: string; id: number }[]> {
-  const response = await fetch(`https://pokeapi.co/api/v2/generation/${genId}`);
-  if (!response.ok) return [];
-  const data = await response.json();
-  return data.pokemon_species.map((p: any) => {
-    const id = parseInt(p.url.split('/').filter(Boolean).pop() || '0');
-    return { name: formatName(p.name), id };
   });
 }
 
@@ -308,7 +308,7 @@ export async function fetchAllItems(): Promise<string[]> {
   const categoryIds = [3, 12, 13, 19];
   try {
     const promises = categoryIds.map(id => 
-      fetch(`https://pokeapi.co/api/v2/item-category/${id}/`).then(res => res.ok ? res.json() : { items: [] }).catch(() => ({ items: [] }))
+      getJson(`https://pokeapi.co/api/v2/item-category/${id}/`).then(data => data || { items: [] }).catch(() => ({ items: [] }))
     );
     const results = await Promise.all(promises);
     const itemSet = new Set<string>();
@@ -329,9 +329,8 @@ export async function fetchAllItems(): Promise<string[]> {
 export async function fetchItemDescription(itemName: string): Promise<string> {
   const formattedName = itemName.toLowerCase().replace(/\s+/g, '-').replace(/[^-a-z0-9]/g, '');
   try {
-    const response = await fetch(`https://pokeapi.co/api/v2/item/${formattedName}`);
-    if (!response.ok) return 'No description available.';
-    const data = await response.json();
+    const data = await getJson(`https://pokeapi.co/api/v2/item/${formattedName}`);
+    if (!data) return 'No description available.';
     
     // Check main effect entries first
     const effectEntry = data.effect_entries?.find((e: any) => e.language.name === 'en');
@@ -349,9 +348,8 @@ export async function fetchItemDescription(itemName: string): Promise<string> {
 
 export async function fetchMoveDetails(moveName: string): Promise<MoveDetails> {
   const formattedName = moveName.toLowerCase().replace(/\s+/g, '-').replace(/[^-a-z0-9]/g, '');
-  const response = await fetch(`https://pokeapi.co/api/v2/move/${formattedName}`);
-  if (!response.ok) throw new Error('Move not found');
-  const data = await response.json();
+  const data = await getJson(`https://pokeapi.co/api/v2/move/${formattedName}`);
+  if (!data) throw new Error('Move not found');
 
   let effectText = data.effect_entries.find((e: any) => e.language.name === 'en')?.short_effect || 'No description available.';
   
@@ -373,13 +371,11 @@ export async function fetchMoveDetails(moveName: string): Promise<MoveDetails> {
 
 export async function fetchEvolutionChain(pokemonId: number): Promise<string[]> {
   try {
-    const speciesRes = await fetch(`https://pokeapi.co/api/v2/pokemon-species/${pokemonId}/`);
-    if (!speciesRes.ok) return [];
-    const speciesData = await speciesRes.json();
+    const speciesData = await getJson(`https://pokeapi.co/api/v2/pokemon-species/${pokemonId}/`);
+    if (!speciesData) return [];
     
-    const chainRes = await fetch(speciesData.evolution_chain.url);
-    if (!chainRes.ok) return [];
-    const chainData = await chainRes.json();
+    const chainData = await getJson(speciesData.evolution_chain.url);
+    if (!chainData) return [];
     
     const names: string[] = [];
     let current = chainData.chain;

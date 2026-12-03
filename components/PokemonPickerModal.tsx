@@ -25,15 +25,14 @@ export const PokemonPickerModal: React.FC<PokemonPickerModalProps> = ({
   const [isLoading, setIsLoading] = useState(false);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
 
+  // Load the ability list only when the picker is actually opened
   useEffect(() => {
-    const loadAbilities = async () => {
-      const abilities = await fetchAllAbilities();
-      setAllAbilities(abilities);
-    };
-    loadAbilities();
-  }, []);
+    if (!isOpen || allAbilities.length) return;
+    fetchAllAbilities().then(setAllAbilities).catch(() => {});
+  }, [isOpen]);
 
   useEffect(() => {
+    if (!isOpen) return;
     const applyFilters = async () => {
       setIsLoading(true);
       try {
@@ -68,10 +67,10 @@ export const PokemonPickerModal: React.FC<PokemonPickerModalProps> = ({
 
     const timer = setTimeout(() => {
       applyFilters();
-    }, 300);
+    }, searchTerm ? 300 : 0); // only wait while typing
 
     return () => clearTimeout(timer);
-  }, [searchTerm, selectedType, selectedAbility, pokemonList]);
+  }, [isOpen, searchTerm, selectedType, selectedAbility, pokemonList]);
 
   if (!isOpen) return null;
 

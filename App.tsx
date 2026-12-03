@@ -11,11 +11,11 @@ import { ContactModal } from './components/ContactModal';
 import { AuthModal } from './components/AuthModal';
 import { EnemyTeamSection } from './components/EnemyTeamSection';
 import { PokemonData, PokemonTeam, BoxPokemon, SavedTeam, SavedEnemyTeam, UserProfile, MasterSyncPackage, User, AuthState } from './types';
-import { fetchAllPokemonNames, fetchPokemon, fetchAllMoves, fetchAllItems, fetchPokemonBasic, fetchItemDescription, fetchMoveDetails } from './services/pokeApi';
+import { fetchAllPokemonNames, fetchPokemon, fetchAllMoves, fetchAllItems, fetchItemDescription, fetchMoveDetails } from './services/pokeApi';
 import { STAT_ABBREVIATIONS, GENERATIONS } from './constants';
 import { Trash2, Save, Check, BarChart3, LayoutGrid, Fingerprint, PackagePlus, X, User as UserIcon, Loader2, Info, Heart, Layers, HelpCircle, Download, ShieldAlert, LogIn } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { TrainerSprite } from './components/PokemonSharedUI';
+import { DEFAULT_RIVAL_TEAM } from './defaultRival';
 
 const APP_VERSION = "6.5.0";
 
@@ -71,21 +71,31 @@ const decompress = async (encoded: string) => {
   return JSON.parse(decompressedText);
 };
 
-const CHAMPION_TEMPLATES = [
-  { id: 'red-classic', name: "Red", region: "Kanto", avatar: "red", pkmn: ['pikachu', 'lapras', 'snorlax', 'venusaur', 'charizard', 'blastoise'] },
-  { id: 'blue-classic', name: "Blue", region: "Kanto", avatar: "blue", pkmn: ['pidgeot', 'alakazam', 'rhydon', 'exeggutor', 'arcanine', 'blastoise'] },
-  { id: 'lance-classic', name: "Lance", region: "Johto", avatar: "lance", pkmn: ['gyarados', 'dragonite', 'dragonite', 'dragonite', 'aerodactyl', 'charizard'] },
-  { id: 'steven-classic', name: "Steven", region: "Hoenn", avatar: "steven", pkmn: ['skarmory', 'claydol', 'aggron', 'cradily', 'armaldo', 'metagross'] },
-  { id: 'cynthia-classic', name: "Cynthia", region: "Sinnoh", avatar: "cynthia", pkmn: ['spiritomb', 'roserade', 422, 'lucario', 'milotic', 'garchomp'] },
-  { id: 'alder-classic', name: "Alder", region: "Unova", avatar: "alder", pkmn: ['accelgor', 'bouffalant', 'druddigon', 'vanilluxe', 'escavalier', 'volcarona'] },
-  { id: 'diantha-classic', name: "Diantha", region: "Kalos", avatar: "diantha", pkmn: ['hawlucha', 'tyrantrum', 'aurorus', 711, 'goodra', 'gardevoir'] },
-  { id: 'leon-classic', name: "Leon", region: "Galar", avatar: "leon", pkmn: [681, 'dragapult', 'haxorus', 'seismitoad', 'rillaboom', 'charizard'] },
-  { id: 'geeta-classic', name: "Geeta", region: "Paldea", avatar: "geeta", pkmn: ['espathra', 'gogoat', 'veluza', 'avalugg', 'kingambit', 'glimmora'] }
-];
+// JSON with object keys sorted, so the same data always gives the same text
+// (the database stores JSON with its keys in its own order)
+const stableStringify = (value: any): string => JSON.stringify(value, (_key, v) =>
+  v && typeof v === 'object' && !Array.isArray(v)
+    ? Object.keys(v).sort().reduce((o: any, k) => { o[k] = v[k]; return o; }, {})
+    : v
+);
+
+// Older versions stored 9 built-in champion teams in every account. Nothing shows
+// them (Rival Intel has its own list), so they're dropped to keep saves small.
+const withoutLegacy = (list: SavedEnemyTeam[]): SavedEnemyTeam[] => list.filter(t => !t.isLegacy);
+
+const defaultProfile = (): UserProfile => ({
+  name: "RED",
+  trainerClass: "Ace Trainer",
+  joinedAt: Date.now(),
+  trainerId: `HD-${Math.floor(10000 + Math.random() * 90000)}`,
+  avatar: 'red'
+});
+
+const emptyTeam = (): PokemonTeam => [null, null, null, null, null, null];
 
 const App: React.FC = () => {
   const [team, setTeam] = useState<PokemonTeam>([null, null, null, null, null, null]);
-  const [enemyTeam, setEnemyTeam] = useState<PokemonTeam>([null, null, null, null, null, null]);
+  const [enemyTeam, setEnemyTeam] = useState<PokemonTeam>(() => DEFAULT_RIVAL_TEAM.map(p => p && { ...p }));
   const [activeRival, setActiveRival] = useState<{ name: string; avatar: string } | null>(null);
   const [pokemonList, setPokemonList] = useState<{ name: string; id: number }[]>([]);
   const [allMovesList, setAllMovesList] = useState<string[]>([]);
@@ -115,13 +125,7 @@ const App: React.FC = () => {
       const stored = localStorage.getItem('half-dozen-profile');
       if (stored) return JSON.parse(stored);
     } catch (e) {}
-    return {
-      name: "RED",
-      trainerClass: "Ace Trainer",
-      joinedAt: Date.now(),
-      trainerId: `HD-${Math.floor(10000 + Math.random() * 90000)}`,
-      avatar: 'red'
-    };
+    return defaultProfile();
   });
 
   const [box, setBox] = useState<BoxPokemon[]>(() => {
@@ -141,19 +145,27 @@ const App: React.FC = () => {
   const [enemyTeams, setEnemyTeams] = useState<SavedEnemyTeam[]>(() => {
     try {
       const stored = localStorage.getItem('half-dozen-enemy-teams');
-      return stored ? JSON.parse(stored) : [];
-    } catch (e) { return []; }
+      return withoutLegacy(stored ? JSON.parse(stored) : []);
+    } catch (e) { return withoutLegacy([]); }
   });
 
   // Cloud copy of the account: version from the server, last JSON we know it holds
   const cloudVersion = useRef(0);
   const lastSyncedJson = useRef<string | null>(null);
 
-  const buildSyncPackage = (): MasterSyncPackage => ({ profile, team, box, teams, enemyTeams, version: APP_VERSION });
+  // What gets saved: the active team without the move/stat lists, which are re-fetched on load
+  const buildSyncPackage = (): MasterSyncPackage => ({
+    profile,
+    team: team.map(p => miniaturize(p)),
+    box,
+    teams,
+    enemyTeams,
+    version: APP_VERSION,
+  });
 
   const applyCloudData = (decoded: MasterSyncPackage, version: number) => {
     cloudVersion.current = version;
-    lastSyncedJson.current = JSON.stringify(decoded);
+    lastSyncedJson.current = stableStringify({ ...decoded, team: (decoded.team || []).map((p: any) => miniaturize(p)) });
     if (decoded.profile) {
       setProfile(decoded.profile);
       setAuth(prev => ({
@@ -164,7 +176,7 @@ const App: React.FC = () => {
     if (decoded.team) setTeam(decoded.team);
     if (decoded.box) setBox(decoded.box);
     if (decoded.teams) setTeams(decoded.teams);
-    if (decoded.enemyTeams) setEnemyTeams(decoded.enemyTeams);
+    if (decoded.enemyTeams) setEnemyTeams(withoutLegacy(decoded.enemyTeams));
     (decoded.team || []).forEach((p: any, idx: number) => {
       if (p) hydrateSlot(idx, p);
     });
@@ -233,14 +245,21 @@ const App: React.FC = () => {
 
   const handleLogout = async () => {
     await fetch('/api/auth/logout', { method: 'POST' });
+    // Clear the account's data off the screen so it isn't left behind (or saved
+    // into this browser) for the next person; local data was cleared at login
+    cloudVersion.current = 0;
+    lastSyncedJson.current = null;
+    setTeam(emptyTeam());
+    setBox([]);
+    setTeams([]);
+    setEnemyTeams(withoutLegacy([]));
+    setProfile(defaultProfile());
     setAuth({ user: null, loading: false });
-    // Clear local storage on logout if desired, or keep it. 
-    // Usually better to keep it but mark as "local only"
   };
 
   const triggerCloudSync = async () => {
     const payload = buildSyncPackage();
-    const json = JSON.stringify(payload);
+    const json = stableStringify(payload);
     if (json === lastSyncedJson.current) return; // nothing changed
 
     try {
@@ -265,11 +284,15 @@ const App: React.FC = () => {
     }
   };
 
-  // Coming back to the tab: pick up changes made elsewhere
+  // Coming back to the tab after a while: pick up changes made elsewhere.
+  // Short tab switches are skipped so they don't wake the database.
   useEffect(() => {
     if (!auth.user) return;
+    let hiddenAt = 0;
     const onVisible = async () => {
-      if (document.visibilityState !== 'visible' || isInitialLoading.current) return;
+      if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
+      if (isInitialLoading.current || !hiddenAt || Date.now() - hiddenAt < 10 * 60 * 1000) return;
+      hiddenAt = 0;
       try {
         const res = await fetch('/api/me/data');
         if (!res.ok) return;
@@ -394,40 +417,6 @@ const App: React.FC = () => {
         if (p) hydrateSlot(idx, p);
       });
 
-      try {
-        if (!enemyTeam.some(p => p !== null)) {
-          const redTeamData = await Promise.all(
-            CHAMPION_TEMPLATES[0].pkmn.map(id => fetchPokemonBasic(id).catch(() => null))
-          );
-          setEnemyTeam(redTeamData.filter((p): p is PokemonData => p !== null) as PokemonTeam);
-        }
-
-        const hasBrokenLegacy = enemyTeams.some(t => t.isLegacy && t.pokemon.some(p => p === null));
-        
-        if (enemyTeams.length === 0 || hasBrokenLegacy) {
-          const dossiers = await Promise.all(CHAMPION_TEMPLATES.map(async (tmpl) => {
-             const pkmnData = await Promise.all(
-               tmpl.pkmn.map(id => fetchPokemonBasic(id).catch(() => null))
-             );
-             return {
-               id: `legacy-${tmpl.id}`,
-               name: tmpl.name,
-               region: tmpl.region,
-               avatar: tmpl.avatar,
-               isLegacy: true,
-               pokemon: pkmnData.map(p => p ? miniaturize(p) : null),
-               timestamp: Date.now()
-             };
-          }));
-
-          setEnemyTeams(prev => {
-            const manual = prev.filter(t => !t.isLegacy);
-            return [...dossiers, ...manual];
-          });
-        }
-      } catch (err) { 
-        console.error("Initial Seeding Error:", err); 
-      }
     };
     init();
   }, [selectedGen]);
@@ -625,7 +614,7 @@ const App: React.FC = () => {
       if (decoded.team) setTeam(decoded.team);
       if (decoded.box) setBox(decoded.box);
       if (decoded.teams) setTeams(decoded.teams);
-      if (decoded.enemyTeams) setEnemyTeams(decoded.enemyTeams);
+      if (decoded.enemyTeams) setEnemyTeams(withoutLegacy(decoded.enemyTeams));
       
       decoded.team.forEach((p, idx) => {
         if (p) hydrateSlot(idx, p);
@@ -927,13 +916,9 @@ const App: React.FC = () => {
       )}
 
       {/* Migration Prompt */}
-      <AnimatePresence>
-        {showMigrationPrompt && !auth.user && (
-          <motion.div 
-            initial={{ opacity: 0, y: 50 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 50 }}
-            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[80] w-[90%] max-w-lg bg-indigo-600 border border-indigo-400 rounded-2xl p-4 shadow-2xl flex items-center justify-between gap-4"
+      {showMigrationPrompt && !auth.user && (
+          <div
+            className="animate-in fade-in slide-in-from-bottom-12 duration-300 fixed bottom-6 left-1/2 -translate-x-1/2 z-[80] w-[90%] max-w-lg bg-indigo-600 border border-indigo-400 rounded-2xl p-4 shadow-2xl flex items-center justify-between gap-4"
           >
             <div className="flex items-center gap-3">
               <div className="p-2 bg-white/20 rounded-xl">
@@ -958,9 +943,8 @@ const App: React.FC = () => {
                 Sign Up
               </button>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </div>
+      )}
 
       <AuthModal 
         isOpen={isAuthOpen}

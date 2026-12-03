@@ -35,7 +35,7 @@ app.use(helmet({
   contentSecurityPolicy: {
     directives: {
       ...helmet.contentSecurityPolicy.getDefaultDirectives(),
-      "img-src": ["'self'", "data:", "https://raw.githubusercontent.com", "https://play.pokemonshowdown.com", "https://picsum.photos", "https://*.googleusercontent.com"],
+      "img-src": ["'self'", "data:", "https://raw.githubusercontent.com", "https://play.pokemonshowdown.com"],
       "connect-src": ["*"],
       "frame-ancestors": ["'self'", "https://*.google.com", "https://*.run.app"],
       "script-src": ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https://*", "http://*"],
@@ -64,14 +64,7 @@ const contactLimiter = rateLimit({
 
 app.use(express.json({ limit: '10mb' }));
 
-// Middleware to ensure DB is ready - MUST be before session
-app.use(async (req, res, next) => {
-  // DB is now initialized on startup, but we keep the middleware for safety
-  // with a much shorter check if needed, or just next()
-  next();
-});
-
-// Trust proxy for Cloud Run/Iframe environment
+// Behind Vercel's proxy: trust it for the client IP (rate limits) and https (secure cookies)
 app.set('trust proxy', 1);
 
 // Session Middleware
