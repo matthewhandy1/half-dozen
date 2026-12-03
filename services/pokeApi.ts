@@ -47,7 +47,7 @@ function formatName(slug: string): string {
  * Resolves to null when the server says not found (or another error status).
  */
 const jsonCache = new Map<string, Promise<any | null>>();
-function getJson(url: string): Promise<any | null> {
+export function getJson(url: string): Promise<any | null> {
   let hit = jsonCache.get(url);
   if (!hit) {
     hit = fetch(url).then(res => (res.ok ? res.json() : null));
@@ -305,7 +305,9 @@ export async function fetchPokemonByAbility(ability: string): Promise<{ name: st
 }
 
 export async function fetchAllItems(): Promise<string[]> {
-  const categoryIds = [3, 12, 13, 19];
+  // Everything a Pokemon can hold in battle: berries, held items, choice items,
+  // plates, species items, type boosters, gems, mega stones, memories, Z-crystals
+  const categoryIds = [3, 5, 6, 7, 12, 13, 15, 17, 18, 19, 42, 44, 45, 46];
   try {
     const promises = categoryIds.map(id => 
       getJson(`https://pokeapi.co/api/v2/item-category/${id}/`).then(data => data || { items: [] }).catch(() => ({ items: [] }))
@@ -315,7 +317,7 @@ export async function fetchAllItems(): Promise<string[]> {
     results.forEach(data => {
       if (data.items) {
         data.items.forEach((item: any) => {
-          const formatted = item.name.split('-').map((s: string) => s.charAt(0).toUpperCase() + s.slice(1)).join(' ');
+          const formatted = item.name.replace(/--held$/, '').split('-').map((s: string) => s.charAt(0).toUpperCase() + s.slice(1)).join(' ');
           itemSet.add(formatted);
         });
       }
@@ -329,7 +331,9 @@ export async function fetchAllItems(): Promise<string[]> {
 export async function fetchItemDescription(itemName: string): Promise<string> {
   const formattedName = itemName.toLowerCase().replace(/\s+/g, '-').replace(/[^-a-z0-9]/g, '');
   try {
-    const data = await getJson(`https://pokeapi.co/api/v2/item/${formattedName}`);
+    // Z-crystals are listed as e.g. "electrium-z--held"
+    const data = await getJson(`https://pokeapi.co/api/v2/item/${formattedName}`)
+      || await getJson(`https://pokeapi.co/api/v2/item/${formattedName}--held`);
     if (!data) return 'No description available.';
     
     // Check main effect entries first

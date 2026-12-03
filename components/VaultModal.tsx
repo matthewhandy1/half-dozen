@@ -15,6 +15,7 @@ import { TYPE_COLORS } from '../constants';
 import { fetchPokemon, fetchMoveDetails, fetchItemDescription, fetchPokemonBasic } from '../services/pokeApi';
 import { KANTO_RIVALS, hydrateRivalTeam, RivalTeam } from '../rivalData';
 import { TrainerSprite } from './PokemonSharedUI';
+import { competitiveDNA, fromCompetitiveDNA, importShowdown, exportTeam } from '../services/showdown';
 
 interface VaultModalProps {
   activeTab: 'profile' | 'teams' | 'box' | 'intel';
@@ -28,6 +29,7 @@ interface VaultModalProps {
   onRenameTeam: (id: string, newName: string) => void;
   onLoadTeam: (team: PokemonTeam) => void;
   onAddTeam: (team: SavedTeam) => void;
+  onSaveImportedTeams?: (teams: { name: string; pokemon: PokemonData[] }[]) => void;
   onClearAllTeams: () => void;
   onDeleteBoxPkmn: (id: string) => void;
   onUpdateBoxNickname: (id: string, name: string) => void;
@@ -273,7 +275,8 @@ export const VaultModal: React.FC<VaultModalProps> = (props) => {
     a: p.selectedAbility || null,
     i: p.selectedItem || null,
     m: p.selectedMoves.map(m => m.name || null),
-    ct: p.customTypes || null
+    ct: p.customTypes || null,
+    ...competitiveDNA(p)
   });
 
   const handleExportIndividual = async (type: 'team' | 'pkmn', data: any) => {
@@ -323,7 +326,8 @@ export const VaultModal: React.FC<VaultModalProps> = (props) => {
       selectedItem: dna.i || '',
       selectedItemDescription: itemDesc,
       selectedMoves: reconstructedMoves,
-      customTypes: dna.ct || undefined
+      customTypes: dna.ct || undefined,
+      ...fromCompetitiveDNA(dna)
     };
   };
 
@@ -331,13 +335,43 @@ export const VaultModal: React.FC<VaultModalProps> = (props) => {
     if (!exchangeCode.trim()) return;
     setIsProcessing(true);
     try {
-      // (Showdown logic placeholder)
-      setExchangeFeedback("Showdown Team Imported!");
-      setCurrentTab('teams');
+      const { teams, failed } = await importShowdown(exchangeCode, 9);
+      if (!teams.length) {
+        notify(failed.length ? `Couldn't find: ${failed.join(', ')}.` : "That doesn't look like Showdown team text.");
+        return;
+      }
+      const single = teams.length === 1 && teams[0].pokemon.length === 1 && !teams[0].name;
+      if (single) {
+        // One Pokemon goes to the Box
+        props.onAddBoxPkmn({ ...teams[0].pokemon[0], instanceId: Date.now().toString() + Math.random().toString(36).substr(2, 5) });
+        setCurrentTab('box');
+      } else {
+        const stamp = new Date().toLocaleDateString();
+        const named = teams.map((t, i) => ({ name: t.name || `Showdown Import ${stamp}${teams.length > 1 ? ` (${i + 1})` : ''}`, pokemon: t.pokemon }));
+        if (props.onSaveImportedTeams) props.onSaveImportedTeams(named);
+        else named.forEach((t, i) => props.onAddTeam({ id: `${Date.now()}-${i}`, name: t.name, pokemon: Array.from({ length: 6 }, (_, j) => t.pokemon[j] || null), timestamp: Date.now() }));
+        setCurrentTab('teams');
+      }
+      setExchangeCode('');
+      setExchangeMode('none');
+      if (failed.length) notify(`Imported, but couldn't find: ${failed.join(', ')}.`);
+      setExchangeFeedback(single ? 'Added to Box!' : `Imported ${teams.length} Team${teams.length > 1 ? 's' : ''}!`);
+      setTimeout(() => setExchangeFeedback(null), 3000);
     } catch (e) {
       notify("Couldn't import that Showdown text.");
     } finally {
       setIsProcessing(false);
+    }
+  };
+
+  const handleCopyShowdown = async (pokemon: (PokemonData | null)[]) => {
+    try {
+      const text = await exportTeam(pokemon);
+      await navigator.clipboard.writeText(text);
+      setExchangeFeedback('Showdown Text Copied!');
+      setTimeout(() => setExchangeFeedback(null), 2000);
+    } catch (e) {
+      notify("Couldn't copy the Showdown text.");
     }
   };
 
@@ -388,8 +422,9 @@ export const VaultModal: React.FC<VaultModalProps> = (props) => {
     setEditingId(null);
   };
 
-  const ActionGroup = ({ onRename, onExport, onDelete }: any) => (
+  const ActionGroup = ({ onRename, onExport, onShowdown, onDelete }: any) => (
     <div className="flex bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shrink-0 shadow-lg">
+      {onShowdown && <button onClick={onShowdown} className="p-3 hover:bg-red-500/10 text-slate-500 hover:text-red-400 transition-colors border-r border-slate-800" title="Copy as Showdown text" aria-label="Copy as Showdown text"><FileText className="w-4 h-4" /></button>}
       <button onClick={onRename} className="p-3 hover:bg-indigo-500/10 text-slate-500 hover:text-indigo-400 transition-colors border-r border-slate-800" title="Rename"><Edit3 className="w-4 h-4" /></button>
       <button onClick={onExport} className="p-3 hover:bg-amber-500/10 text-slate-500 hover:text-amber-400 transition-colors border-r border-slate-800" title="Share Item"><Share2 className="w-4 h-4" /></button>
       <button onClick={onDelete} className="p-3 hover:bg-red-500/10 text-slate-700 hover:text-red-500 transition-colors" title="Delete"><Trash2 className="w-4 h-4" /></button>
@@ -486,14 +521,14 @@ export const VaultModal: React.FC<VaultModalProps> = (props) => {
                 </div>
                 <div className="space-y-2">
                   <h3 className="text-2xl sm:text-3xl font-black text-white uppercase italic tracking-tight">{exchangeMode === 'showdown' ? 'Import from Showdown' : 'Import Shared Data'}</h3>
-                  <p className="text-slate-500 font-bold uppercase tracking-widest text-[9px] sm:text-xs">Paste a link or code to load a Pokémon or Team</p>
+                  <p className="text-slate-500 font-bold uppercase tracking-widest text-[9px] sm:text-xs">{exchangeMode === 'showdown' ? 'Paste a team, one Pokémon or a whole Teambuilder backup' : 'Paste a link or code to load a Pokémon or Team'}</p>
                 </div>
                 <div className="space-y-4 w-full">
                   <textarea className="w-full bg-slate-900 border border-slate-700 rounded-2xl sm:rounded-3xl p-4 sm:p-6 text-[10px] font-mono text-indigo-300 outline-none h-32 focus:ring-2 focus:ring-indigo-500/50" placeholder={exchangeMode === 'showdown' ? "Paste Showdown text here..." : "Paste link or code here..."} value={exchangeCode} onChange={e => {
                     setExchangeCode(e.target.value);
                   }} />
                   <button onClick={handleImportIndividual} disabled={isProcessing || !exchangeCode.trim()} className="w-full py-4 sm:py-5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl sm:rounded-3xl font-black uppercase text-xs sm:text-sm shadow-xl flex items-center justify-center gap-3">
-                    <RefreshCw className="w-5 h-5" /> Load Shared Item
+                    <RefreshCw className="w-5 h-5" /> {exchangeMode === 'showdown' ? 'Import to Vault' : 'Load Shared Item'}
                   </button>
                 </div>
               </div>
@@ -779,7 +814,7 @@ export const VaultModal: React.FC<VaultModalProps> = (props) => {
                         <div className="flex-1 min-w-0 pr-4">
                           {editingId === t.id ? (<div className="flex items-center gap-2 animate-in zoom-in-95"><input autoFocus className="bg-slate-900 border border-indigo-500 text-white text-sm font-black p-2 rounded-xl w-full outline-none uppercase italic" value={tempRenameValue} onChange={e => setTempRenameValue(e.target.value)} onKeyDown={e => e.key === 'Enter' && confirmRename('team')} /><button onClick={() => confirmRename('team')} className="p-3 bg-indigo-600 text-white rounded-xl"><Check className="w-5 h-5" /></button></div>) : (<><h4 className="text-sm sm:text-lg font-black text-white uppercase italic truncate">{t.name}</h4><span className="text-[8px] text-slate-600 font-bold">{new Date(t.timestamp).toLocaleDateString()}</span></>)}
                         </div>
-                        <ActionGroup onRename={() => startRename(t.id, t.name)} onExport={() => handleExportIndividual('team', t)} onDelete={() => props.onDeleteTeam(t.id)} />
+                        <ActionGroup onRename={() => startRename(t.id, t.name)} onShowdown={() => handleCopyShowdown(t.pokemon)} onExport={() => handleExportIndividual('team', t)} onDelete={() => props.onDeleteTeam(t.id)} />
                       </div>
                       <div className="bg-slate-900/50 rounded-xl p-3 flex items-center justify-between border border-slate-800/50 gap-4">
                         <div className="flex -space-x-3">{t.pokemon.map((p, idx) => p ? <img loading="lazy" decoding="async" alt="" key={idx} src={p.sprite} className="w-8 h-8 sm:w-10 sm:h-10 object-contain drop-shadow-md" /> : <div key={idx} className="w-8 h-8 sm:w-10 sm:h-10 rounded-full border border-dashed border-slate-800" />)}</div>
@@ -803,7 +838,7 @@ export const VaultModal: React.FC<VaultModalProps> = (props) => {
                         </div>
                       </div>
                       <div className="flex items-center justify-between pt-3 border-t border-slate-800/50">
-                        <ActionGroup onRename={() => startRename(p.instanceId, p.nickname || p.name)} onExport={() => handleExportIndividual('pkmn', p)} onDelete={() => props.onDeleteBoxPkmn(p.instanceId)} />
+                        <ActionGroup onRename={() => startRename(p.instanceId, p.nickname || p.name)} onShowdown={() => handleCopyShowdown([p])} onExport={() => handleExportIndividual('pkmn', p)} onDelete={() => props.onDeleteBoxPkmn(p.instanceId)} />
                         <div className="relative">{addingToSlot === p.instanceId ? (<div className="flex gap-1 bg-amber-600 p-1 rounded-xl animate-in zoom-in-95">{[0,1,2,3,4,5].map(idx => (<button key={idx} onClick={() => { props.onAddToTeamFromBox(p, idx); setAddingToSlot(null); props.onClose(); }} className="w-8 h-8 flex items-center justify-center bg-amber-500 text-white rounded-lg font-black text-xs">{idx+1}</button>))}</div>) : (<button onClick={() => setAddingToSlot(p.instanceId)} className="px-4 py-2 bg-amber-600 text-white rounded-xl font-black uppercase text-[10px] shadow-lg">To Team</button>)}</div>
                       </div>
                     </div>

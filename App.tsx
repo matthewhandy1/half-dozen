@@ -10,7 +10,8 @@ import { EnemyTeamSection } from './components/EnemyTeamSection';
 import { PokemonData, PokemonTeam, BoxPokemon, SavedTeam, SavedEnemyTeam, UserProfile, MasterSyncPackage, User, AuthState } from './types';
 import { fetchAllPokemonNames, fetchPokemon, fetchAllMoves, fetchAllItems, fetchItemDescription, fetchMoveDetails } from './services/pokeApi';
 import { STAT_ABBREVIATIONS, GENERATIONS } from './constants';
-import { Trash2, Save, Check, BarChart3, LayoutGrid, Fingerprint, PackagePlus, X, User as UserIcon, Loader2, Info, Heart, Layers, HelpCircle, Download, ShieldAlert, LogIn } from 'lucide-react';
+import { fromCompetitiveDNA } from './services/showdown';
+import { FileText, Trash2, Save, Check, BarChart3, LayoutGrid, Fingerprint, PackagePlus, X, User as UserIcon, Loader2, Info, Heart, Layers, HelpCircle, Download, ShieldAlert, LogIn } from 'lucide-react';
 import { TrainerSprite } from './components/PokemonSharedUI';
 import { DEFAULT_RIVAL_TEAM } from './defaultRival';
 
@@ -28,6 +29,7 @@ const VaultModal = lazyPart(() => import('./components/VaultModal').then(m => m.
 const InfoModal = lazyPart(() => import('./components/InfoModal').then(m => m.InfoModal));
 const ContactModal = lazyPart(() => import('./components/ContactModal').then(m => m.ContactModal));
 const AuthModal = lazyPart(() => import('./components/AuthModal').then(m => m.AuthModal));
+const ShowdownModal = lazyPart(() => import('./components/ShowdownModal').then(m => m.ShowdownModal));
 
 const APP_VERSION = "6.5.0";
 
@@ -119,6 +121,7 @@ const App: React.FC = () => {
   const [isContactOpen, setIsContactOpen] = useState(false);
   const [teamNameToSave, setTeamNameToSave] = useState('');
   const [isInfoOpen, setIsInfoOpen] = useState(false);
+  const [isShowdownOpen, setIsShowdownOpen] = useState(false);
   
   const [vaultState, setVaultState] = useState<{ open: boolean, tab: 'profile' | 'teams' | 'box' | 'intel' }>({ open: false, tab: 'profile' });
   const [isStatsModalOpen, setIsStatsModalOpen] = useState(false);
@@ -381,7 +384,8 @@ const App: React.FC = () => {
       selectedItem: dna.i || '',
       selectedItemDescription: itemDesc,
       selectedMoves: reconstructedMoves,
-      customTypes: dna.ct || undefined
+      customTypes: dna.ct || undefined,
+      ...fromCompetitiveDNA(dna)
     };
   };
 
@@ -573,6 +577,17 @@ const App: React.FC = () => {
     };
     setEnemyTeams(prev => [newEntry, ...prev]);
   }, [enemyTeam]);
+
+  const handleSaveImportedTeams = (imported: { name: string; pokemon: PokemonData[] }[]) => {
+    const now = Date.now();
+    const entries: SavedTeam[] = imported.map((t, i) => ({
+      id: `${now}-${i}`,
+      name: t.name,
+      pokemon: Array.from({ length: 6 }, (_, j) => miniaturize(t.pokemon[j] || null)),
+      timestamp: now,
+    }));
+    setTeams(prev => [...entries, ...prev]);
+  };
 
   const handleDeleteTeam = (id: string) => setTeams(prev => prev.filter(t => t.id !== id));
   const handleDeleteEnemyTeam = (id: string) => setEnemyTeams(prev => prev.filter(t => t.id !== id));
@@ -775,7 +790,17 @@ const App: React.FC = () => {
                   <span className="text-[10px] uppercase italic font-black">{showSavedFeedback ? 'Saved' : 'Save Full Team'}</span>
                 </button>
 
+                <button
+                  onClick={() => setIsShowdownOpen(true)}
+                  className="flex items-center justify-center gap-2 px-3 sm:px-4 py-2 rounded-xl border transition-all text-[10px] font-black uppercase tracking-widest italic shadow-lg active:scale-95 bg-slate-900 border-red-500/30 text-red-400 hover:bg-red-950/30"
+                  title="Import or export Showdown team text"
+                >
+                  <FileText className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Showdown</span>
+                </button>
+
                 <button 
+                  aria-label="Clear active team"
                   onClick={handleClearTeam} 
                   disabled={isTeamEmpty} 
                   className="flex items-center justify-center gap-2 px-3 py-2 bg-slate-800 hover:bg-red-950/40 text-slate-400 hover:text-red-400 rounded-xl font-bold transition-all border border-slate-700 disabled:opacity-30"
@@ -988,6 +1013,7 @@ const App: React.FC = () => {
           onRenameTeam={handleRenameTeam}
           onLoadTeam={handleLoadTeam}
           onAddTeam={(t) => setTeams(prev => [t, ...prev])}
+          onSaveImportedTeams={handleSaveImportedTeams}
           onClearAllTeams={() => setTeams([])}
           onDeleteBoxPkmn={handleDeleteFromBox}
           onUpdateBoxNickname={handleUpdateBoxNickname}
@@ -1013,6 +1039,16 @@ const App: React.FC = () => {
       />}
       
       {isStatsModalOpen && <TeamStats team={team} onClose={() => setIsStatsModalOpen(false)} />}
+
+      {isShowdownOpen && (
+        <ShowdownModal
+          team={team}
+          generation={selectedGen}
+          onClose={() => setIsShowdownOpen(false)}
+          onLoadTeam={(t) => setTeam(t)}
+          onSaveTeams={handleSaveImportedTeams}
+        />
+      )}
       </Suspense>
 
       <NoticeHost />

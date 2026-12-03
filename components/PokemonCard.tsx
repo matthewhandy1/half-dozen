@@ -8,6 +8,7 @@ import { fetchPokemon, fetchMoveDetails, fetchEvolutionChain } from '../services
 import { ControlTooltip, AbilityTooltip } from './PokemonSharedUI';
 import { MoveSearchSelector } from './PokemonSelectors';
 import { PokemonPickerModal } from './PokemonPickerModal';
+import { BattleSetEditor, StatSpreadEditor } from './CompetitiveEditor';
 
 interface PokemonCardProps {
   index: number;
@@ -27,7 +28,7 @@ const INFLUENTIAL_ABILITIES = [
 ];
 
 const PokemonCardView: React.FC<PokemonCardProps> = ({ 
-  index, pokemon, onSelect, onSaveToBox, pokemonList, allMovesList, generation 
+  index, pokemon, onSelect, onSaveToBox, pokemonList, allMovesList, allItemsList, generation 
 }) => {
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const [isArchitectOpen, setIsArchitectOpen] = useState(false);
@@ -71,7 +72,13 @@ const PokemonCardView: React.FC<PokemonCardProps> = ({
         selectedNature: pokemon.selectedNature,
         selectedItem: pokemon.selectedItem,
         selectedItemDescription: pokemon.selectedItemDescription,
-        customTypes: pokemon.customTypes
+        customTypes: pokemon.customTypes,
+        evs: pokemon.evs,
+        ivs: pokemon.ivs,
+        level: pokemon.level,
+        teraType: pokemon.teraType,
+        gender: pokemon.gender,
+        shiny: pokemon.shiny,
       });
     } catch (err) {
       console.error("Evolution failed:", err);
@@ -129,6 +136,10 @@ const PokemonCardView: React.FC<PokemonCardProps> = ({
 
   const movesPool = pokemon?.availableMoves ?? [];
 
+  const updateSet = (patch: Partial<PokemonData>) => {
+    if (pokemon) onSelect(index, { ...pokemon, ...patch });
+  };
+
   return (
     <>
       <div className={`flex flex-col h-full group/card relative transition-all duration-300 z-0 lg:hover:z-50`}>
@@ -169,6 +180,13 @@ const PokemonCardView: React.FC<PokemonCardProps> = ({
                     <span key={i} className="inline-flex items-center justify-center w-14 h-3.5 sm:h-4 rounded-md text-[7px] sm:text-[8px] font-black uppercase tracking-widest text-white ring-1 ring-white/10" style={{ backgroundColor: TYPE_COLORS[tName] }}>{tName}</span>
                   ))}
                 </div>
+                {(pokemon.selectedItem || pokemon.teraType) && (
+                  <p className="mt-1 text-[8px] sm:text-[9px] font-bold text-slate-400 truncate">
+                    {pokemon.selectedItem && <span>@ {pokemon.selectedItem}</span>}
+                    {pokemon.selectedItem && pokemon.teraType && generation === 9 && <span className="opacity-40"> · </span>}
+                    {pokemon.teraType && generation === 9 && <span className="uppercase" style={{ color: TYPE_COLORS[pokemon.teraType] || undefined }}>Tera {pokemon.teraType}</span>}
+                  </p>
+                )}
               </div>
 
               <div className="flex-1 flex flex-col w-full mt-2">
@@ -235,6 +253,7 @@ const PokemonCardView: React.FC<PokemonCardProps> = ({
                 </div>
               </div>
             </section>
+            <BattleSetEditor pokemon={pokemon} generation={generation} allItemsList={allItemsList} onChange={updateSet} />
             {supportsAbilities && (
               <section className="bg-slate-900/40 rounded-[2rem] p-6 border border-slate-800/50">
                 <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-6 flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-indigo-400" /> Abilities</h3>
@@ -257,6 +276,7 @@ const PokemonCardView: React.FC<PokemonCardProps> = ({
                 {[0, 1, 2, 3].map(i => (<MoveSearchSelector key={i} selectedMove={pokemon.selectedMoves[i]} onChange={(val) => handleMoveChange(i, val)} placeholder={`Select Move ${i+1}`} options={movesPool} globalOptions={allMovesList} />))}
               </div>
             </section>
+            <StatSpreadEditor pokemon={pokemon} generation={generation} onChange={updateSet} />
           </div>
           <div className="fixed bottom-0 left-0 right-0 p-4 bg-slate-950/90 backdrop-blur-xl border-t border-slate-800 flex flex-col gap-3 z-50">
             <button onClick={handleSaveInstance} className={`w-full py-5 rounded-2xl font-black uppercase text-xs transition-all flex items-center justify-center gap-2 shadow-lg ${saving ? 'bg-emerald-600 text-white' : 'bg-emerald-600/10 hover:bg-emerald-600/20 text-emerald-400 border border-emerald-500/20'}`}>

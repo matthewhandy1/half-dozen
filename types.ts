@@ -31,6 +31,9 @@ export interface SelectedMove {
   power: number | null;
 }
 
+export type StatKey = 'hp' | 'attack' | 'defense' | 'special-attack' | 'special-defense' | 'speed';
+export type StatSpread = Partial<Record<StatKey, number>>;
+
 export interface PokemonData {
   id: number;
   name: string;
@@ -46,6 +49,13 @@ export interface PokemonData {
   selectedItem?: string;
   selectedItemDescription?: string;
   customTypes?: string[]; 
+  // Competitive set (Showdown fields). Missing EVs count as 0, IVs as 31, level as 100.
+  evs?: StatSpread;
+  ivs?: StatSpread;
+  level?: number;
+  teraType?: string;
+  gender?: 'M' | 'F';
+  shiny?: boolean;
   speciesColor?: string;
   speciesName?: string;
   dominantColors?: string[];
