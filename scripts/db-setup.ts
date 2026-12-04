@@ -31,6 +31,9 @@ async function main() {
     END $$
   `;
 
+  // One account per email, whatever the capitals (emails are stored lowercase since 2026-12-04)
+  await db.sql`CREATE UNIQUE INDEX IF NOT EXISTS "IDX_users_email_lower" ON users (lower(email))`;
+
   // Sync data table
   await db.sql`
     CREATE TABLE IF NOT EXISTS sync_data (
