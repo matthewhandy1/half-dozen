@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { notify, confirmAction } from './Notice';
 import { Modal } from './Modal';
-import { UserProfile, PokemonTeam, BoxPokemon, SavedTeam, SavedEnemyTeam, PokemonData, SelectedMove, AuthState } from '../types';
+import { SupporterPanel } from './SupporterPanel';
+import { UserProfile, PokemonTeam, BoxPokemon, SavedTeam, SavedEnemyTeam, PokemonData, SelectedMove, AuthState, Access } from '../types';
 import { 
   X, Fingerprint, Users, Package, ShieldAlert, 
   Save, Copy, Check, Upload, Trash2, Edit3, 
@@ -43,6 +44,8 @@ interface VaultModalProps {
   onImportMasterKey: (key: string) => Promise<void>;
   onLogout?: () => void;
   auth?: AuthState;
+  access?: Access | null;
+  onAccessChange?: (a: Access) => void;
 }
 
 const TRAINER_CLASSES = [
@@ -645,6 +648,9 @@ export const VaultModal: React.FC<VaultModalProps> = (props) => {
                         <button onClick={handleImport} disabled={!importKey || isProcessing} className="px-4 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl font-black uppercase text-[10px] transition-all"><RefreshCw className="w-4 h-4" /></button>
                       </div>
                     </div>
+                    {props.auth?.user && props.access && props.onAccessChange && (
+                      <SupporterPanel access={props.access} accountEmail={props.auth.user.email} onAccessChange={props.onAccessChange} />
+                    )}
                     {props.auth?.user && myShares && myShares.length > 0 && (
                       <div className="bg-slate-950 p-6 rounded-3xl border border-slate-800 space-y-3 shadow-xl md:col-span-2">
                         <h4 className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Your Short Links</h4>

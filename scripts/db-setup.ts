@@ -34,6 +34,35 @@ async function main() {
   // One account per email, whatever the capitals (emails are stored lowercase since 2026-12-04)
   await db.sql`CREATE UNIQUE INDEX IF NOT EXISTS "IDX_users_email_lower" ON users (lower(email))`;
 
+  // Supporter access (Ko-fi). founder = lifetime full access (accounts made before
+  // MEMBERSHIP_LAUNCH count automatically; this column is for granting it by hand).
+  await db.sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS founder BOOLEAN NOT NULL DEFAULT FALSE`;
+  await db.sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS kofi_email TEXT`;
+  await db.sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS kofi_pending_email TEXT`;
+  await db.sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS kofi_pending_code TEXT`;
+  await db.sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS kofi_pending_expires TIMESTAMPTZ`;
+  await db.sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS kofi_pending_tries INTEGER NOT NULL DEFAULT 0`;
+  await db.sql`
+    CREATE TABLE IF NOT EXISTS supporters (
+      email TEXT PRIMARY KEY,
+      tier TEXT,
+      last_payment_at TIMESTAMPTZ NOT NULL,
+      active_until TIMESTAMPTZ NOT NULL
+    )`;
+  await db.sql`
+    CREATE TABLE IF NOT EXISTS kofi_payments (
+      id SERIAL PRIMARY KEY,
+      transaction_id TEXT UNIQUE,
+      email TEXT,
+      type TEXT,
+      tier TEXT,
+      amount TEXT,
+      currency TEXT,
+      is_membership BOOLEAN NOT NULL DEFAULT FALSE,
+      paid_at TIMESTAMPTZ NOT NULL,
+      received_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    )`;
+
   // Sync data table
   await db.sql`
     CREATE TABLE IF NOT EXISTS sync_data (

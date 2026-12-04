@@ -10,6 +10,19 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-12-04',
+    title: 'Nuzlocke tracker',
+    items: [
+      'New: a Nuzlocke tracker (the skull button at the top, or halfdozen.ca/nuzlocke).',
+      'Log the first encounter in each area, with first-encounter, dupes and shiny clause reminders.',
+      'Each run has its own party and Box. Bring builds over from your main Box if you like.',
+      'Mark a Pokémon as fainted and it goes to the graveyard, with what took it out and where.',
+      'Edit your party like any team (moves, items, evolutions), then send it to the team builder to check its matchups.',
+      'Track badges, and mark runs as won or wiped.',
+      'Half Dozen is free and ad-free. If you enjoy it, you can now support it on Ko-fi (link at the bottom of the page).',
+    ],
+  },
+  {
+    date: '2026-12-04',
     title: 'Tera in the matrices, one Vault button, and this changelog',
     items: [
       'Defensive Matrix: a Tera switch shows each Pokémon as its Tera Type, so you can check what Terastallizing fixes (or breaks).',
@@ -76,4 +89,5 @@ export const CHANGELOG: ChangelogEntry[] = [
   },
 ];
 
-export const LATEST_CHANGE = CHANGELOG[0].date;
+// Changes whenever a new entry is added (also for a second entry on the same day)
+export const LATEST_CHANGE = `${CHANGELOG[0].date}:${CHANGELOG[0].title}`;

@@ -14,7 +14,8 @@ interface PokemonCardProps {
   index: number;
   pokemon: PokemonData | null;
   onSelect: (index: number, pokemon: PokemonData | null) => void;
-  onSaveToBox: (pokemon: PokemonData) => void;
+  onSaveToBox?: (pokemon: PokemonData) => void; // left out: no Save to Box buttons (e.g. Nuzlocke party)
+  removeLabel?: string;
   pokemonList: { name: string; id: number }[];
   allMovesList: string[];
   allItemsList: string[];
@@ -28,7 +29,7 @@ const INFLUENTIAL_ABILITIES = [
 ];
 
 const PokemonCardView: React.FC<PokemonCardProps> = ({ 
-  index, pokemon, onSelect, onSaveToBox, pokemonList, allMovesList, allItemsList, generation 
+  index, pokemon, onSelect, onSaveToBox, pokemonList, allMovesList, allItemsList, generation, removeLabel = 'Remove Pokemon'
 }) => {
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const [isArchitectOpen, setIsArchitectOpen] = useState(false);
@@ -106,7 +107,7 @@ const PokemonCardView: React.FC<PokemonCardProps> = ({
   };
 
   const handleSaveInstance = () => {
-    if (!pokemon) return;
+    if (!pokemon || !onSaveToBox) return;
     setSaving(true);
     onSaveToBox(pokemon);
     setTimeout(() => setSaving(false), 1500);
@@ -162,12 +163,12 @@ const PokemonCardView: React.FC<PokemonCardProps> = ({
                   <button onClick={(e) => { e.stopPropagation(); openArchitect(); }} className="p-2 rounded-xl transition-all bg-slate-800/60 text-slate-400 hover:text-white hover:bg-indigo-600/40"><Edit3 className="w-3.5 h-3.5" /></button>
                   <ControlTooltip text="Edit Pokemon" />
                 </div>
-                <div className="relative group">
+                {onSaveToBox && <div className="relative group">
                   <button onClick={(e) => { e.stopPropagation(); handleSaveInstance(); }} className={`p-2 rounded-xl transition-all ${saving ? 'bg-emerald-600 text-white' : 'bg-slate-800/60 text-slate-400 hover:text-white'}`}>{saving ? <Check className="w-3.5 h-3.5" /> : <Disc className="w-3.5 h-3.5" />}</button>
                   <ControlTooltip text="Save to Box" />
-                </div>
+                </div>}
               </div>
-              <div className="hidden lg:flex absolute top-4 right-4 z-20"><button aria-label="Remove Pokemon" onClick={(e) => { e.stopPropagation(); onSelect(index, null); }} className="p-2 rounded-xl bg-slate-800/60 text-slate-400 hover:text-red-400 transition-all"><X className="w-3.5 h-3.5" /></button></div>
+              <div className="hidden lg:flex absolute top-4 right-4 z-20"><button aria-label={removeLabel} title={removeLabel} onClick={(e) => { e.stopPropagation(); onSelect(index, null); }} className="p-2 rounded-xl bg-slate-800/60 text-slate-400 hover:text-red-400 transition-all"><X className="w-3.5 h-3.5" /></button></div>
 
               <div className={`relative w-16 h-16 sm:w-18 lg:w-20 transition-transform duration-500 flex items-center justify-center`}>
                 <img src={pokemon.sprite} alt={pokemon.name} className="w-full h-full object-contain drop-shadow-2xl" />
@@ -279,13 +280,13 @@ const PokemonCardView: React.FC<PokemonCardProps> = ({
             <StatSpreadEditor pokemon={pokemon} generation={generation} onChange={updateSet} />
           </div>
           <div className="fixed bottom-0 left-0 right-0 p-4 bg-slate-950/90 backdrop-blur-xl border-t border-slate-800 flex flex-col gap-3 z-50">
-            <button onClick={handleSaveInstance} className={`w-full py-5 rounded-2xl font-black uppercase text-xs transition-all flex items-center justify-center gap-2 shadow-lg ${saving ? 'bg-emerald-600 text-white' : 'bg-emerald-600/10 hover:bg-emerald-600/20 text-emerald-400 border border-emerald-500/20'}`}>
+            {onSaveToBox && <button onClick={handleSaveInstance} className={`w-full py-5 rounded-2xl font-black uppercase text-xs transition-all flex items-center justify-center gap-2 shadow-lg ${saving ? 'bg-emerald-600 text-white' : 'bg-emerald-600/10 hover:bg-emerald-600/20 text-emerald-400 border border-emerald-500/20'}`}>
               {saving ? <Check className="w-4 h-4" /> : <Save className="w-4 h-4" />}
               {saving ? 'Saved to Box' : 'Save to Box'}
-            </button>
+            </button>}
             <div className="flex gap-3 w-full">
               <button onClick={() => setIsArchitectOpen(false)} className="flex-1 py-5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-black uppercase text-xs shadow-lg transition-all active:scale-95">Apply & Close</button>
-              <button onClick={() => { onSelect(index, null); setIsArchitectOpen(false); }} className="flex-1 py-5 bg-slate-800 text-slate-400 hover:text-red-400 rounded-2xl font-black uppercase text-xs border border-slate-700">Remove Pokemon</button>
+              <button onClick={() => { onSelect(index, null); setIsArchitectOpen(false); }} className="flex-1 py-5 bg-slate-800 text-slate-400 hover:text-red-400 rounded-2xl font-black uppercase text-xs border border-slate-700">{removeLabel}</button>
             </div>
           </div>
         </Modal>

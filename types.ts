@@ -92,12 +92,64 @@ export interface UserProfile {
   avatar: string;
 }
 
+// ---------- Nuzlocke tracker ----------
+
+export interface NuzlockeDeath {
+  level?: number;
+  cause: string;      // e.g. "Crit from Whitney's Miltank"
+  location?: string;  // where it fell
+  at: number;         // timestamp
+}
+
+// A Pokemon caught during a run. Lives in that run's own Box, party or graveyard.
+export interface RunPokemon extends PokemonData {
+  uid: string;
+  metLocation: string;
+  metLevel?: number;
+  caughtAt: number;
+  death?: NuzlockeDeath; // set = in the graveyard
+}
+
+export type EncounterOutcome = 'caught' | 'failed' | 'missed';
+
+export interface NuzlockeEncounter {
+  id: string;
+  location: string;
+  outcome: EncounterOutcome;
+  species?: string;     // what was found (also for failed encounters)
+  pokemonUid?: string;  // the RunPokemon, when caught
+  at: number;
+}
+
+export interface NuzlockeRules {
+  firstEncounterOnly: boolean;
+  dupesClause: boolean;
+  shinyClause: boolean;
+  nicknames: boolean;
+}
+
+export interface NuzlockeRun {
+  id: string;
+  name: string;
+  game: string;        // key into NUZLOCKE_GAMES
+  generation: number;  // GENERATIONS id used for moves and type chart
+  rules: NuzlockeRules;
+  status: 'active' | 'won' | 'wiped';
+  badges: number;
+  createdAt: number;
+  endedAt?: number;
+  encounters: NuzlockeEncounter[];
+  pokemon: RunPokemon[];
+  party: string[];     // RunPokemon uids, up to 6, in order
+}
+
 export interface MasterSyncPackage {
   profile: UserProfile;
   team: PokemonTeam;
   box: BoxPokemon[];
   teams: SavedTeam[];
   enemyTeams: SavedEnemyTeam[];
+  nuzlockes?: NuzlockeRun[];
   version: string;
 }
 
@@ -106,6 +158,18 @@ export interface User {
   email: string;
   name?: string;
   avatar?: string;
+}
+
+// What the account can use (from /api/auth/me). Limits only apply once memberships launch.
+export interface Access {
+  full: boolean;
+  founder: boolean;
+  supporter: boolean;
+  supporterUntil: string | null;
+  kofiEmail: string | null;
+  limitsLive: boolean;
+  limits: { teams: number; nuzlockes: number };
+  supportUrl: string;
 }
 
 export interface AuthState {

@@ -7,11 +7,11 @@ import { TypeChart } from './components/TypeChart';
 import { OffensiveMatrix } from './components/OffensiveMatrix';
 import { TeamRecommendations } from './components/TeamRecommendations';
 import { EnemyTeamSection } from './components/EnemyTeamSection';
-import { PokemonData, PokemonTeam, BoxPokemon, SavedTeam, SavedEnemyTeam, UserProfile, MasterSyncPackage, User, AuthState } from './types';
+import { PokemonData, PokemonTeam, BoxPokemon, SavedTeam, SavedEnemyTeam, UserProfile, MasterSyncPackage, User, AuthState, NuzlockeRun, Access } from './types';
 import { fetchAllPokemonNames, fetchPokemon, fetchAllMoves, fetchAllItems, fetchItemDescription, fetchMoveDetails } from './services/pokeApi';
 import { STAT_ABBREVIATIONS, GENERATIONS } from './constants';
 import { fromCompetitiveDNA } from './services/showdown';
-import { Sparkles, FileText, Trash2, Save, Check, BarChart3, LayoutGrid, Fingerprint, PackagePlus, X, User as UserIcon, Loader2, Info, Heart, Layers, HelpCircle, Download, ShieldAlert, LogIn } from 'lucide-react';
+import { Sparkles, FileText, Trash2, Save, Check, BarChart3, LayoutGrid, Fingerprint, PackagePlus, X, User as UserIcon, Loader2, Info, Heart, Layers, HelpCircle, Download, ShieldAlert, LogIn, Skull } from 'lucide-react';
 import { TrainerSprite } from './components/PokemonSharedUI';
 import { DEFAULT_RIVAL_TEAM } from './defaultRival';
 import { LATEST_CHANGE } from './changelog';
@@ -32,8 +32,12 @@ const ContactModal = lazyPart(() => import('./components/ContactModal').then(m =
 const AuthModal = lazyPart(() => import('./components/AuthModal').then(m => m.AuthModal));
 const ChangelogModal = lazyPart(() => import('./components/ChangelogModal').then(m => m.ChangelogModal));
 const ShowdownModal = lazyPart(() => import('./components/ShowdownModal').then(m => m.ShowdownModal));
+const NuzlockePage = lazyPart(() => import('./components/NuzlockePage').then(m => m.NuzlockePage));
 
-const APP_VERSION = "7.0.0";
+const SUPPORT_URL = 'https://ko-fi.com/halfdozen';
+const isNuzlockePath = () => /^\/nuzlocke\/?$/.test(window.location.pathname);
+
+const APP_VERSION = "7.1.0";
 
 const PokeballIcon: React.FC<{ className?: string }> = ({ className }) => (
   <div className={`relative w-4 h-4 sm:w-5 sm:h-5 rounded-full border-2 border-slate-950 overflow-hidden shadow-sm ${className}`}>
@@ -134,7 +138,7 @@ const App: React.FC = () => {
   const [isShowdownOpen, setIsShowdownOpen] = useState(false);
   const [isChangelogOpen, setIsChangelogOpen] = useState(false);
   const [hasUnseenChanges, setHasUnseenChanges] = useState(() => {
-    try { return (localStorage.getItem('half-dozen-seen-changelog') || '') < LATEST_CHANGE; } catch { return false; }
+    try { return (localStorage.getItem('half-dozen-seen-changelog') || '') !== LATEST_CHANGE; } catch { return false; }
   });
 
   // The changelog has its own address (/changelog) so it can be linked to
@@ -153,6 +157,23 @@ const App: React.FC = () => {
     setIsChangelogOpen(false);
     if (window.location.pathname === '/changelog') window.history.replaceState(null, '', '/');
   };
+  // Nuzlocke tracker lives at /nuzlocke (Back returns to the builder)
+  const openNuzlocke = () => {
+    if (!isNuzlockePath()) window.history.pushState(null, '', '/nuzlocke');
+    setView('nuzlocke');
+    window.scrollTo(0, 0);
+  };
+  const closeNuzlocke = () => {
+    if (isNuzlockePath()) window.history.pushState(null, '', '/');
+    setView('builder');
+    window.scrollTo(0, 0);
+  };
+  useEffect(() => {
+    const onPop = () => setView(isNuzlockePath() ? 'nuzlocke' : 'builder');
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
   
   const [vaultState, setVaultState] = useState<{ open: boolean, tab: 'profile' | 'teams' | 'box' | 'intel' }>({ open: false, tab: 'profile' });
   const [isStatsModalOpen, setIsStatsModalOpen] = useState(false);
@@ -188,6 +209,12 @@ const App: React.FC = () => {
     } catch (e) { return []; }
   });
 
+  const [nuzlockes, setNuzlockes] = useState<NuzlockeRun[]>(() => {
+    try { return JSON.parse(localStorage.getItem('half-dozen-nuzlockes') || '[]'); } catch { return []; }
+  });
+  const [view, setView] = useState<'builder' | 'nuzlocke'>(() => isNuzlockePath() ? 'nuzlocke' : 'builder');
+  const [access, setAccess] = useState<Access | null>(null);
+
   const [enemyTeams, setEnemyTeams] = useState<SavedEnemyTeam[]>(() => {
     try {
       const stored = localStorage.getItem('half-dozen-enemy-teams');
@@ -206,6 +233,7 @@ const App: React.FC = () => {
     box,
     teams,
     enemyTeams,
+    nuzlockes,
     version: APP_VERSION,
   });
 
@@ -223,6 +251,7 @@ const App: React.FC = () => {
     if (decoded.box) setBox(decoded.box);
     if (decoded.teams) setTeams(decoded.teams);
     if (decoded.enemyTeams) setEnemyTeams(withoutLegacy(decoded.enemyTeams));
+    setNuzlockes(decoded.nuzlockes || []);
     (decoded.team || []).forEach((p: any, idx: number) => {
       if (p) hydrateSlot(idx, p);
     });
@@ -255,6 +284,7 @@ const App: React.FC = () => {
         const res = await fetch('/api/auth/me');
         const data = await res.json();
         setAuth({ user: data.user, loading: false });
+        if (data.access) setAccess(data.access);
 
         if (data.user) {
           await fetchLatestCloudData();
@@ -277,6 +307,7 @@ const App: React.FC = () => {
 
   const handleAuthSuccess = async (user: User) => {
     setAuth({ user, loading: false });
+    fetch('/api/me/access').then(r => r.ok ? r.json() : null).then(a => a && setAccess(a)).catch(() => {});
     setShowMigrationPrompt(false);
     
     // Wipe local storage keys to prevent interference with cloud account
@@ -285,6 +316,7 @@ const App: React.FC = () => {
     localStorage.removeItem('half-dozen-enemy-teams');
     localStorage.removeItem('half-dozen-profile');
     localStorage.removeItem('half-dozen-team');
+    localStorage.removeItem('half-dozen-nuzlockes');
     
     isInitialLoading.current = true;
     await fetchLatestCloudData();
@@ -300,8 +332,10 @@ const App: React.FC = () => {
     setBox([]);
     setTeams([]);
     setEnemyTeams(withoutLegacy([]));
+    setNuzlockes([]);
     setProfile(defaultProfile());
     setAuth({ user: null, loading: false });
+    fetch('/api/auth/me').then(r => r.json()).then(d => d.access && setAccess(d.access)).catch(() => {});
   };
 
   const triggerCloudSync = async () => {
@@ -319,6 +353,11 @@ const App: React.FC = () => {
       if (res.ok) {
         cloudVersion.current = body.version;
         lastSyncedJson.current = json;
+      } else if (res.status === 403 && body.error === 'limit') {
+        notify(body.key === 'nuzlockes'
+          ? `Free accounts keep up to ${body.limit} Nuzlocke runs, so your newest run wasn't saved to your account. Supporters get unlimited runs.`
+          : `Free accounts keep up to ${body.limit} saved teams, so your newest team wasn't saved to your account. Supporters get unlimited teams.`,
+          'info', { label: 'Support Half Dozen', onClick: () => window.open(body.supportUrl || SUPPORT_URL, '_blank', 'noopener') });
       } else if (res.status === 409 && body.data) {
         // Another tab or device saved newer data: switch to it
         console.warn("Newer data found in the cloud, loading it");
@@ -491,11 +530,12 @@ const App: React.FC = () => {
   useEffect(() => { if (signedOut) localStorage.setItem('half-dozen-teams', JSON.stringify(teams)); }, [teams, signedOut]);
   useEffect(() => { if (signedOut) localStorage.setItem('half-dozen-enemy-teams', JSON.stringify(enemyTeams)); }, [enemyTeams, signedOut]);
   useEffect(() => { if (signedOut) localStorage.setItem('half-dozen-profile', JSON.stringify(profile)); }, [profile, signedOut]);
+  useEffect(() => { if (signedOut) localStorage.setItem('half-dozen-nuzlockes', JSON.stringify(nuzlockes)); }, [nuzlockes, signedOut]);
   useEffect(() => { if (signedOut) localStorage.setItem('half-dozen-team', JSON.stringify(team.map(p => miniaturize(p)))); }, [team, signedOut]);
 
   // The first time someone signed out saves something (a team, a Box Pokemon, a rival),
   // tell them once that it lives in this browser only, and offer sign-in
-  const savedCount = teams.length + box.length + enemyTeams.length;
+  const savedCount = teams.length + box.length + enemyTeams.length + nuzlockes.length;
   const lastSavedCount = useRef<number | null>(null);
   useEffect(() => {
     if (!signedOut) { lastSavedCount.current = null; return; }
@@ -515,7 +555,7 @@ const App: React.FC = () => {
       }, 2000); // Debounce sync by 2s
       return () => clearTimeout(timer);
     }
-  }, [box, teams, enemyTeams, profile, team, auth.user]);
+  }, [box, teams, enemyTeams, nuzlockes, profile, team, auth.user]);
 
   // Stable callbacks, so memoized cards and panels only redraw when their own data changes
   const handleSelectPokemon = useCallback((index: number, pokemon: PokemonData | null) => {
@@ -569,6 +609,14 @@ const App: React.FC = () => {
     });
   };
 
+  const handleSendRunParty = (party: PokemonData[]) => {
+    const next: PokemonTeam = Array.from({ length: 6 }, (_, i) => party[i] ? JSON.parse(JSON.stringify(party[i])) : null);
+    setTeam(next);
+    next.forEach((p, idx) => { if (p) hydrateSlot(idx, p); });
+    closeNuzlocke();
+    notify('Your Nuzlocke party is loaded as the active team. Changes here don\'t affect the run.', 'info');
+  };
+
   const handleLoadEnemyTeam = (loadedTeam: PokemonTeam, rivalMetadata?: { name: string; avatar: string }) => {
     setEnemyTeam(JSON.parse(JSON.stringify(loadedTeam)));
     if (rivalMetadata) setActiveRival(rivalMetadata);
@@ -594,8 +642,19 @@ const App: React.FC = () => {
 
   const openIntel = useCallback(() => setVaultState({ open: true, tab: 'intel' }), []);
 
+  // Free limits (only once memberships have launched; founders and supporters have none)
+  const limitsApply = !!access && !access.full;
+  const teamLimitReached = (adding: number) => {
+    if (!limitsApply || !access) return false;
+    if (teams.length + adding <= access.limits.teams) return false;
+    notify(`Free accounts can keep ${access.limits.teams} saved teams. Delete one, or become a supporter for unlimited teams.`, 'info',
+      { label: 'Support Half Dozen', onClick: () => window.open(access.supportUrl, '_blank', 'noopener') });
+    return true;
+  };
+
   const handleStartSaveTeam = () => {
     if (!team.some(p => p !== null)) return;
+    if (teamLimitReached(1)) return;
     const now = new Date();
     setTeamNameToSave(`Team ${now.toLocaleDateString()} ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`);
     setIsNamingTeam(true);
@@ -630,6 +689,7 @@ const App: React.FC = () => {
   }, [enemyTeam]);
 
   const handleSaveImportedTeams = (imported: { name: string; pokemon: PokemonData[] }[]) => {
+    if (teamLimitReached(imported.length)) return;
     const now = Date.now();
     const entries: SavedTeam[] = imported.map((t, i) => ({
       id: `${now}-${i}`,
@@ -653,6 +713,7 @@ const App: React.FC = () => {
       box: box.map(p => miniaturize(p) as BoxPokemon),
       teams,
       enemyTeams,
+      nuzlockes,
       version: APP_VERSION
     };
     const blob = new Blob([JSON.stringify(pkg)], { type: 'application/json' });
@@ -690,6 +751,7 @@ const App: React.FC = () => {
       if (decoded.box) setBox(decoded.box);
       if (decoded.teams) setTeams(decoded.teams);
       if (decoded.enemyTeams) setEnemyTeams(withoutLegacy(decoded.enemyTeams));
+      if (decoded.nuzlockes) setNuzlockes(decoded.nuzlockes);
       
       decoded.team.forEach((p, idx) => {
         if (p) hydrateSlot(idx, p);
@@ -784,6 +846,16 @@ const App: React.FC = () => {
               <span className="text-xs uppercase italic font-black hidden sm:inline">The Vault</span>
             </button>}
 
+            <button
+              onClick={view === 'nuzlocke' ? closeNuzlocke : openNuzlocke}
+              className={`h-11 w-11 sm:h-14 sm:w-auto flex items-center justify-center gap-2 sm:px-5 rounded-xl sm:rounded-[1.25rem] border transition-all shadow-xl ${view === 'nuzlocke' ? 'bg-red-600/20 border-red-500/40 text-red-300' : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-white'}`}
+              title={view === 'nuzlocke' ? 'Back to the team builder' : 'Nuzlocke tracker'}
+              aria-label={view === 'nuzlocke' ? 'Back to the team builder' : 'Nuzlocke tracker'}
+            >
+              {view === 'nuzlocke' ? <LayoutGrid className="w-5 h-5" /> : <Skull className="w-5 h-5 text-red-400" />}
+              <span className="text-xs uppercase italic font-black hidden lg:inline">{view === 'nuzlocke' ? 'Team Builder' : 'Nuzlocke'}</span>
+            </button>
+
             {hasUnseenChanges && (
               <button
                 onClick={openChangelog}
@@ -805,6 +877,23 @@ const App: React.FC = () => {
         </div>
       </header>
 
+      {view === 'nuzlocke' ? (
+        <Suspense fallback={<div className="flex justify-center py-32"><Loader2 className="w-8 h-8 animate-spin text-indigo-400" /></div>}>
+          <NuzlockePage
+            runs={nuzlockes}
+            setRuns={setNuzlockes}
+            mainBox={box}
+            pokemonList={pokemonList}
+            allMovesList={allMovesList}
+            allItemsList={allItemsList}
+            onGenerationChange={setSelectedGen}
+            onSendToTeam={handleSendRunParty}
+            onBack={closeNuzlocke}
+            runLimit={limitsApply && access ? access.limits.nuzlockes : null}
+            supportUrl={access?.supportUrl || SUPPORT_URL}
+          />
+        </Suspense>
+      ) : (
       <main className="max-w-[1920px] mx-auto px-4 sm:px-8 py-6 sm:py-10 space-y-8 sm:space-y-12">
         <section>
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4 sm:mb-6 h-auto sm:h-14">
@@ -927,6 +1016,7 @@ const App: React.FC = () => {
           generation={selectedGen}
         />
       </main>
+      )}
 
       <footer className="max-w-[1920px] mx-auto px-8 py-12 mt-12 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-6 text-slate-400">
         <div className="flex items-center gap-3">
@@ -950,7 +1040,22 @@ const App: React.FC = () => {
             What's New
             {hasUnseenChanges && <span className="w-1.5 h-1.5 rounded-full bg-indigo-400" aria-label="(new updates)" />}
           </a>
-          <button 
+          <a
+            href="/nuzlocke"
+            onClick={(e) => { e.preventDefault(); openNuzlocke(); }}
+            className="hover:text-indigo-400 transition-colors mr-4"
+          >
+            Nuzlocke
+          </a>
+          <a
+            href={SUPPORT_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-pink-400 transition-colors mr-4"
+          >
+            Support
+          </a>
+          <button
             onClick={() => setIsContactOpen(true)}
             className="hover:text-indigo-400 transition-colors mr-4"
           >
@@ -1066,6 +1171,8 @@ const App: React.FC = () => {
           onDownloadBackup={handleDownloadBackup}
           onImportMasterKey={handleImportMasterKey}
           onLogout={handleLogout}
+          access={access}
+          onAccessChange={setAccess}
         />
       )}
 

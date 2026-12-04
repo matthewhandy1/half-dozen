@@ -23,7 +23,7 @@ export const ChangelogModal: React.FC<{ onClose: () => void }> = ({ onClose }) =
       <div className="flex-1 overflow-y-auto p-5 sm:p-8 scrollbar-thin">
         <ol className="relative border-l border-slate-800 ml-2 space-y-10">
           {CHANGELOG.map((entry, i) => (
-            <li key={entry.date} className="pl-6 relative">
+            <li key={`${entry.date}-${entry.title}`} className="pl-6 relative">
               <span className={`absolute -left-[7px] top-1 w-3 h-3 rounded-full border-2 border-slate-900 ${i === 0 ? 'bg-indigo-500' : 'bg-slate-600'}`} />
               <time dateTime={entry.date} className="text-[10px] font-black uppercase tracking-widest text-slate-500">{formatDate(entry.date)}</time>
               <h3 className="text-base sm:text-lg font-black text-white italic tracking-tight mt-1 mb-3">{entry.title}</h3>
@@ -38,6 +38,10 @@ export const ChangelogModal: React.FC<{ onClose: () => void }> = ({ onClose }) =
             </li>
           ))}
         </ol>
+        <p className="mt-10 text-center text-xs text-slate-500">
+          Half Dozen is free and has no ads. Enjoying it?{' '}
+          <a href="https://ko-fi.com/halfdozen" target="_blank" rel="noopener noreferrer" className="text-pink-400 hover:text-pink-300 font-bold">Support it on Ko-fi</a>.
+        </p>
       </div>
     </div>
   </Modal>
