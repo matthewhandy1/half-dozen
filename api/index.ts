@@ -27,26 +27,29 @@ const app = express();
 const PORT = 3000;
 
 // Security Headers
+// In production the API only answers with JSON (Vercel serves the pages and sets their
+// security headers in vercel.json), so its responses allow nothing to load or frame them.
+// Locally the same server also serves the app through Vite, which needs looser rules.
+const isProd = process.env.NODE_ENV === 'production';
 app.use(helmet({
   crossOriginEmbedderPolicy: false,
-  crossOriginOpenerPolicy: false,
-  crossOriginResourcePolicy: { policy: "cross-origin" },
-  frameguard: false,
-  contentSecurityPolicy: {
-    directives: {
-      ...helmet.contentSecurityPolicy.getDefaultDirectives(),
-      "img-src": ["'self'", "data:", "https://raw.githubusercontent.com", "https://play.pokemonshowdown.com"],
-      "connect-src": ["*"],
-      "frame-ancestors": ["'self'", "https://*.google.com", "https://*.run.app"],
-      "script-src": ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https://*", "http://*"],
-    },
-  },
+  crossOriginResourcePolicy: { policy: "same-origin" },
+  contentSecurityPolicy: isProd
+    ? { directives: { "default-src": ["'none'"], "frame-ancestors": ["'none'"] } }
+    : {
+        directives: {
+          ...helmet.contentSecurityPolicy.getDefaultDirectives(),
+          "img-src": ["'self'", "data:", "https://raw.githubusercontent.com", "https://play.pokemonshowdown.com"],
+          "connect-src": ["*"],
+          "script-src": ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https://www.googletagmanager.com"],
+        },
+      },
 }));
 
 // Rate Limiting
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100, // Very high limit for dev
+  max: 20, // sign-in, sign-up, reset and account deletion attempts per IP
   message: { error: "Too many attempts, please try again later." },
   standardHeaders: true,
   legacyHeaders: false,
@@ -55,27 +58,30 @@ const authLimiter = rateLimit({
 
 const contactLimiter = rateLimit({
   windowMs: 60 * 60 * 1000, // 1 hour
-  max: 50, // Very high limit
+  max: 5,
   message: { error: "Too many messages, please try again later." },
   standardHeaders: true,
   legacyHeaders: false,
   skip: (req) => process.env.NODE_ENV !== 'production',
 });
 
-app.use(express.json({ limit: '10mb' }));
+app.use(express.json({ limit: '2mb' })); // largest saved account is ~0.6 MB
 
 // Behind Vercel's proxy: trust it for the client IP (rate limits) and https (secure cookies)
 app.set('trust proxy', 1);
 
 // Session Middleware
 const sessionConfig: session.SessionOptions = {
-  secret: process.env.SESSION_SECRET || "half-dozen-secret-key-123",
+  secret: process.env.SESSION_SECRET || (console.error("SESSION_SECRET is not set"), "half-dozen-secret-key-123"),
   resave: false,
   saveUninitialized: false,
   cookie: {
-    secure: true, // Required for SameSite=None
-    sameSite: 'none', // Required for cross-origin iframe
-    partitioned: true, // Enable CHIPS for modern browser iframe support
+    secure: true,
+    httpOnly: true,
+    // Only sent from halfdozen.ca itself (the app is no longer embedded in another site's frame)
+    sameSite: 'lax',
+    // Kept so existing sign-ins (set as partitioned cookies) are updated in place, not duplicated
+    partitioned: true,
     maxAge: 60 * 24 * 60 * 60 * 1000 // 60 days from login (not extended by activity)
   }
 };
@@ -108,6 +114,24 @@ const pruneExpiredSessions = () => {
   db.sql`DELETE FROM "session" WHERE expire < now()`.catch((err) => console.error("Session prune error:", err));
 };
 
+// Sign the browser in with a fresh session id (an id set before sign-in is never reused)
+const startSession = (req: any, res: any, userId: number, failMessage: string, done: () => void) => {
+  req.session.regenerate((err: any) => {
+    if (err) {
+      console.error("Session regenerate error:", err);
+      return res.status(500).json({ error: failMessage });
+    }
+    req.session.userId = userId;
+    req.session.save((err2: any) => {
+      if (err2) {
+        console.error("Session save error:", err2);
+        return res.status(500).json({ error: failMessage });
+      }
+      done();
+    });
+  });
+};
+
 // Auth Routes
 app.post("/api/auth/signup", authLimiter, async (req, res) => {
   const { email, password, name, website } = req.body;
@@ -119,27 +143,25 @@ app.post("/api/auth/signup", authLimiter, async (req, res) => {
   }
 
   if (!email || !password) return res.status(400).json({ error: "Email and password required" });
+  const cleanEmail = String(email).trim().toLowerCase();
+  if (!EMAIL_RE.test(cleanEmail)) return res.status(400).json({ error: "Enter a valid email address" });
   if (String(password).length < 8) return res.status(400).json({ error: "Use at least 8 characters for your password" });
 
   try {
-    const hashedPassword = await bcrypt.hash(password, 8);
+    const existing = await db.sql`SELECT 1 FROM users WHERE lower(email) = ${cleanEmail} LIMIT 1`;
+    if (existing.rows.length) return res.status(400).json({ error: "An account with that email already exists. Try signing in, or reset your password." });
+    const hashedPassword = await bcrypt.hash(password, 10);
     const result = await db.sql`
       INSERT INTO users (email, password, name)
-      VALUES (${email}, ${hashedPassword}, ${name || null})
+      VALUES (${cleanEmail}, ${hashedPassword}, ${name || null})
       RETURNING id, email, name;
     `;
     const user = result.rows[0];
     pruneExpiredSessions();
-    req.session.userId = user.id;
-    req.session.save((err) => {
-      if (err) {
-        console.error("Session save error during signup:", err);
-        return res.status(500).json({ error: "Signup failed" });
-      }
-      res.status(201).json({ user: { id: user.id, email: user.email, name: user.name } });
-    });
+    startSession(req, res, user.id, "Signup failed", () =>
+      res.status(201).json({ user: { id: user.id, email: user.email, name: user.name } }));
   } catch (error: any) {
-    if (error.code === '23505') return res.status(400).json({ error: "Email already exists" });
+    if (error.code === '23505') return res.status(400).json({ error: "An account with that email already exists. Try signing in, or reset your password." });
     console.error("Signup error:", error);
     res.status(500).json({ error: "Signup failed" });
   }
@@ -148,22 +170,21 @@ app.post("/api/auth/signup", authLimiter, async (req, res) => {
 app.post("/api/auth/login", authLimiter, async (req, res) => {
   const { email, password } = req.body;
   try {
-    const result = await db.sql`SELECT * FROM users WHERE email = ${email}`;
-    const user = result.rows[0];
-
-    if (!user || !user.password || !(await bcrypt.compare(password, user.password))) {
-      return res.status(401).json({ error: "Invalid email or password" });
+    if (!email || !password) return res.status(401).json({ error: "Invalid email or password" });
+    // Emails match whatever the capitals; an exact match is tried first
+    const typed = String(email).trim();
+    const result = await db.sql`
+      SELECT * FROM users WHERE lower(email) = ${typed.toLowerCase()}
+      ORDER BY (email = ${typed}) DESC, id`;
+    let user: any = null;
+    for (const candidate of result.rows) {
+      if (candidate.password && await bcrypt.compare(String(password), candidate.password)) { user = candidate; break; }
     }
+    if (!user) return res.status(401).json({ error: "Invalid email or password" });
 
     pruneExpiredSessions();
-    req.session.userId = user.id;
-    req.session.save((err) => {
-      if (err) {
-        console.error("Session save error during login:", err);
-        return res.status(500).json({ error: "Login failed" });
-      }
-      res.json({ user: { id: user.id, email: user.email, name: user.name, avatar: user.avatar } });
-    });
+    startSession(req, res, user.id, "Login failed", () =>
+      res.json({ user: { id: user.id, email: user.email, name: user.name, avatar: user.avatar } }));
   } catch (error) {
     console.error("Login error:", error);
     res.status(500).json({ error: "Login failed" });

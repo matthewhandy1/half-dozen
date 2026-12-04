@@ -40,12 +40,17 @@ const DEFENSIVE_ARCHETYPES: Record<string, { pokemon: string; types: string[]; i
 const TypeChartView: React.FC<TypeChartProps> = ({ team, generation, onReplace }) => {
   const [hoveredType, setHoveredType] = useState<string | null>(null);
   const [isReplacing, setIsReplacing] = useState(false);
+  // Gen 9: optionally show each Pokemon as its Tera Type (Stellar keeps its own types)
+  const [useTera, setUseTera] = useState(false);
+  const teraAvailable = generation === 9 && team.some(p => p?.teraType && p.teraType !== 'stellar');
+  const teraOn = useTera && teraAvailable;
   const chart = getChartForGen(generation);
   const relevantTypes = getTypesForGen(generation);
 
   const getEffectivenessInfo = (attackingType: string, pokemon: NonNullable<PokemonTeam[0]>) => {
     let multiplier = 1;
-    const types = pokemon.customTypes ? pokemon.customTypes.filter(t => t !== 'none') : pokemon.types.map(t => t.name);
+    const ownTypes = pokemon.customTypes ? pokemon.customTypes.filter(t => t !== 'none') : pokemon.types.map(t => t.name);
+    const types = teraOn && pokemon.teraType && pokemon.teraType !== 'stellar' ? [pokemon.teraType] : ownTypes;
     types.forEach(defendingType => { 
       if (relevantTypes.includes(defendingType)) {
         multiplier *= (chart[attackingType]?.[defendingType] ?? 1);
@@ -73,7 +78,7 @@ const TypeChartView: React.FC<TypeChartProps> = ({ team, generation, onReplace }
       });
       return { type, weak, resist, score: weak - resist };
     });
-  }, [team, generation]);
+  }, [team, generation, teraOn]);
 
   const getIntensityStyles = (value: number, type: 'weak' | 'resist' | 'net') => {
     const absValue = Math.abs(value);
@@ -105,9 +110,21 @@ const TypeChartView: React.FC<TypeChartProps> = ({ team, generation, onReplace }
   return (
     <div className="space-y-4 h-full flex flex-col">
       <div className="bg-slate-900 rounded-3xl p-5 shadow-2xl border border-slate-800 w-full overflow-hidden flex-1">
-        <h2 className="text-sm sm:text-lg font-black text-slate-100 uppercase italic tracking-tight flex items-center gap-2 mb-4">
-          <ShieldAlert className="w-4 h-4 text-red-500" /> Defensive Matrix
-        </h2>
+        <div className="flex items-center justify-between gap-3 mb-4">
+          <h2 className="text-sm sm:text-lg font-black text-slate-100 uppercase italic tracking-tight flex items-center gap-2">
+            <ShieldAlert className="w-4 h-4 text-red-500" /> Defensive Matrix
+          </h2>
+          {teraAvailable && (
+            <button
+              onClick={() => setUseTera(v => !v)}
+              aria-pressed={teraOn}
+              title="Show each Pokemon as its Tera Type"
+              className={`px-3 py-1.5 rounded-lg border text-[9px] sm:text-[10px] font-black uppercase tracking-widest transition-all ${teraOn ? 'bg-fuchsia-600 border-fuchsia-400 text-white shadow-lg' : 'bg-slate-950 border-slate-700 text-slate-400 hover:text-white'}`}
+            >
+              {teraOn ? 'Tera: On' : 'Tera: Off'}
+            </button>
+          )}
+        </div>
         <div className="w-full overflow-hidden">
           <table className="w-full table-fixed border-collapse">
             <thead>

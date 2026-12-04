@@ -11,9 +11,10 @@ import { PokemonData, PokemonTeam, BoxPokemon, SavedTeam, SavedEnemyTeam, UserPr
 import { fetchAllPokemonNames, fetchPokemon, fetchAllMoves, fetchAllItems, fetchItemDescription, fetchMoveDetails } from './services/pokeApi';
 import { STAT_ABBREVIATIONS, GENERATIONS } from './constants';
 import { fromCompetitiveDNA } from './services/showdown';
-import { FileText, Trash2, Save, Check, BarChart3, LayoutGrid, Fingerprint, PackagePlus, X, User as UserIcon, Loader2, Info, Heart, Layers, HelpCircle, Download, ShieldAlert, LogIn } from 'lucide-react';
+import { Sparkles, FileText, Trash2, Save, Check, BarChart3, LayoutGrid, Fingerprint, PackagePlus, X, User as UserIcon, Loader2, Info, Heart, Layers, HelpCircle, Download, ShieldAlert, LogIn } from 'lucide-react';
 import { TrainerSprite } from './components/PokemonSharedUI';
 import { DEFAULT_RIVAL_TEAM } from './defaultRival';
+import { LATEST_CHANGE } from './changelog';
 
 // Pop-up windows load on first open, so the charting library and the vault
 // aren't part of the first download. If the site was updated since this page
@@ -29,9 +30,10 @@ const VaultModal = lazyPart(() => import('./components/VaultModal').then(m => m.
 const InfoModal = lazyPart(() => import('./components/InfoModal').then(m => m.InfoModal));
 const ContactModal = lazyPart(() => import('./components/ContactModal').then(m => m.ContactModal));
 const AuthModal = lazyPart(() => import('./components/AuthModal').then(m => m.AuthModal));
+const ChangelogModal = lazyPart(() => import('./components/ChangelogModal').then(m => m.ChangelogModal));
 const ShowdownModal = lazyPart(() => import('./components/ShowdownModal').then(m => m.ShowdownModal));
 
-const APP_VERSION = "6.5.0";
+const APP_VERSION = "7.0.0";
 
 const PokeballIcon: React.FC<{ className?: string }> = ({ className }) => (
   <div className={`relative w-4 h-4 sm:w-5 sm:h-5 rounded-full border-2 border-slate-950 overflow-hidden shadow-sm ${className}`}>
@@ -130,6 +132,27 @@ const App: React.FC = () => {
   const [teamNameToSave, setTeamNameToSave] = useState('');
   const [isInfoOpen, setIsInfoOpen] = useState(false);
   const [isShowdownOpen, setIsShowdownOpen] = useState(false);
+  const [isChangelogOpen, setIsChangelogOpen] = useState(false);
+  const [hasUnseenChanges, setHasUnseenChanges] = useState(() => {
+    try { return (localStorage.getItem('half-dozen-seen-changelog') || '') < LATEST_CHANGE; } catch { return false; }
+  });
+
+  // The changelog has its own address (/changelog) so it can be linked to
+  const openChangelog = () => {
+    setIsChangelogOpen(true);
+    setHasUnseenChanges(false);
+    try { localStorage.setItem('half-dozen-seen-changelog', LATEST_CHANGE); } catch {}
+    if (window.location.pathname !== '/changelog') window.history.pushState(null, '', '/changelog');
+  };
+  useEffect(() => {
+    const onPop = () => setIsChangelogOpen(window.location.pathname === '/changelog');
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+  const closeChangelog = () => {
+    setIsChangelogOpen(false);
+    if (window.location.pathname === '/changelog') window.history.replaceState(null, '', '/');
+  };
   
   const [vaultState, setVaultState] = useState<{ open: boolean, tab: 'profile' | 'teams' | 'box' | 'intel' }>({ open: false, tab: 'profile' });
   const [isStatsModalOpen, setIsStatsModalOpen] = useState(false);
@@ -331,6 +354,10 @@ const App: React.FC = () => {
   // Share detection logic
   useEffect(() => {
     const checkHash = async () => {
+      if (window.location.pathname.replace(/\/$/, '') === '/changelog') {
+        openChangelog();
+        return;
+      }
       // Password reset link from email: open the new-password form, then tidy the address bar
       if (window.location.pathname.replace(/\/$/, '') === '/reset') {
         const token = new URLSearchParams(window.location.search).get('token');
@@ -708,18 +735,21 @@ const App: React.FC = () => {
           
             <div className="flex items-center gap-2 sm:gap-4 h-11 sm:h-14">
               {auth.user ? (
-                <div 
-                  className="h-11 w-11 sm:h-auto sm:w-auto flex items-center gap-4 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl sm:rounded-[1.25rem] transition-all group cursor-pointer overflow-hidden sm:px-4 sm:py-2" 
-                  onClick={() => setVaultState({ open: true, tab: 'profile' })}
+                // Signed in: one button for the account and everything saved in it
+                <button
+                  className="h-11 w-11 sm:h-14 sm:w-auto flex items-center gap-3 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl sm:rounded-[1.25rem] transition-all group overflow-hidden sm:pl-4 sm:pr-2 shadow-xl"
+                  onClick={() => setVaultState({ open: true, tab: 'teams' })}
+                  title="Your Vault: saved teams, Box, rivals and profile"
+                  aria-label={`Open your Vault (${auth.user.name || profile.name})`}
                 >
                   <div className="text-right hidden sm:block">
                     <p className="text-white text-xs font-black uppercase italic leading-none">{auth.user.name || profile.name}</p>
-                    <p className="text-indigo-400 text-[9px] font-black uppercase tracking-widest mt-1 opacity-60">Architect Account</p>
+                    <p className="text-emerald-400 text-[9px] font-black uppercase tracking-widest mt-1 flex items-center justify-end gap-1"><Fingerprint className="w-3 h-3" /> The Vault</p>
                   </div>
                   <div className="w-11 h-11 sm:w-10 sm:h-10 shrink-0">
                     <HeaderTrainerSprite name={auth.user.avatar || profile.avatar} />
                   </div>
-                </div>
+                </button>
               ) : (
                 <button 
                   onClick={() => setIsAuthOpen(true)}
@@ -745,14 +775,24 @@ const App: React.FC = () => {
               </select>
             </div>
 
-            <button 
+            {!auth.user && <button 
               onClick={() => setVaultState({ open: true, tab: 'teams' })}
               className="h-11 w-11 sm:h-14 sm:w-auto flex items-center justify-center gap-3 sm:px-6 bg-slate-800 hover:bg-slate-700 text-white rounded-xl sm:rounded-[1.25rem] border border-slate-700 transition-all group shadow-xl"
               title="Vault & Saved Teams"
             >
               <Fingerprint className="w-5 h-5 sm:w-5 sm:h-5 text-emerald-400 group-hover:scale-110 transition-transform" />
               <span className="text-xs uppercase italic font-black hidden sm:inline">The Vault</span>
-            </button>
+            </button>}
+
+            {hasUnseenChanges && (
+              <button
+                onClick={openChangelog}
+                className="hidden sm:flex h-14 items-center gap-2 px-4 bg-indigo-600/10 hover:bg-indigo-600/20 text-indigo-300 border border-indigo-500/30 rounded-[1.25rem] transition-all text-[10px] font-black uppercase italic tracking-widest"
+                title="See what's new"
+              >
+                <Sparkles className="w-4 h-4" /> New
+              </button>
+            )}
 
             <button 
               onClick={() => setIsInfoOpen(true)}
@@ -902,6 +942,14 @@ const App: React.FC = () => {
         </div>
         
         <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-500">
+          <a
+            href="/changelog"
+            onClick={(e) => { e.preventDefault(); openChangelog(); }}
+            className="hover:text-indigo-400 transition-colors mr-4 inline-flex items-center gap-1.5"
+          >
+            What's New
+            {hasUnseenChanges && <span className="w-1.5 h-1.5 rounded-full bg-indigo-400" aria-label="(new updates)" />}
+          </a>
           <button 
             onClick={() => setIsContactOpen(true)}
             className="hover:text-indigo-400 transition-colors mr-4"
@@ -973,38 +1021,6 @@ const App: React.FC = () => {
         </Modal>
       )}
 
-      {/* Migration Prompt */}
-      {showMigrationPrompt && !auth.user && (
-          <div
-            className="animate-in fade-in slide-in-from-bottom-12 duration-300 fixed bottom-6 left-1/2 -translate-x-1/2 z-[80] w-[90%] max-w-lg bg-indigo-600 border border-indigo-400 rounded-2xl p-4 shadow-2xl flex items-center justify-between gap-4"
-          >
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-white/20 rounded-xl">
-                <ShieldAlert className="w-6 h-6 text-white" />
-              </div>
-              <div>
-                <p className="text-sm font-bold text-white">Save your teams to the cloud!</p>
-                <p className="text-xs text-indigo-100 opacity-80">We detected local data. Create an account to sync across devices.</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <button 
-                aria-label="Dismiss"
-                onClick={() => setShowMigrationPrompt(false)}
-                className="p-2 text-white/60 hover:text-white transition-colors"
-              >
-                <X className="w-5 h-5" />
-              </button>
-              <button 
-                onClick={() => setIsAuthOpen(true)}
-                className="px-4 py-2 bg-white text-indigo-600 text-xs font-black uppercase italic rounded-xl hover:bg-slate-100 transition-all"
-              >
-                Sign Up
-              </button>
-            </div>
-          </div>
-      )}
-
       <Suspense fallback={null}>
       {isAuthOpen && <AuthModal 
         isOpen={isAuthOpen}
@@ -1063,6 +1079,8 @@ const App: React.FC = () => {
       />}
       
       {isStatsModalOpen && <TeamStats team={team} onClose={() => setIsStatsModalOpen(false)} />}
+
+      {isChangelogOpen && <ChangelogModal onClose={closeChangelog} />}
 
       {isShowdownOpen && (
         <ShowdownModal

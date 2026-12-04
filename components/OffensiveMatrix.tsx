@@ -31,7 +31,11 @@ const OffensiveMatrixView: React.FC<OffensiveMatrixProps> = ({ team, generation,
     const damagingMoves = pokemon.selectedMoves.filter(m => m.name && m.damageClass !== 'status');
     if (damagingMoves.length === 0) return -1;
     damagingMoves.forEach(move => {
-      const multiplier = getMoveMultiplier(move, defendingType, chart);
+      // Tera Blast takes the user's Tera Type (Gen 9)
+      const isTeraBlast = move.name.toLowerCase().replace(/[^a-z]/g, '') === 'terablast';
+      const effective = isTeraBlast && generation === 9 && pokemon.teraType && pokemon.teraType !== 'stellar'
+        ? { ...move, type: pokemon.teraType } : move;
+      const multiplier = getMoveMultiplier(effective, defendingType, chart);
       if (multiplier > maxMultiplier) maxMultiplier = multiplier;
     });
     return maxMultiplier;

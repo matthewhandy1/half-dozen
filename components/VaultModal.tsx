@@ -445,7 +445,7 @@ export const VaultModal: React.FC<VaultModalProps> = (props) => {
   const legacyIntel = props.enemyTeams.filter(t => t.isLegacy);
   const manualIntel = props.enemyTeams.filter(t => !t.isLegacy);
 
-  const shareLink = `https://halfdozen.ca/#share=${exchangeCode}`;
+  const shareLink = `${window.location.origin}/#share=${exchangeCode}`;
 
   return (
     <Modal label="Storage and vault" onClose={props.onClose} className="fixed inset-0 z-[300] flex items-center justify-center p-2 sm:p-6 bg-slate-950/95 backdrop-blur-xl animate-in fade-in duration-200">
