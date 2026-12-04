@@ -38,7 +38,7 @@ const NuzlockePage = lazyPart(() => import('./components/NuzlockePage').then(m =
 const SUPPORT_URL = 'https://ko-fi.com/halfdozen';
 const isNuzlockePath = () => /^\/nuzlocke\/?$/.test(window.location.pathname);
 
-const APP_VERSION = "7.2.0";
+const APP_VERSION = "7.3.0";
 
 const PokeballIcon: React.FC<{ className?: string }> = ({ className }) => (
   <div className={`relative w-4 h-4 sm:w-5 sm:h-5 rounded-full border-2 border-slate-950 overflow-hidden shadow-sm ${className}`}>

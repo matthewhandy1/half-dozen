@@ -4,13 +4,15 @@ import { notify, confirmAction } from './Notice';
 import { PokemonCard } from './PokemonCard';
 import { PokemonPickerModal } from './PokemonPickerModal';
 import { BoxPokemon, NuzlockeRun, NuzlockeRules, PokemonData, RunPokemon, EncounterOutcome } from '../types';
-import { fetchPokemon } from '../services/pokeApi';
+import { fetchPokemon, formatName } from '../services/pokeApi';
+import { useGameAreas, EXTRA_AREAS, GameAreas } from '../services/nuzlockeAreas';
+import { LEVEL_CAPS, currentCapIndex } from '../services/nuzlockeCaps';
 import {
   NUZLOCKE_GAMES, DEFAULT_RULES, RULE_LABELS, gameByKey, createRun, toRunPokemon, partyPokemon, boxPokemon,
   deadPokemon, runStats, findDupe, usedLocations, normalizeLocation, miniaturizeRunPokemon,
 } from '../services/nuzlocke';
 import {
-  ArrowLeft, Plus, Skull, Trophy, Flag, Trash2, MapPin, Swords, Package, Heart, Loader2, Search, X, RotateCcw, Award, Minus,
+  ArrowLeft, ChevronLeft, ChevronRight, Gauge, Plus, Skull, Trophy, Flag, Trash2, MapPin, Swords, Package, Heart, Loader2, Search, X, RotateCcw, Award, Minus, Compass, Check,
 } from 'lucide-react';
 
 interface NuzlockePageProps {
@@ -201,10 +203,16 @@ const NewRunModal: React.FC<{ onClose: () => void; onCreate: (r: NuzlockeRun) =>
 type RunViewProps = NuzlockePageProps & { run: NuzlockeRun; onClose: () => void };
 
 const RunView: React.FC<RunViewProps> = ({ run, setRuns, mainBox, pokemonList, allMovesList, allItemsList, onSendToTeam, onClose }) => {
-  const [logging, setLogging] = useState(false);
+  const [logging, setLogging] = useState<false | { area: string }>(false);
   const [dying, setDying] = useState<RunPokemon | null>(null);
   const [hydrated, setHydrated] = useState<Record<string, PokemonData>>({});
-  const [tab, setTab] = useState<'box' | 'graveyard' | 'log'>('box');
+  const [tab, setTab] = useState<'box' | 'graveyard' | 'log' | 'areas'>('box');
+  const gameAreas = useGameAreas(run.game);
+  const caps = LEVEL_CAPS[run.game] || [];
+  const capIdx = caps.length ? currentCapIndex(run, caps) : -1;
+  const cap = capIdx >= 0 ? caps[capIdx] : null;
+  const overCap = (p: RunPokemon) => !!cap && !!p.level && p.level !== 100 && p.level > cap.level;
+  const used = useMemo(() => usedLocations(run), [run]);
 
   const updateRun = useCallback((fn: (r: NuzlockeRun) => NuzlockeRun) => {
     setRuns(prev => prev.map(r => r.id === run.id ? fn(r) : r));
@@ -294,10 +302,19 @@ const RunView: React.FC<RunViewProps> = ({ run, setRuns, mainBox, pokemonList, a
       <div className={`${card} p-4 sm:p-5 flex flex-wrap items-center gap-3 sm:gap-6`}>
         <span className={`px-3 py-1.5 rounded-lg border text-[10px] font-black uppercase tracking-widest ${STATUS_STYLE[run.status]}`}>{STATUS_LABEL[run.status]}</span>
         <div className="flex items-center gap-2" aria-label="Badges">
-          <button aria-label="One badge fewer" onClick={() => updateRun(r => ({ ...r, badges: Math.max(0, r.badges - 1) }))} className="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white"><Minus className="w-3 h-3" /></button>
+          <button aria-label="One badge fewer" onClick={() => updateRun(r => ({ ...r, badges: Math.max(0, r.badges - 1), capIndex: undefined }))} className="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white"><Minus className="w-3 h-3" /></button>
           <span className="text-sm font-black text-amber-300 min-w-[72px] text-center"><Award className="w-4 h-4 inline -mt-0.5" /> {run.badges} badges</span>
-          <button aria-label="One more badge" onClick={() => updateRun(r => ({ ...r, badges: Math.min(16, r.badges + 1) }))} className="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white"><Plus className="w-3 h-3" /></button>
+          <button aria-label="One more badge" onClick={() => updateRun(r => ({ ...r, badges: Math.min(16, r.badges + 1), capIndex: undefined }))} className="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white"><Plus className="w-3 h-3" /></button>
         </div>
+        {cap && (
+          <div className="flex items-center gap-1" aria-label="Level cap">
+            <button aria-label="Previous level cap" disabled={capIdx === 0} onClick={() => updateRun(r => ({ ...r, capIndex: capIdx - 1 }))} className="p-1 rounded-lg text-slate-500 hover:text-white disabled:opacity-30"><ChevronLeft className="w-4 h-4" /></button>
+            <span className="text-xs font-bold text-slate-300 text-center" title="The highest level on the next boss's team. Most Nuzlockes keep the party at or below it.">
+              <Gauge className="w-3.5 h-3.5 inline -mt-0.5 text-sky-400" /> Cap <span className="font-black text-sky-300">Lv {cap.level}</span> <span className="text-slate-500">· {cap.label}</span>
+            </span>
+            <button aria-label="Next level cap" disabled={capIdx === caps.length - 1} onClick={() => updateRun(r => ({ ...r, capIndex: capIdx + 1 }))} className="p-1 rounded-lg text-slate-500 hover:text-white disabled:opacity-30"><ChevronRight className="w-4 h-4" /></button>
+          </div>
+        )}
         <span className="text-xs font-bold text-slate-400"><MapPin className="w-3.5 h-3.5 inline -mt-0.5 text-indigo-400" /> {stats.encounters} areas ({stats.caught} caught)</span>
         <span className="text-xs font-bold text-slate-400"><Skull className="w-3.5 h-3.5 inline -mt-0.5 text-red-400" /> {stats.dead} fallen</span>
         <div className="flex flex-wrap gap-2 sm:ml-auto">
@@ -318,7 +335,7 @@ const RunView: React.FC<RunViewProps> = ({ run, setRuns, mainBox, pokemonList, a
         <div className="flex items-center justify-between gap-3 mb-4 flex-wrap">
           <h3 className="text-lg sm:text-xl font-black text-white uppercase italic flex items-center gap-2"><Heart className="w-5 h-5 text-red-400" /> Party <span className="text-slate-500 text-sm">{party.length}/6</span></h3>
           <div className="flex gap-2">
-            <button onClick={() => setLogging(true)} className="flex items-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-black uppercase italic text-[10px] tracking-widest shadow-lg"><Plus className="w-3.5 h-3.5" /> Log Encounter</button>
+            <button onClick={() => setLogging({ area: '' })} className="flex items-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-black uppercase italic text-[10px] tracking-widest shadow-lg"><Plus className="w-3.5 h-3.5" /> Log Encounter</button>
             <button onClick={sendToTeam} disabled={!party.length} className="flex items-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 rounded-xl font-black uppercase italic text-[10px] tracking-widest border border-slate-700" title="Load your party into the team builder to see its matchups"><Swords className="w-3.5 h-3.5" /> Check Matchups</button>
           </div>
         </div>
@@ -344,6 +361,7 @@ const RunView: React.FC<RunViewProps> = ({ run, setRuns, mainBox, pokemonList, a
                   generation={run.generation}
                   removeLabel="Move to Box"
                 />
+                {overCap(p) && <p className="text-center text-[10px] font-black uppercase tracking-widest text-sky-300 bg-sky-500/10 border border-sky-500/30 rounded-lg py-1">Over the Lv {cap!.level} cap</p>}
                 <button onClick={() => setDying(p)} className="flex items-center justify-center gap-1.5 py-2 rounded-xl bg-slate-900 border border-slate-800 hover:bg-red-950/40 hover:border-red-500/40 text-slate-500 hover:text-red-400 text-[10px] font-black uppercase tracking-widest transition-all">
                   <Skull className="w-3.5 h-3.5" /> Fainted
                 </button>
@@ -359,7 +377,35 @@ const RunView: React.FC<RunViewProps> = ({ run, setRuns, mainBox, pokemonList, a
           <button role="tab" aria-selected={tab === 'box'} className={tabClass('box')} onClick={() => setTab('box')}><Package className="w-3.5 h-3.5" /> Run Box ({box.length})</button>
           <button role="tab" aria-selected={tab === 'graveyard'} className={tabClass('graveyard')} onClick={() => setTab('graveyard')}><Skull className="w-3.5 h-3.5" /> Graveyard ({dead.length})</button>
           <button role="tab" aria-selected={tab === 'log'} className={tabClass('log')} onClick={() => setTab('log')}><MapPin className="w-3.5 h-3.5" /> Encounters ({run.encounters.length})</button>
+          {gameAreas && <button role="tab" aria-selected={tab === 'areas'} className={tabClass('areas')} onClick={() => setTab('areas')}><Compass className="w-3.5 h-3.5" /> Areas ({gameAreas.areas.filter(a => used.has(normalizeLocation(a.name))).length}/{gameAreas.areas.length})</button>}
         </div>
+
+        {tab === 'areas' && gameAreas && (() => {
+          const left = gameAreas.areas.filter(a => !used.has(normalizeLocation(a.name)));
+          const done = gameAreas.areas.filter(a => used.has(normalizeLocation(a.name)));
+          return (
+            <div className="space-y-5">
+              <p className="text-xs text-slate-500">{left.length ? `${left.length} areas left with no encounter yet. Tap one to log it.` : 'Every area has an encounter.'} Routes come first, then every other place A–Z.</p>
+              {left.length > 0 && (
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2">
+                  {left.map(a => (
+                    <button key={a.name} onClick={() => setLogging({ area: a.name })} className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-indigo-500/50 hover:bg-indigo-950/30 text-left text-xs font-bold text-slate-200 transition-all">
+                      <MapPin className="w-3.5 h-3.5 shrink-0 text-indigo-400" /><span className="truncate">{a.name}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+              {done.length > 0 && (
+                <div>
+                  <p className={`${label} mb-2`}>Done</p>
+                  <div className="flex flex-wrap gap-2">
+                    {done.map(a => <span key={a.name} className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-950/60 text-[11px] text-slate-500 line-through decoration-slate-700"><Check className="w-3 h-3 text-emerald-500" />{a.name}</span>)}
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })()}
 
         {tab === 'box' && (box.length ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
@@ -423,6 +469,8 @@ const RunView: React.FC<RunViewProps> = ({ run, setRuns, mainBox, pokemonList, a
       {logging && (
         <EncounterModal
           run={run}
+          gameAreas={gameAreas}
+          initialLocation={logging.area}
           mainBox={mainBox}
           pokemonList={pokemonList}
           onClose={() => setLogging(false)}
@@ -462,12 +510,14 @@ const RunView: React.FC<RunViewProps> = ({ run, setRuns, mainBox, pokemonList, a
 
 const EncounterModal: React.FC<{
   run: NuzlockeRun;
+  gameAreas: GameAreas | null;
+  initialLocation: string;
   mainBox: BoxPokemon[];
   pokemonList: { name: string; id: number }[];
   onClose: () => void;
   onSave: (e: NuzlockeRun['encounters'][number], p: RunPokemon | null) => void;
-}> = ({ run, mainBox, pokemonList, onClose, onSave }) => {
-  const [location, setLocation] = useState('');
+}> = ({ run, gameAreas, initialLocation, mainBox, pokemonList, onClose, onSave }) => {
+  const [location, setLocation] = useState(initialLocation);
   const [outcome, setOutcome] = useState<EncounterOutcome>('caught');
   const [species, setSpecies] = useState<{ id: number; name: string } | null>(null);
   const [fromBox, setFromBox] = useState<string>(''); // instanceId from the main Box
@@ -478,7 +528,16 @@ const EncounterModal: React.FC<{
   const [busy, setBusy] = useState(false);
 
   const used = useMemo(() => usedLocations(run), [run]);
-  const knownAreas = useMemo(() => Array.from(new Set(run.encounters.map(e => e.location))), [run]);
+  // Suggestions: the game's unused areas first, then areas typed in earlier runs of this one
+  const knownAreas = useMemo(() => {
+    const fromGame = [...EXTRA_AREAS, ...(gameAreas?.areas.map(a => a.name) || [])].filter(a => !used.has(normalizeLocation(a)));
+    return Array.from(new Set([...fromGame, ...run.encounters.map(e => e.location)]));
+  }, [run, gameAreas, used]);
+  // Pokemon that can be found in the chosen area (games with PokéAPI encounter data)
+  const foundHere = useMemo(() => {
+    const area = gameAreas?.areas.find(a => normalizeLocation(a.name) === normalizeLocation(location));
+    return (area?.pokemon || []).map(id => ({ id, name: formatName(gameAreas!.names[id] || String(id)) }));
+  }, [gameAreas, location]);
   const boxPick = mainBox.find(b => b.instanceId === fromBox) || null;
   const speciesLabel = boxPick ? (boxPick.nickname || boxPick.name) : species ? species.name.replace(/-/g, ' ') : null;
 
@@ -539,7 +598,7 @@ const EncounterModal: React.FC<{
 
           <div className="space-y-2">
             <label htmlFor="enc-area" className={label}>Area</label>
-            <input id="enc-area" autoFocus list="enc-areas" value={location} onChange={e => setLocation(e.target.value)} placeholder="Route 1, Viridian Forest, Gift..." className={input} maxLength={60} />
+            <input id="enc-area" autoFocus={!initialLocation} list="enc-areas" value={location} onChange={e => setLocation(e.target.value)} placeholder="Route 1, Viridian Forest, Gift..." className={input} maxLength={60} />
             <datalist id="enc-areas">{knownAreas.map(a => <option key={a} value={a} />)}</datalist>
             {location.trim() && used.has(normalizeLocation(location)) && (
               <p className="text-[11px] text-amber-400">Already used in this run.</p>
@@ -558,6 +617,19 @@ const EncounterModal: React.FC<{
               <button type="button" onClick={() => { setFromBox(''); setPicking(true); }} className={`${input} flex items-center gap-2 text-left capitalize`}>
                 <Search className="w-4 h-4 text-slate-500" /> {speciesLabel || <span className="text-slate-500 normal-case">Choose a Pokémon</span>}
               </button>
+              {foundHere.length > 0 && (
+                <div>
+                  <p className="text-[10px] text-slate-500 mb-1.5">Found in {location.trim()}:</p>
+                  <div className="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto">
+                    {foundHere.map(p => (
+                      <button key={p.id} type="button" onClick={() => { setFromBox(''); setSpecies(p); }} aria-pressed={species?.id === p.id}
+                        className={`flex items-center gap-1 pl-1 pr-2.5 py-1 rounded-lg border text-[11px] font-bold transition-all ${species?.id === p.id ? 'bg-indigo-600 border-indigo-500 text-white' : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-indigo-500/50'}`}>
+                        <img src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${p.id}.png`} alt="" loading="lazy" className="w-6 h-6 object-contain" />{p.name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
               {outcome === 'caught' && mainBox.length > 0 && (
                 <select aria-label="Or bring one from your Box" value={fromBox} onChange={e => { setFromBox(e.target.value); setSpecies(null); }} className={input}>
                   <option value="">…or bring a build from your Box</option>

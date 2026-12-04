@@ -35,7 +35,7 @@ export const SupporterPanel: React.FC<{ access: Access; accountEmail: string; on
   const status = access.founder
     ? { icon: Crown, title: 'Founding Trainer', text: 'You were here early, so every Premium feature is yours for life. Thank you!', color: 'text-amber-300' }
     : access.supporter
-      ? { icon: Heart, title: 'Premium', text: `Thanks for supporting Half Dozen! Premium runsuntil at least ${new Date(access.supporterUntil!).toLocaleDateString()} and renews with each Ko-fi payment.`, color: 'text-pink-400' }
+      ? { icon: Heart, title: 'Premium', text: `Thanks for supporting Half Dozen! Premium runs until at least ${new Date(access.supporterUntil!).toLocaleDateString()} and renews with each Ko-fi payment.`, color: 'text-pink-400' }
       : access.limitsLive
         ? { icon: Heart, title: 'Free account', text: `Free accounts keep up to ${access.limits.teams} saved teams and ${access.limits.nuzlockes} Nuzlocke runs. Premium ($3 CAD a month on Ko-fi) removes the limits and keeps the app running.`, color: 'text-slate-300' }
         : { icon: Heart, title: 'Support Half Dozen', text: 'Half Dozen is free and has no ads. Tips on Ko-fi help pay for hosting and new features.', color: 'text-pink-400' };

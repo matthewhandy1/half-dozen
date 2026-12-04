@@ -10,6 +10,15 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-12-04',
+    title: 'Nuzlocke: area lists and level caps',
+    items: [
+      'Each game now has its list of areas. Start typing in Log Encounter, or open the new Areas tab to see where you still have an encounter to find.',
+      'Pick an area and you will see the Pokémon that can be found there. Tap one to choose it. (Brilliant Diamond / Shining Pearl and Scarlet / Violet list areas only for now.)',
+      'Level caps: the run shows the highest level on the next boss\'s team, based on your badges (trials in Alola). Use the arrows to step past the Elite Four or set it yourself. Party Pokémon over the cap are flagged.',
+    ],
+  },
+  {
+    date: '2026-12-04',
     title: 'Half Dozen Premium, and thank you, Founding Trainers',
     items: [
       'Everyone who made an account before today is a Founding Trainer: every Premium feature, free, for life. Thank you for being here early.',

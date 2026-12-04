@@ -5,7 +5,7 @@ import { TYPE_COLORS, SPECIES_COLORS, GENERATIONS } from '../constants';
 /**
  * Formats a PokeAPI slug into a human-readable name, preserving dashes where appropriate.
  */
-function formatName(slug: string): string {
+export function formatName(slug: string): string {
   if (!slug) return '';
 
   // Pokemon with official dashes

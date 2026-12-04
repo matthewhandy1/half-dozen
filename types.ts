@@ -136,6 +136,7 @@ export interface NuzlockeRun {
   rules: NuzlockeRules;
   status: 'active' | 'won' | 'wiped';
   badges: number;
+  capIndex?: number; // level cap chosen by hand; unset = follow the badge count
   createdAt: number;
   endedAt?: number;
   encounters: NuzlockeEncounter[];
