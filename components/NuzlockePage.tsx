@@ -55,8 +55,8 @@ export const NuzlockePage: React.FC<NuzlockePageProps> = (props) => {
   const atLimit = runLimit !== null && runs.length >= runLimit;
   const startNew = () => {
     if (atLimit) {
-      notify(`Free accounts can keep ${runLimit} Nuzlocke runs. Supporters get unlimited runs.`, 'info',
-        { label: 'Support Half Dozen', onClick: () => window.open(props.supportUrl, '_blank', 'noopener') });
+      notify(`Free accounts can keep ${runLimit} Nuzlocke runs. Premium members get unlimited runs.`, 'info',
+        { label: 'Get Premium',onClick: () => window.open(props.supportUrl, '_blank', 'noopener') });
       return;
     }
     setCreating(true);

@@ -10,6 +10,18 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-12-04',
+    title: 'Half Dozen Premium, and thank you, Founding Trainers',
+    items: [
+      'Everyone who made an account before today is a Founding Trainer: every Premium feature, free, for life. Thank you for being here early.',
+      'Half Dozen stays free. Free accounts keep up to 10 saved teams and 3 Nuzlocke runs.',
+      'Premium ($3 CAD a month on Ko-fi) removes those limits and helps pay for hosting and new features.',
+      'Already over a limit? Nothing is deleted. You can still open, edit and delete everything; you just can\'t add more until you have room or go Premium.',
+      'Paid on Ko-fi with a different email? Link it in the Vault under Profile.',
+      'Premium terms are at halfdozen.ca/terms.',
+    ],
+  },
+  {
+    date: '2026-12-04',
     title: 'Nuzlocke tracker',
     items: [
       'New: a Nuzlocke tracker (the skull button at the top, or halfdozen.ca/nuzlocke).',

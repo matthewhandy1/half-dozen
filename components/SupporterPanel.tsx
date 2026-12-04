@@ -27,17 +27,17 @@ export const SupporterPanel: React.FC<{ access: Access; accountEmail: string; on
     const next = await post('/api/me/kofi-link/confirm', { code });
     if (next) {
       onAccessChange(next); setStep('idle'); setEmail(''); setCode('');
-      notify(next.supporter ? 'Ko-fi linked. Thanks for supporting Half Dozen!' : 'Ko-fi email linked. Your membership shows here once Ko-fi tells us about a payment.', 'success');
+      notify(next.supporter ? 'Ko-fi linked. Thanks for going Premium!': 'Ko-fi email linked. Your membership shows here once Ko-fi tells us about a payment.', 'success');
     }
   };
   const unlink = async () => { const next = await post('/api/me/kofi-unlink'); if (next) onAccessChange(next); };
 
   const status = access.founder
-    ? { icon: Crown, title: 'Founding Trainer', text: 'You were here early, so every supporter feature is yours for life. Thank you!' , color: 'text-amber-300' }
+    ? { icon: Crown, title: 'Founding Trainer', text: 'You were here early, so every Premium feature is yours for life. Thank you!', color: 'text-amber-300' }
     : access.supporter
-      ? { icon: Heart, title: 'Supporter', text: `Thanks for supporting Half Dozen! Your membership runs until at least ${new Date(access.supporterUntil!).toLocaleDateString()} and renews with each Ko-fi payment.`, color: 'text-pink-400' }
+      ? { icon: Heart, title: 'Premium', text: `Thanks for supporting Half Dozen! Premium runsuntil at least ${new Date(access.supporterUntil!).toLocaleDateString()} and renews with each Ko-fi payment.`, color: 'text-pink-400' }
       : access.limitsLive
-        ? { icon: Heart, title: 'Free account', text: `Free accounts keep up to ${access.limits.teams} saved teams and ${access.limits.nuzlockes} Nuzlocke runs. A Ko-fi membership removes the limits and keeps the app running.`, color: 'text-slate-300' }
+        ? { icon: Heart, title: 'Free account', text: `Free accounts keep up to ${access.limits.teams} saved teams and ${access.limits.nuzlockes} Nuzlocke runs. Premium ($3 CAD a month on Ko-fi) removes the limits and keeps the app running.`, color: 'text-slate-300' }
         : { icon: Heart, title: 'Support Half Dozen', text: 'Half Dozen is free and has no ads. Tips on Ko-fi help pay for hosting and new features.', color: 'text-pink-400' };
 
   return (
@@ -51,8 +51,9 @@ export const SupporterPanel: React.FC<{ access: Access; accountEmail: string; on
       </div>
 
       <a href={access.supportUrl} target="_blank" rel="noopener noreferrer" className="w-full py-3.5 bg-pink-600/15 hover:bg-pink-600/25 text-pink-300 border border-pink-500/30 rounded-2xl font-black uppercase text-[10px] sm:text-xs flex items-center justify-center gap-2 transition-all">
-        <Heart className="w-4 h-4" /> {access.founder || access.supporter ? 'Leave a tip on Ko-fi' : 'Support on Ko-fi'}
+        <Heart className="w-4 h-4" /> {access.founder|| access.supporter ? 'Leave a tip on Ko-fi' : access.limitsLive ? 'Get Premium on Ko-fi' : 'Support on Ko-fi'}
       </a>
+      <p className="text-[10px] text-slate-500 text-center -mt-1"><a href="/terms" target="_blank" rel="noopener" className="underline hover:text-slate-300">Premium terms</a> · cancel any time on Ko-fi</p>
 
       {!access.founder && (
         <div className="pt-2 border-t border-slate-800 space-y-2">

@@ -40,7 +40,7 @@ export const ChangelogModal: React.FC<{ onClose: () => void }> = ({ onClose }) =
         </ol>
         <p className="mt-10 text-center text-xs text-slate-500">
           Half Dozen is free and has no ads. Enjoying it?{' '}
-          <a href="https://ko-fi.com/halfdozen" target="_blank" rel="noopener noreferrer" className="text-pink-400 hover:text-pink-300 font-bold">Support it on Ko-fi</a>.
+          <a href="https://ko-fi.com/halfdozen" target="_blank" rel="noopener noreferrer" className="text-pink-400 hover:text-pink-300 font-bold">Support it on Ko-fi</a>, or get Premium for unlimited teams and runs.
         </p>
       </div>
     </div>

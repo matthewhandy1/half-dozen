@@ -31,13 +31,14 @@ const InfoModal = lazyPart(() => import('./components/InfoModal').then(m => m.In
 const ContactModal = lazyPart(() => import('./components/ContactModal').then(m => m.ContactModal));
 const AuthModal = lazyPart(() => import('./components/AuthModal').then(m => m.AuthModal));
 const ChangelogModal = lazyPart(() => import('./components/ChangelogModal').then(m => m.ChangelogModal));
+const TermsModal = lazyPart(() => import('./components/TermsModal').then(m => m.TermsModal));
 const ShowdownModal = lazyPart(() => import('./components/ShowdownModal').then(m => m.ShowdownModal));
 const NuzlockePage = lazyPart(() => import('./components/NuzlockePage').then(m => m.NuzlockePage));
 
 const SUPPORT_URL = 'https://ko-fi.com/halfdozen';
 const isNuzlockePath = () => /^\/nuzlocke\/?$/.test(window.location.pathname);
 
-const APP_VERSION = "7.1.0";
+const APP_VERSION = "7.2.0";
 
 const PokeballIcon: React.FC<{ className?: string }> = ({ className }) => (
   <div className={`relative w-4 h-4 sm:w-5 sm:h-5 rounded-full border-2 border-slate-950 overflow-hidden shadow-sm ${className}`}>
@@ -137,6 +138,14 @@ const App: React.FC = () => {
   const [isInfoOpen, setIsInfoOpen] = useState(false);
   const [isShowdownOpen, setIsShowdownOpen] = useState(false);
   const [isChangelogOpen, setIsChangelogOpen] = useState(false);
+  const [isTermsOpen, setIsTermsOpen] = useState(false);
+  const openTerms = () => { window.history.pushState(null, '', '/terms'); setIsTermsOpen(true); };
+  const closeTerms = () => { setIsTermsOpen(false); if (window.location.pathname.startsWith('/terms')) window.history.replaceState(null, '', '/'); };
+  useEffect(() => {
+    const onPop = () => setIsTermsOpen(window.location.pathname.replace(/\/$/, '') === '/terms');
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
   const [hasUnseenChanges, setHasUnseenChanges] = useState(() => {
     try { return (localStorage.getItem('half-dozen-seen-changelog') || '') !== LATEST_CHANGE; } catch { return false; }
   });
@@ -355,9 +364,9 @@ const App: React.FC = () => {
         lastSyncedJson.current = json;
       } else if (res.status === 403 && body.error === 'limit') {
         notify(body.key === 'nuzlockes'
-          ? `Free accounts keep up to ${body.limit} Nuzlocke runs, so your newest run wasn't saved to your account. Supporters get unlimited runs.`
-          : `Free accounts keep up to ${body.limit} saved teams, so your newest team wasn't saved to your account. Supporters get unlimited teams.`,
-          'info', { label: 'Support Half Dozen', onClick: () => window.open(body.supportUrl || SUPPORT_URL, '_blank', 'noopener') });
+          ? `Free accounts keep up to ${body.limit} Nuzlocke runs, so your newest run wasn't saved to your account. Premium members get unlimited runs.`
+          : `Free accounts keep up to ${body.limit} saved teams, so your newest team wasn't saved to your account. Premium members get unlimited teams.`,
+          'info', { label: 'Get Premium', onClick: () => window.open(body.supportUrl || SUPPORT_URL, '_blank', 'noopener') });
       } else if (res.status === 409 && body.data) {
         // Another tab or device saved newer data: switch to it
         console.warn("Newer data found in the cloud, loading it");
@@ -393,6 +402,10 @@ const App: React.FC = () => {
   // Share detection logic
   useEffect(() => {
     const checkHash = async () => {
+      if (window.location.pathname.replace(/\/$/, '') === '/terms') {
+        setIsTermsOpen(true);
+        return;
+      }
       if (window.location.pathname.replace(/\/$/, '') === '/changelog') {
         openChangelog();
         return;
@@ -647,8 +660,8 @@ const App: React.FC = () => {
   const teamLimitReached = (adding: number) => {
     if (!limitsApply || !access) return false;
     if (teams.length + adding <= access.limits.teams) return false;
-    notify(`Free accounts can keep ${access.limits.teams} saved teams. Delete one, or become a supporter for unlimited teams.`, 'info',
-      { label: 'Support Half Dozen', onClick: () => window.open(access.supportUrl, '_blank', 'noopener') });
+    notify(`Free accounts can keep ${access.limits.teams} saved teams. Delete one, or get Premium for unlimited teams.`, 'info',
+      { label: 'Get Premium',onClick: () => window.open(access.supportUrl, '_blank', 'noopener') });
     return true;
   };
 
@@ -1053,7 +1066,14 @@ const App: React.FC = () => {
             rel="noopener noreferrer"
             className="hover:text-pink-400 transition-colors mr-4"
           >
-            Support
+            Premium
+          </a>
+          <a
+            href="/terms"
+            onClick={(e) => { e.preventDefault(); openTerms(); }}
+            className="hover:text-indigo-400 transition-colors mr-4"
+          >
+            Terms
           </a>
           <button
             onClick={() => setIsContactOpen(true)}
@@ -1188,6 +1208,8 @@ const App: React.FC = () => {
       {isStatsModalOpen && <TeamStats team={team} onClose={() => setIsStatsModalOpen(false)} />}
 
       {isChangelogOpen && <ChangelogModal onClose={closeChangelog} />}
+
+      {isTermsOpen && <TermsModal onClose={closeTerms} />}
 
       {isShowdownOpen && (
         <ShowdownModal
