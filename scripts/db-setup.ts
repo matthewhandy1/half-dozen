@@ -37,6 +37,7 @@ async function main() {
   // Supporter access (Ko-fi). founder = lifetime full access (accounts made before
   // MEMBERSHIP_LAUNCH count automatically; this column is for granting it by hand).
   await db.sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS founder BOOLEAN NOT NULL DEFAULT FALSE`;
+  await db.sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS wrapped_opt_out BOOLEAN NOT NULL DEFAULT FALSE`;
   await db.sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS kofi_email TEXT`;
   await db.sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS kofi_pending_email TEXT`;
   await db.sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS kofi_pending_code TEXT`;
@@ -140,6 +141,18 @@ async function main() {
     )
   `;
   await db.sql`CREATE INDEX IF NOT EXISTS "IDX_run_shares_user" ON run_shares (user_id)`;
+
+  // Half Dozen Wrapped: yearly counts per account (no event log)
+  await db.sql`
+    CREATE TABLE IF NOT EXISTS wrapped_stats (
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      year INTEGER NOT NULL,
+      metric TEXT NOT NULL,
+      key TEXT NOT NULL DEFAULT '',
+      count INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY (user_id, year, metric, key)
+    )
+  `;
 
   // Password reset links: only a hash of the token is stored; one use, short expiry
   await db.sql`

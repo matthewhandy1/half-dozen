@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { notify, confirmAction } from './Notice';
 import { Modal } from './Modal';
 import { SupporterPanel } from './SupporterPanel';
+import { WrappedSetting } from './WrappedSetting';
 import { UserProfile, PokemonTeam, BoxPokemon, SavedTeam, SavedEnemyTeam, PokemonData, SelectedMove, AuthState, Access } from '../types';
 import { 
   X, Fingerprint, Users, Package, ShieldAlert, 
@@ -651,6 +652,7 @@ export const VaultModal: React.FC<VaultModalProps> = (props) => {
                     {props.auth?.user && props.access && props.onAccessChange && (
                       <SupporterPanel access={props.access} accountEmail={props.auth.user.email} onAccessChange={props.onAccessChange} />
                     )}
+                    {props.auth?.user && <WrappedSetting initial={props.auth.user.wrapped !== false} />}
                     {props.auth?.user && myShares && myShares.length > 0 && (
                       <div className="bg-slate-950 p-6 rounded-3xl border border-slate-800 space-y-3 shadow-xl md:col-span-2">
                         <h4 className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Your Short Links</h4>

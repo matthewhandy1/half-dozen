@@ -160,6 +160,7 @@ export interface User {
   email: string;
   name?: string;
   avatar?: string;
+  wrapped?: boolean; // Half Dozen Wrapped counts are kept (opt-out in the Vault)
 }
 
 // What the account can use (from /api/auth/me). Limits only apply once memberships launch.

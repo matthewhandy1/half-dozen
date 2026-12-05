@@ -239,14 +239,15 @@ app.get("/api/auth/me", async (req, res) => {
   console.log(`Auth Check - SessionID: ${req.sessionID}, UserId: ${req.session.userId}`);
   if (!req.session.userId) return res.json({ user: null, access: publicAccess() });
   try {
-    const result = await db.sql`SELECT id, email, name, avatar FROM users WHERE id = ${req.session.userId}`;
+    const result = await db.sql`SELECT id, email, name, avatar, wrapped_opt_out FROM users WHERE id = ${req.session.userId}`;
     if (result.rows.length === 0) {
       console.warn(`User ${req.session.userId} found in session but not in DB`);
       return res.json({ user: null, access: publicAccess() });
     }
     const user = result.rows[0];
     const access = await accessFor(user.id).catch((e) => { console.error("Access check error:", e); return publicAccess(); });
-    res.json({ user: { id: user.id, email: user.email, name: user.name, avatar: user.avatar }, access });
+    recordActiveDay(user.id).catch(e => console.error("Active day error:", e));
+    res.json({ user: { id: user.id, email: user.email, name: user.name, avatar: user.avatar, wrapped: !user.wrapped_opt_out }, access });
   } catch (error) {
     console.error("Auth Me Error:", error);
     res.status(500).json({ error: "Failed to fetch user" });
@@ -428,6 +429,7 @@ app.post("/api/auth/delete-account", authLimiter, requireAuth, async (req, res) 
     await client.sql`BEGIN`;
     await client.sql`DELETE FROM shared_items WHERE user_id = ${userId}`;
     await client.sql`DELETE FROM run_shares WHERE user_id = ${userId}`;
+    await client.sql`DELETE FROM wrapped_stats WHERE user_id = ${userId}`;
     await client.sql`DELETE FROM user_data WHERE user_id = ${userId}`;
     await client.sql`DELETE FROM sync_data WHERE user_id = ${userId}`;
     await client.sql`DELETE FROM "session" WHERE sess->>'userId' = ${String(userId)}`;
@@ -492,6 +494,110 @@ app.post("/api/contact", contactLimiter, async (req, res) => {
   }
 });
 
+// ---------- Half Dozen Wrapped: yearly counts per account ----------
+// Worked out on the server by comparing each save with the one before. Only counts are kept
+// (no event log), per account and calendar year (UTC). Accounts can opt out, which deletes them.
+type WrappedCount = [metric: string, key: string, count: number];
+const MAX_WRAPPED_EVENTS = 300; // more than this in one save is a restore or bulk import, not play
+
+const speciesKey = (p: any) => String(p?.speciesName || p?.name || "").toLowerCase().slice(0, 40);
+const typeKeys = (p: any) => (Array.isArray(p?.types) ? p.types : []).map((t: any) => String(t).toLowerCase().slice(0, 12));
+
+function wrappedDiff(before: any, after: any): WrappedCount[] {
+  const out = new Map<string, WrappedCount>();
+  const add = (metric: string, key = "", n = 1) => {
+    if (!key && key !== "") return;
+    const id = `${metric}\u0000${key}`;
+    const cur = out.get(id);
+    if (cur) cur[2] += n; else out.set(id, [metric, key, n]);
+  };
+  const list = (d: any, k: string) => (Array.isArray(d?.[k]) ? d[k] : []);
+
+  // Teams saved
+  const oldTeams = new Set(list(before, "teams").map((t: any) => t?.id));
+  for (const t of list(after, "teams")) {
+    if (!t?.id || oldTeams.has(t.id)) continue;
+    add("team_saved");
+    for (const p of Array.isArray(t.pokemon) ? t.pokemon : []) {
+      if (!p) continue;
+      add("team_pokemon", speciesKey(p));
+      for (const ty of typeKeys(p)) add("team_type", ty);
+    }
+  }
+  // Box
+  const oldBox = new Set(list(before, "box").map((b: any) => b?.instanceId));
+  for (const b of list(after, "box")) if (b?.instanceId && !oldBox.has(b.instanceId)) add("box_added", speciesKey(b));
+
+  // Nuzlocke runs
+  const oldRuns = new Map<string, any>(list(before, "nuzlockes").map((r: any) => [r?.id, r]));
+  for (const r of list(after, "nuzlockes")) {
+    if (!r?.id) continue;
+    const prev = oldRuns.get(r.id);
+    const game = String(r.game || "other").slice(0, 12);
+    if (!prev) add("run_started", game);
+    if (r.status !== (prev?.status ?? "active")) {
+      if (r.status === "won") add("run_won", game);
+      if (r.status === "wiped") add("run_wiped", game);
+    }
+    const badgeGain = (Number(r.badges) || 0) - (Number(prev?.badges) || 0);
+    if (badgeGain > 0 && badgeGain <= 16) add("badges", "", badgeGain);
+    const oldEnc = new Set((Array.isArray(prev?.encounters) ? prev.encounters : []).map((e: any) => e?.id));
+    for (const e of Array.isArray(r.encounters) ? r.encounters : []) if (e?.id && !oldEnc.has(e.id)) add("encounter", String(e.outcome || "").slice(0, 10));
+    const oldMons = new Map<string, any>((Array.isArray(prev?.pokemon) ? prev.pokemon : []).map((p: any) => [p?.uid, p]));
+    for (const p of Array.isArray(r.pokemon) ? r.pokemon : []) {
+      if (!p?.uid) continue;
+      const was = oldMons.get(p.uid);
+      if (!was) add("caught", speciesKey(p));
+      if (p.death && !was?.death) {
+        add("death", "");
+        add("death_species", speciesKey(p));
+        const cause = String(p.death.cause || "").trim().toLowerCase().replace(/\s+/g, " ").slice(0, 60);
+        if (cause) add("death_cause", cause);
+      }
+    }
+  }
+  return [...out.values()];
+}
+
+async function recordWrapped(userId: number, counts: WrappedCount[]) {
+  if (!counts.length) return;
+  const total = counts.reduce((n, c) => n + c[2], 0);
+  if (total > MAX_WRAPPED_EVENTS) return;
+  const { rows } = await db.sql`SELECT wrapped_opt_out FROM users WHERE id = ${userId}`;
+  if (!rows[0] || rows[0].wrapped_opt_out) return;
+  const year = new Date().getUTCFullYear();
+  await db.query(
+    `INSERT INTO wrapped_stats (user_id, year, metric, key, count)
+     SELECT $1, $2, m, k, c FROM unnest($3::text[], $4::text[], $5::int[]) AS t(m, k, c)
+     ON CONFLICT (user_id, year, metric, key) DO UPDATE SET count = wrapped_stats.count + EXCLUDED.count`,
+    [userId, year, counts.map(c => c[0]), counts.map(c => c[1]), counts.map(c => c[2])],
+  );
+}
+
+/** One "active day" per account per day (any signed-in visit). */
+async function recordActiveDay(userId: number) {
+  const now = new Date();
+  const day = now.toISOString().slice(0, 10);
+  await db.sql`
+    INSERT INTO wrapped_stats (user_id, year, metric, key, count)
+    SELECT ${userId}, ${now.getUTCFullYear()}, 'active_day', ${day}, 1
+    WHERE NOT EXISTS (SELECT 1 FROM users WHERE id = ${userId} AND wrapped_opt_out)
+    ON CONFLICT (user_id, year, metric, key) DO NOTHING`;
+}
+
+app.post("/api/me/wrapped", requireAuth, async (req, res) => {
+  const enabled = req.body?.enabled;
+  if (typeof enabled !== "boolean") return res.status(400).json({ error: "Missing setting" });
+  try {
+    await db.sql`UPDATE users SET wrapped_opt_out = ${!enabled} WHERE id = ${req.session.userId}`;
+    if (!enabled) await db.sql`DELETE FROM wrapped_stats WHERE user_id = ${req.session.userId}`;
+    res.json({ wrapped: enabled });
+  } catch (error) {
+    console.error("Wrapped setting error:", error);
+    res.status(500).json({ error: "Failed to save the setting" });
+  }
+});
+
 // Account data: the server picks the record from the login, never from the request
 const MAX_USER_DATA_BYTES = 3 * 1024 * 1024;
 
@@ -516,6 +622,8 @@ app.put("/api/me/data", requireAuth, async (req, res) => {
   if (json.length > MAX_USER_DATA_BYTES) return res.status(413).json({ error: "Saved data is too large" });
 
   try {
+    const { rows: prevRows } = await db.sql`SELECT data FROM user_data WHERE user_id = ${userId}`;
+    const previous = prevRows[0]?.data ?? null;
     if (limitsLive()) {
       const access = await accessFor(userId);
       if (!access.full) {
@@ -547,6 +655,7 @@ app.put("/api/me/data", requireAuth, async (req, res) => {
       if (data.profile) {
         await db.sql`UPDATE users SET name = ${data.profile.name ?? null}, avatar = ${data.profile.avatar ?? null} WHERE id = ${userId}`;
       }
+      await recordWrapped(userId, wrappedDiff(previous, data)).catch(e => console.error("Wrapped record error:", e));
       return res.json({ version: result.rows[0].version });
     }
 
@@ -716,7 +825,10 @@ app.post("/api/share", shareLimiter, async (req, res) => {
       const result = await db.sql`
         INSERT INTO shared_items (id, user_id, kind, name, data) VALUES (${id}, ${userId}, ${kind}, ${name}, ${json})
         ON CONFLICT (id) DO NOTHING RETURNING id`;
-      if (result.rows.length > 0) return res.status(201).json({ id });
+      if (result.rows.length > 0) {
+        if (userId) await recordWrapped(userId, [["share_created", kind, 1]]).catch(() => {});
+        return res.status(201).json({ id });
+      }
     }
     res.status(500).json({ error: "Could not create a link, please try again" });
   } catch (error) {
@@ -847,7 +959,10 @@ app.post("/api/run-share", shareLimiter, async (req, res) => {
       const result = await db.sql`
         INSERT INTO run_shares (id, user_id, token_hash, data) VALUES (${id}, ${req.session.userId || null}, ${hashToken(token)}, ${json})
         ON CONFLICT (id) DO NOTHING RETURNING id`;
-      if (result.rows.length > 0) return res.status(201).json({ id, token });
+      if (result.rows.length > 0) {
+        if (req.session.userId) await recordWrapped(req.session.userId, [["share_created", "run", 1]]).catch(() => {});
+        return res.status(201).json({ id, token });
+      }
     }
     res.status(500).json({ error: "Could not create a link, please try again" });
   } catch (error) {
