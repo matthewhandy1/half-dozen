@@ -236,7 +236,6 @@ app.post("/api/auth/login", authLimiter, async (req, res) => {
 });
 
 app.get("/api/auth/me", async (req, res) => {
-  console.log(`Auth Check - SessionID: ${req.sessionID}, UserId: ${req.session.userId}`);
   if (!req.session.userId) return res.json({ user: null, access: publicAccess() });
   try {
     const result = await db.sql`SELECT id, email, name, avatar, wrapped_opt_out FROM users WHERE id = ${req.session.userId}`;

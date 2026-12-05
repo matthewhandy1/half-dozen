@@ -32,6 +32,7 @@ const ContactModal = lazyPart(() => import('./components/ContactModal').then(m =
 const AuthModal = lazyPart(() => import('./components/AuthModal').then(m => m.AuthModal));
 const ChangelogModal = lazyPart(() => import('./components/ChangelogModal').then(m => m.ChangelogModal));
 const TermsModal = lazyPart(() => import('./components/TermsModal').then(m => m.TermsModal));
+const PrivacyModal = lazyPart(() => import('./components/PrivacyModal').then(m => m.PrivacyModal));
 const ShowdownModal = lazyPart(() => import('./components/ShowdownModal').then(m => m.ShowdownModal));
 const NuzlockePage = lazyPart(() => import('./components/NuzlockePage').then(m => m.NuzlockePage));
 const RunSharePage = lazyPart(() => import('./components/RunSharePage').then(m => m.RunSharePage));
@@ -41,7 +42,7 @@ const isNuzlockePath = () => /^\/nuzlocke\/?$/.test(window.location.pathname);
 const sharedRunId = () => window.location.pathname.match(/^\/r\/([A-Za-z0-9]{10})\/?$/)?.[1] || null;
 const viewForPath = (): 'builder' | 'nuzlocke' | 'run' => isNuzlockePath() ? 'nuzlocke' : sharedRunId() ? 'run' : 'builder';
 
-const APP_VERSION = "7.5.0";
+const APP_VERSION = "7.5.1";
 
 const PokeballIcon: React.FC<{ className?: string }> = ({ className }) => (
   <div className={`relative w-4 h-4 sm:w-5 sm:h-5 rounded-full border-2 border-slate-950 overflow-hidden shadow-sm ${className}`}>
@@ -142,6 +143,14 @@ const App: React.FC = () => {
   const [isShowdownOpen, setIsShowdownOpen] = useState(false);
   const [isChangelogOpen, setIsChangelogOpen] = useState(false);
   const [isTermsOpen, setIsTermsOpen] = useState(false);
+  const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
+  const openPrivacy = () => { window.history.pushState(null, '', '/privacy'); setIsPrivacyOpen(true); };
+  const closePrivacy = () => { setIsPrivacyOpen(false); if (window.location.pathname.startsWith('/privacy')) window.history.replaceState(null, '', '/'); };
+  useEffect(() => {
+    const onPop = () => setIsPrivacyOpen(window.location.pathname.replace(/\/$/, '') === '/privacy');
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
   const openTerms = () => { window.history.pushState(null, '', '/terms'); setIsTermsOpen(true); };
   const closeTerms = () => { setIsTermsOpen(false); if (window.location.pathname.startsWith('/terms')) window.history.replaceState(null, '', '/'); };
   useEffect(() => {
@@ -407,6 +416,10 @@ const App: React.FC = () => {
     const checkHash = async () => {
       if (window.location.pathname.replace(/\/$/, '') === '/terms') {
         setIsTermsOpen(true);
+        return;
+      }
+      if (window.location.pathname.replace(/\/$/, '') === '/privacy') {
+        setIsPrivacyOpen(true);
         return;
       }
       if (window.location.pathname.replace(/\/$/, '') === '/changelog') {
@@ -1085,6 +1098,13 @@ const App: React.FC = () => {
           >
             Terms
           </a>
+          <a
+            href="/privacy"
+            onClick={(e) => { e.preventDefault(); openPrivacy(); }}
+            className="hover:text-indigo-400 transition-colors mr-4"
+          >
+            Privacy
+          </a>
           <button
             onClick={() => setIsContactOpen(true)}
             className="hover:text-indigo-400 transition-colors mr-4"
@@ -1220,6 +1240,7 @@ const App: React.FC = () => {
       {isChangelogOpen && <ChangelogModal onClose={closeChangelog} />}
 
       {isTermsOpen && <TermsModal onClose={closeTerms} />}
+      {isPrivacyOpen && <PrivacyModal onClose={closePrivacy} />}
 
       {isShowdownOpen && (
         <ShowdownModal

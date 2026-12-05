@@ -10,6 +10,13 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-12-05',
+    title: 'Privacy page',
+    items: [
+      'New privacy page at halfdozen.ca/privacy (also in the footer): what we keep, why, and how to delete it.',
+    ],
+  },
+  {
+    date: '2026-12-05',
     title: 'Soul Link Nuzlockes',
     items: [
       'Play a Nuzlocke with a friend: open a run and tap Soul Link.',

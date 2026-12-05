@@ -17,6 +17,7 @@ const SECTIONS: { title: string; body: string }[] = [
   { title: 'Founding Trainers', body: `Accounts created before Premium launched on ${PREMIUM_LAUNCH} have every Premium feature free for life and never need to subscribe. A payment from a Founding Trainer is a tip and isn't refundable.` },
   { title: 'Changes', body: "Features may change as Half Dozen grows. If the price goes up, members get at least 30 days' notice by email first. If Half Dozen ever shuts down, we'll stop charging and refund any month paid for but not usable." },
   { title: 'Not affiliated', body: 'Half Dozen is an unofficial, fan-made tool. It is not affiliated with, endorsed by or sponsored by Nintendo, Game Freak, Creatures Inc. or The Pokémon Company. Pokémon names and images belong to their owners. Your payment supports the app’s hosting and development, not any Pokémon content.' },
+  { title: 'Your data', body: 'How we handle your data is explained in our privacy policy at halfdozen.ca/privacy.' },
   { title: 'Contact', body: 'info@halfdozen.ca' },
 ];
 
