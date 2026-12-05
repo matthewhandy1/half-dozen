@@ -5,9 +5,10 @@ import { X, FileText } from 'lucide-react';
 // Half Dozen Premium terms. Shown at /terms. Keep in step with the terms on the Ko-fi page.
 export const PREMIUM_PRICE = '$3 CAD a month';
 export const PREMIUM_LAUNCH = 'December 4, 2026';
+const TERMS_UPDATED = 'December 5, 2026';
 
 const SECTIONS: { title: string; body: string }[] = [
-  { title: 'What you get', body: `Premium unlocks the extras on your Half Dozen account: unlimited saved teams and unlimited Nuzlocke runs, plus any Premium features added later. Free accounts keep 10 saved teams and 3 Nuzlocke runs. Everything else in Half Dozen stays free.` },
+  { title: 'What you get', body: `Premium unlocks the extras on your Half Dozen account: unlimited saved teams, unlimited Nuzlocke runs and starting Soul Links (your partner joins for free), plus any Premium features added later. Free accounts keep 10 saved teams and 3 Nuzlocke runs. Everything else in Half Dozen stays free.` },
   { title: 'Price', body: `Premium is ${PREMIUM_PRICE}, paid through Ko-fi (ko-fi.com/halfdozen).` },
   { title: 'Getting access', body: 'Access turns on automatically once Ko-fi confirms your payment, usually within a few minutes. Pay with the same email you use on Half Dozen, or link your Ko-fi email in the Vault under Profile. Nothing is shipped.' },
   { title: 'Billing and cancelling', body: 'Premium renews every month through Ko-fi until you cancel. You can cancel any time from your Ko-fi account, and Premium stays active until the end of the month you have paid for.' },
@@ -27,7 +28,7 @@ export const TermsModal: React.FC<{ onClose: () => void }> = ({ onClose }) => (
           <div className="p-2.5 bg-pink-600/10 border border-pink-500/20 rounded-xl"><FileText className="w-5 h-5 text-pink-400" /></div>
           <div>
             <h2 className="text-lg sm:text-xl font-black text-white uppercase italic tracking-tight leading-none">Premium Terms</h2>
-            <p className="text-[9px] sm:text-[10px] text-slate-500 font-bold uppercase tracking-widest mt-1">Last updated {PREMIUM_LAUNCH}</p>
+            <p className="text-[9px] sm:text-[10px] text-slate-500 font-bold uppercase tracking-widest mt-1">Last updated {TERMS_UPDATED}</p>
           </div>
         </div>
         <button aria-label="Close" onClick={onClose} className="p-2 text-slate-500 hover:text-white transition-colors"><X className="w-6 h-6" /></button>

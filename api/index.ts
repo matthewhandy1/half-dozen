@@ -430,6 +430,7 @@ app.post("/api/auth/delete-account", authLimiter, requireAuth, async (req, res) 
     await client.sql`DELETE FROM shared_items WHERE user_id = ${userId}`;
     await client.sql`DELETE FROM run_shares WHERE user_id = ${userId}`;
     await client.sql`DELETE FROM wrapped_stats WHERE user_id = ${userId}`;
+    await client.sql`DELETE FROM soul_links WHERE host_user_id = ${userId} OR guest_user_id = ${userId}`;
     await client.sql`DELETE FROM user_data WHERE user_id = ${userId}`;
     await client.sql`DELETE FROM sync_data WHERE user_id = ${userId}`;
     await client.sql`DELETE FROM "session" WHERE sess->>'userId' = ${String(userId)}`;
@@ -1157,6 +1158,174 @@ app.get("/r/:id", async (req, res, next) => {
   } catch (error) {
     console.error("Run page error:", error);
     next();
+  }
+});
+
+// ---------- Soul Link: two accounts' runs linked by area ----------
+// Each side sends a copy of its run and gets its partner's back in the same call. Pairing by
+// area and linked deaths are worked out in the app. Starting a link needs Premium; joining is free.
+const MAX_SOUL_BYTES = 64 * 1024;
+const SOUL_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const SOUL_CODE_RE = /^[A-Z2-9]{6}$/;
+const newSoulCode = () => Array.from(randomBytes(6), b => SOUL_CODE_CHARS[b % SOUL_CODE_CHARS.length]).join("");
+
+const soulLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 900, // one sync every few seconds while a run is open
+  message: { error: "Too many Soul Link updates, please try again later." },
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: () => process.env.NODE_ENV !== "production",
+});
+const soulJoinLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  message: { error: "Too many tries, please wait a few minutes." },
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: () => process.env.NODE_ENV !== "production",
+});
+
+function cleanSoulSnapshot(s: any) {
+  if (!s || typeof s !== "object" || s.v !== 1) return null;
+  const mons = Array.isArray(s.mons) ? s.mons.slice(0, 300).map((m: any) => {
+    if (!m || typeof m !== "object" || typeof m.uid !== "string") return null;
+    const id = cleanNum(m.id, 1, 99999);
+    if (!id) return null;
+    return {
+      uid: m.uid.slice(0, 40), id,
+      name: cleanStr(m.name, 40) || "?",
+      nickname: cleanStr(m.nickname, 24),
+      level: cleanNum(m.level, 1, 100),
+      types: Array.isArray(m.types) ? m.types.slice(0, 2).map((t: unknown) => cleanStr(t, 12)).filter(Boolean) : [],
+      inParty: m.inParty === true ? true : undefined,
+      death: m.death && typeof m.death === "object" ? { cause: cleanStr(m.death.cause, 140) || "", at: cleanNum(m.death.at, 0, 1e14) } : undefined,
+    };
+  }).filter(Boolean) : [];
+  const encounters = Array.isArray(s.encounters) ? s.encounters.slice(0, 400).map((e: any) => (e && typeof e === "object" && cleanStr(e.area, 60)
+    ? { area: cleanStr(e.area, 60), outcome: ["caught", "failed", "missed"].includes(e.outcome) ? e.outcome : "missed", uid: cleanStr(e.uid, 40) }
+    : null)).filter(Boolean) : [];
+  return {
+    v: 1,
+    name: cleanStr(s.name, 60) || "Nuzlocke run",
+    game: cleanStr(s.game, 12) || "other",
+    gameName: cleanStr(s.gameName, 60) || "",
+    status: ["active", "won", "wiped"].includes(s.status) ? s.status : "active",
+    badges: cleanNum(s.badges, 0, 16) || 0,
+    mons, encounters,
+  };
+}
+const soulJson = (body: any) => {
+  const snap = cleanSoulSnapshot(body?.snapshot);
+  if (!snap) return null;
+  const json = JSON.stringify(snap);
+  return json.length > MAX_SOUL_BYTES ? "too-large" : json;
+};
+const trainerName = async (userId: number) => {
+  const { rows } = await db.sql`SELECT name FROM users WHERE id = ${userId}`;
+  return (rows[0]?.name || "Your partner").slice(0, 40);
+};
+
+/** The link as seen by one side: its role, the invite code while waiting, and the partner's copy. */
+async function soulView(id: string, userId: number) {
+  const { rows } = await db.sql`
+    SELECT id, invite_code, host_user_id, guest_user_id, host_data, guest_data, host_updated_at, guest_updated_at
+    FROM soul_links WHERE id = ${id} AND (host_user_id = ${userId} OR guest_user_id = ${userId})`;
+  const l = rows[0];
+  if (!l) return null;
+  const role = l.host_user_id === userId ? "host" : "guest";
+  const partnerId = role === "host" ? l.guest_user_id : l.host_user_id;
+  return {
+    id: l.id,
+    role,
+    code: role === "host" && !l.guest_user_id ? l.invite_code : undefined,
+    partner: partnerId ? {
+      name: await trainerName(partnerId),
+      run: role === "host" ? l.guest_data : l.host_data,
+      updatedAt: new Date(role === "host" ? l.guest_updated_at : l.host_updated_at).getTime(),
+    } : null,
+  };
+}
+
+app.post("/api/soul-link", soulJoinLimiter, requireAuth, async (req, res) => {
+  const userId = req.session.userId!;
+  const json = soulJson(req.body);
+  if (!json) return res.status(400).json({ error: "Invalid run data" });
+  if (json === "too-large") return res.status(413).json({ error: "This run is too big to link" });
+  try {
+    if (limitsLive() && !(await accessFor(userId)).full) {
+      return res.status(403).json({ error: "premium", supportUrl: SUPPORT_URL });
+    }
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const id = newShareId();
+      const code = newSoulCode();
+      const result = await db.sql`
+        INSERT INTO soul_links (id, invite_code, host_user_id, host_data) VALUES (${id}, ${code}, ${userId}, ${json})
+        ON CONFLICT DO NOTHING RETURNING id`;
+      if (result.rows.length > 0) return res.status(201).json(await soulView(id, userId));
+    }
+    res.status(500).json({ error: "Could not start the link, please try again" });
+  } catch (error) {
+    console.error("Create soul link error:", error);
+    res.status(500).json({ error: "Failed to start the Soul Link" });
+  }
+});
+
+app.post("/api/soul-link/join", soulJoinLimiter, requireAuth, async (req, res) => {
+  const userId = req.session.userId!;
+  const code = String(req.body?.code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (!SOUL_CODE_RE.test(code)) return res.status(400).json({ error: "That code doesn't look right. It's 6 letters and numbers." });
+  const json = soulJson(req.body);
+  if (!json) return res.status(400).json({ error: "Invalid run data" });
+  if (json === "too-large") return res.status(413).json({ error: "This run is too big to link" });
+  try {
+    const result = await db.sql`
+      UPDATE soul_links SET guest_user_id = ${userId}, guest_data = ${json}, invite_code = NULL, guest_updated_at = CURRENT_TIMESTAMP
+      WHERE invite_code = ${code} AND guest_user_id IS NULL AND host_user_id <> ${userId}
+      RETURNING id`;
+    if (result.rows.length === 0) return res.status(404).json({ error: "No Soul Link is waiting for that code. Check it with your partner." });
+    res.json(await soulView(result.rows[0].id, userId));
+  } catch (error) {
+    console.error("Join soul link error:", error);
+    res.status(500).json({ error: "Failed to join the Soul Link" });
+  }
+});
+
+// Send this side's run, get the partner's back
+app.put("/api/soul-link/:id", soulLimiter, requireAuth, async (req, res) => {
+  const userId = req.session.userId!;
+  const id = String(req.params.id);
+  if (!SHARE_ID_RE.test(id)) return res.status(404).json({ error: "Soul Link not found" });
+  const json = soulJson(req.body);
+  if (!json) return res.status(400).json({ error: "Invalid run data" });
+  if (json === "too-large") return res.status(413).json({ error: "This run is too big to link" });
+  try {
+    await db.sql`
+      UPDATE soul_links SET
+        host_data = CASE WHEN host_user_id = ${userId} THEN ${json}::jsonb ELSE host_data END,
+        host_updated_at = CASE WHEN host_user_id = ${userId} THEN CURRENT_TIMESTAMP ELSE host_updated_at END,
+        guest_data = CASE WHEN guest_user_id = ${userId} THEN ${json}::jsonb ELSE guest_data END,
+        guest_updated_at = CASE WHEN guest_user_id = ${userId} THEN CURRENT_TIMESTAMP ELSE guest_updated_at END
+      WHERE id = ${id} AND (host_user_id = ${userId} OR guest_user_id = ${userId})`;
+    const view = await soulView(id, userId);
+    if (!view) return res.status(404).json({ error: "Soul Link not found" });
+    res.json(view);
+  } catch (error) {
+    console.error("Sync soul link error:", error);
+    res.status(500).json({ error: "Failed to sync the Soul Link" });
+  }
+});
+
+// Either trainer can end the link; it ends for both
+app.delete("/api/soul-link/:id", requireAuth, async (req, res) => {
+  const userId = req.session.userId!;
+  try {
+    const result = await db.sql`DELETE FROM soul_links WHERE id = ${String(req.params.id)} AND (host_user_id = ${userId} OR guest_user_id = ${userId}) RETURNING id`;
+    if (result.rows.length === 0) return res.status(404).json({ error: "Soul Link not found" });
+    res.json({ success: true });
+  } catch (error) {
+    console.error("End soul link error:", error);
+    res.status(500).json({ error: "Failed to end the Soul Link" });
   }
 });
 

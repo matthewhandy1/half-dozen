@@ -142,6 +142,23 @@ async function main() {
   `;
   await db.sql`CREATE INDEX IF NOT EXISTS "IDX_run_shares_user" ON run_shares (user_id)`;
 
+  // Soul Link: two accounts' Nuzlocke runs; each side keeps its latest copy here
+  await db.sql`
+    CREATE TABLE IF NOT EXISTS soul_links (
+      id TEXT PRIMARY KEY,
+      invite_code TEXT UNIQUE,
+      host_user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      guest_user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+      host_data JSONB NOT NULL,
+      guest_data JSONB,
+      created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+      host_updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+      guest_updated_at TIMESTAMP WITH TIME ZONE
+    )
+  `;
+  await db.sql`CREATE INDEX IF NOT EXISTS "IDX_soul_links_host" ON soul_links (host_user_id)`;
+  await db.sql`CREATE INDEX IF NOT EXISTS "IDX_soul_links_guest" ON soul_links (guest_user_id)`;
+
   // Half Dozen Wrapped: yearly counts per account (no event log)
   await db.sql`
     CREATE TABLE IF NOT EXISTS wrapped_stats (

@@ -10,6 +10,25 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-12-05',
+    title: 'Soul Link Nuzlockes',
+    items: [
+      'Play a Nuzlocke with a friend: open a run and tap Soul Link.',
+      'Pokémon you each catch in the same area are a pair. When one falls, its partner goes to the graveyard too, on both sides, automatically.',
+      'A new Soul Link tab shows every pair side by side, and each party card shows its partner.',
+      'Starting a Soul Link is a Premium perk (Founding Trainers included). Joining one with a code is free; you just need an account.',
+    ],
+  },
+  {
+    date: '2026-12-05',
+    title: 'Coming next year: Half Dozen Wrapped',
+    items: [
+      'At the end of 2027, see your year on Half Dozen: teams built, favourite Pokémon and types, Nuzlocke wins, wipes and what took your Pokémon out.',
+      'To make it, we keep yearly counts of those things for signed-in accounts. Only you will see yours.',
+      "Don't want it? Turn it off in the Vault under Profile, and your counts so far are deleted.",
+    ],
+  },
+  {
+    date: '2026-12-05',
     title: 'Share your Nuzlocke',
     items: [
       'New Share button on every run: get a link anyone can open to see your party, Box and graveyard.',

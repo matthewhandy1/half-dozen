@@ -138,6 +138,7 @@ export interface NuzlockeRun {
   badges: number;
   capIndex?: number; // level cap chosen by hand; unset = follow the badge count
   share?: { id: string; token: string }; // public link at /r/<id>; the token lets this run update it
+  soulLink?: { id: string; role: 'host' | 'guest'; since: number; applied: string[] }; // applied = partner deaths already passed on
   createdAt: number;
   endedAt?: number;
   encounters: NuzlockeEncounter[];
@@ -207,4 +208,32 @@ export interface SharedRun {
   party: SharedRunMon[];
   box: SharedRunMon[];
   dead: SharedRunMon[];
+}
+
+// A run as sent to a Soul Link partner. Built by services/soulLink.ts.
+export interface SoulMon {
+  uid: string;
+  id: number;
+  name: string;
+  nickname?: string;
+  level?: number;
+  types: string[];
+  inParty?: boolean;
+  death?: { cause: string; at?: number };
+}
+export interface SoulRun {
+  v: 1;
+  name: string;
+  game: string;
+  gameName: string;
+  status: 'active' | 'won' | 'wiped';
+  badges: number;
+  mons: SoulMon[];
+  encounters: { area: string; outcome: 'caught' | 'failed' | 'missed'; uid?: string }[];
+}
+export interface SoulLinkView {
+  id: string;
+  role: 'host' | 'guest';
+  code?: string;
+  partner: { name: string; run: SoulRun; updatedAt: number } | null;
 }

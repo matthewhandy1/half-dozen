@@ -41,7 +41,7 @@ const isNuzlockePath = () => /^\/nuzlocke\/?$/.test(window.location.pathname);
 const sharedRunId = () => window.location.pathname.match(/^\/r\/([A-Za-z0-9]{10})\/?$/)?.[1] || null;
 const viewForPath = (): 'builder' | 'nuzlocke' | 'run' => isNuzlockePath() ? 'nuzlocke' : sharedRunId() ? 'run' : 'builder';
 
-const APP_VERSION = "7.4.0";
+const APP_VERSION = "7.5.0";
 
 const PokeballIcon: React.FC<{ className?: string }> = ({ className }) => (
   <div className={`relative w-4 h-4 sm:w-5 sm:h-5 rounded-full border-2 border-slate-950 overflow-hidden shadow-sm ${className}`}>
@@ -911,6 +911,9 @@ const App: React.FC = () => {
             onBack={closeNuzlocke}
             runLimit={limitsApply && access ? access.limits.nuzlockes : null}
             supportUrl={access?.supportUrl || SUPPORT_URL}
+            signedIn={!!auth.user}
+            canHostSoulLink={!!access?.full}
+            onSignIn={() => setIsAuthOpen(true)}
           />
         </Suspense>
       ) : (
