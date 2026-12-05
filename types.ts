@@ -137,6 +137,7 @@ export interface NuzlockeRun {
   status: 'active' | 'won' | 'wiped';
   badges: number;
   capIndex?: number; // level cap chosen by hand; unset = follow the badge count
+  share?: { id: string; token: string }; // public link at /r/<id>; the token lets this run update it
   createdAt: number;
   endedAt?: number;
   encounters: NuzlockeEncounter[];
@@ -176,4 +177,33 @@ export interface Access {
 export interface AuthState {
   user: User | null;
   loading: boolean;
+}
+
+// Public copy of a Nuzlocke run, shown at /r/<id>. Built by services/runShare.ts.
+export interface SharedRunMon {
+  id: number; // PokéAPI Pokemon id (for the sprite)
+  name: string;
+  nickname?: string;
+  level?: number;
+  shiny?: boolean;
+  types: string[];
+  met: string;
+  item?: string;
+  death?: { cause: string; location?: string; level?: number };
+}
+export interface SharedRun {
+  v: 1;
+  name: string;
+  game: string;
+  gameName: string;
+  status: 'active' | 'won' | 'wiped';
+  badges: number;
+  rules: string[];
+  createdAt: number;
+  endedAt?: number;
+  stats: { caught: number; alive: number; dead: number; encounters: number };
+  cap?: { label: string; level: number };
+  party: SharedRunMon[];
+  box: SharedRunMon[];
+  dead: SharedRunMon[];
 }

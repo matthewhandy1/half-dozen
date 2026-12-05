@@ -11,6 +11,8 @@ import * as bcrypt from "bcryptjs";
 import helmet from "helmet";
 import { rateLimit } from "express-rate-limit";
 import { randomBytes, createHash, randomInt, timingSafeEqual } from "crypto";
+import satori from "satori";
+import { Resvg } from "@resvg/resvg-js";
 
 dotenv.config();
 
@@ -425,6 +427,7 @@ app.post("/api/auth/delete-account", authLimiter, requireAuth, async (req, res) 
 
     await client.sql`BEGIN`;
     await client.sql`DELETE FROM shared_items WHERE user_id = ${userId}`;
+    await client.sql`DELETE FROM run_shares WHERE user_id = ${userId}`;
     await client.sql`DELETE FROM user_data WHERE user_id = ${userId}`;
     await client.sql`DELETE FROM sync_data WHERE user_id = ${userId}`;
     await client.sql`DELETE FROM "session" WHERE sess->>'userId' = ${String(userId)}`;
@@ -758,6 +761,290 @@ app.delete("/api/share/:id", requireAuth, async (req, res) => {
   }
 });
 
+// ---------- Shared Nuzlocke runs: /r/<id> ----------
+// The run's owner holds a token (only its hash is stored) so the link can follow the run as it goes.
+const MAX_RUN_SHARE_BYTES = 48 * 1024;
+const RUN_TOKEN_RE = /^[A-Za-z0-9_-]{20,64}$/;
+// Keep in step with the Content-Security-Policy in vercel.json (this page is served by the API).
+const PAGE_CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://raw.githubusercontent.com https://play.pokemonshowdown.com https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self'; connect-src 'self' https://pokeapi.co https://raw.githubusercontent.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'";
+
+const runShareUpdateLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 600,
+  message: { error: "Too many updates, please try again later." },
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: () => process.env.NODE_ENV !== "production",
+});
+
+const cleanStr = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? v.slice(0, max) : undefined);
+const cleanNum = (v: unknown, min: number, max: number) => (typeof v === "number" && Number.isFinite(v) && v >= min && v <= max ? Math.round(v) : undefined);
+
+function cleanRunMon(m: any) {
+  if (!m || typeof m !== "object") return null;
+  const id = cleanNum(m.id, 1, 99999);
+  if (!id) return null;
+  return {
+    id,
+    name: cleanStr(m.name, 40) || "?",
+    nickname: cleanStr(m.nickname, 24),
+    level: cleanNum(m.level, 1, 100),
+    shiny: m.shiny === true ? true : undefined,
+    types: Array.isArray(m.types) ? m.types.slice(0, 2).map((t: unknown) => cleanStr(t, 12)).filter(Boolean) : [],
+    met: cleanStr(m.met, 60) || "",
+    item: cleanStr(m.item, 40),
+    death: m.death && typeof m.death === "object"
+      ? { cause: cleanStr(m.death.cause, 100) || "", location: cleanStr(m.death.location, 60), level: cleanNum(m.death.level, 1, 100) }
+      : undefined,
+  };
+}
+
+/** Only known fields, with limits, so what is shown and stored is always the expected shape. */
+function cleanSharedRun(s: any) {
+  if (!s || typeof s !== "object" || s.v !== 1) return null;
+  const list = (a: unknown, max: number) => (Array.isArray(a) ? a.slice(0, max).map(cleanRunMon).filter(Boolean) : []);
+  const st = s.stats && typeof s.stats === "object" ? s.stats : {};
+  return {
+    v: 1,
+    name: cleanStr(s.name, 60) || "Nuzlocke run",
+    game: cleanStr(s.game, 12) || "other",
+    gameName: cleanStr(s.gameName, 60) || "",
+    status: ["active", "won", "wiped"].includes(s.status) ? s.status : "active",
+    badges: cleanNum(s.badges, 0, 16) || 0,
+    rules: Array.isArray(s.rules) ? s.rules.slice(0, 8).map((r: unknown) => cleanStr(r, 40)).filter(Boolean) : [],
+    createdAt: cleanNum(s.createdAt, 0, 1e14),
+    endedAt: cleanNum(s.endedAt, 0, 1e14),
+    stats: {
+      caught: cleanNum(st.caught, 0, 9999) || 0,
+      alive: cleanNum(st.alive, 0, 9999) || 0,
+      dead: cleanNum(st.dead, 0, 9999) || 0,
+      encounters: cleanNum(st.encounters, 0, 9999) || 0,
+    },
+    cap: s.cap && typeof s.cap === "object" && cleanNum(s.cap.level, 1, 100)
+      ? { label: cleanStr(s.cap.label, 40) || "", level: cleanNum(s.cap.level, 1, 100) }
+      : undefined,
+    party: list(s.party, 6),
+    box: list(s.box, 60),
+    dead: list(s.dead, 80),
+  };
+}
+
+const runShareJson = (body: any) => {
+  const snapshot = cleanSharedRun(body?.snapshot);
+  if (!snapshot) return null;
+  const json = JSON.stringify(snapshot);
+  return json.length > MAX_RUN_SHARE_BYTES ? "too-large" : json;
+};
+
+app.post("/api/run-share", shareLimiter, async (req, res) => {
+  const json = runShareJson(req.body);
+  if (!json) return res.status(400).json({ error: "Invalid run data" });
+  if (json === "too-large") return res.status(413).json({ error: "This run is too big to share" });
+  const token = randomBytes(24).toString("base64url");
+  try {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const id = newShareId();
+      const result = await db.sql`
+        INSERT INTO run_shares (id, user_id, token_hash, data) VALUES (${id}, ${req.session.userId || null}, ${hashToken(token)}, ${json})
+        ON CONFLICT (id) DO NOTHING RETURNING id`;
+      if (result.rows.length > 0) return res.status(201).json({ id, token });
+    }
+    res.status(500).json({ error: "Could not create a link, please try again" });
+  } catch (error) {
+    console.error("Create run share error:", error);
+    res.status(500).json({ error: "Failed to create the link" });
+  }
+});
+
+app.put("/api/run-share/:id", runShareUpdateLimiter, async (req, res) => {
+  const id = String(req.params.id);
+  const token = req.body?.token;
+  if (!SHARE_ID_RE.test(id) || typeof token !== "string" || !RUN_TOKEN_RE.test(token)) return res.status(404).json({ error: "Link not found" });
+  const json = runShareJson(req.body);
+  if (!json) return res.status(400).json({ error: "Invalid run data" });
+  if (json === "too-large") return res.status(413).json({ error: "This run is too big to share" });
+  try {
+    const result = await db.sql`
+      UPDATE run_shares SET data = ${json}, updated_at = CURRENT_TIMESTAMP
+      WHERE id = ${id} AND token_hash = ${hashToken(token)} RETURNING id`;
+    if (result.rows.length === 0) return res.status(404).json({ error: "Link not found" });
+    res.json({ success: true });
+  } catch (error) {
+    console.error("Update run share error:", error);
+    res.status(500).json({ error: "Failed to update the link" });
+  }
+});
+
+app.delete("/api/run-share/:id", async (req, res) => {
+  const id = String(req.params.id);
+  const token = req.body?.token;
+  if (!SHARE_ID_RE.test(id) || typeof token !== "string" || !RUN_TOKEN_RE.test(token)) return res.status(404).json({ error: "Link not found" });
+  try {
+    const result = await db.sql`DELETE FROM run_shares WHERE id = ${id} AND token_hash = ${hashToken(token)} RETURNING id`;
+    if (result.rows.length === 0) return res.status(404).json({ error: "Link not found" });
+    res.json({ success: true });
+  } catch (error) {
+    console.error("Delete run share error:", error);
+    res.status(500).json({ error: "Failed to remove the link" });
+  }
+});
+
+const loadRunShareRow = async (id: string) => {
+  if (!SHARE_ID_RE.test(id)) return null;
+  const { rows } = await db.sql`SELECT data, updated_at FROM run_shares WHERE id = ${id}`;
+  return rows[0] ? { data: rows[0].data as any, updatedAt: new Date(rows[0].updated_at).getTime() } : null;
+};
+
+app.get("/api/run-share/:id", async (req, res) => {
+  try {
+    const row = await loadRunShareRow(req.params.id);
+    if (!row) return res.status(404).json({ error: "This run isn't shared any more" });
+    res.json({ snapshot: row.data, updatedAt: row.updatedAt });
+  } catch (error) {
+    console.error("Load run share error:", error);
+    res.status(500).json({ error: "Failed to load the run" });
+  }
+});
+
+// Preview image for links posted on Discord, Reddit, etc.
+let ogFonts: { name: string; data: Buffer; weight: 400 | 700 | 900; style: "normal" }[] | null = null;
+async function loadOgFonts() {
+  if (ogFonts) return ogFonts;
+  const load = async (w: number) => {
+    if (!isProd) return fs.readFileSync(path.resolve(__dirname, "..", "public", "fonts", `outfit-${w}.woff`));
+    const r = await fetch(`${appUrl()}/fonts/outfit-${w}.woff`);
+    if (!r.ok) throw new Error(`font ${w}: ${r.status}`);
+    return Buffer.from(await r.arrayBuffer());
+  };
+  ogFonts = await Promise.all(([400, 700, 900] as const).map(async weight => ({ name: "Outfit", data: await load(weight), weight, style: "normal" as const })));
+  return ogFonts;
+}
+
+async function imageDataUri(url: string): Promise<string | null> {
+  try {
+    const r = await fetch(url, { signal: AbortSignal.timeout(4000) });
+    if (!r.ok) return null;
+    return `data:image/png;base64,${Buffer.from(await r.arrayBuffer()).toString("base64")}`;
+  } catch { return null; }
+}
+
+const SPRITE_BASE = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon";
+const RUN_STATUS = {
+  active: { label: "In progress", color: "#34d399", bg: "rgba(16,185,129,0.12)" },
+  won: { label: "Won", color: "#fcd34d", bg: "rgba(245,158,11,0.12)" },
+  wiped: { label: "Wiped", color: "#f87171", bg: "rgba(239,68,68,0.12)" },
+} as const;
+const clip = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
+
+// Satori element helper: every box is a flex box (Satori requires it for more than one child)
+const el = (style: Record<string, any>, children?: any, type = "div", extra: Record<string, any> = {}): any =>
+  ({ type, props: { style: type === "div" ? { display: "flex", ...style } : style, children, ...extra } });
+
+async function renderRunOg(run: any): Promise<Buffer> {
+  const fonts = await loadOgFonts();
+  const party = run.party as any[];
+  const dead = (run.dead as any[]).slice(0, 11);
+  const [partyArt, deadArt] = await Promise.all([
+    Promise.all(party.map(p => imageDataUri(`${SPRITE_BASE}/other/official-artwork/${p.shiny ? "shiny/" : ""}${p.id}.png`))),
+    Promise.all(dead.map(p => imageDataUri(`${SPRITE_BASE}/${p.id}.png`))),
+  ]);
+  const status = RUN_STATUS[run.status as keyof typeof RUN_STATUS] || RUN_STATUS.active;
+  const facts = [run.gameName, `${run.badges} badge${run.badges === 1 ? "" : "s"}`, `${run.stats.caught} caught`, `${run.stats.dead} fallen`].filter(Boolean).join("  ·  ");
+
+  const slots = Array.from({ length: 6 }, (_, i) => {
+    const p = party[i];
+    if (!p) return el({ width: 166, height: 230, borderRadius: 24, border: "2px dashed #1e293b", padding: 10 });
+    return el({ width: 166, height: 230, borderRadius: 24, background: "#0f172a", border: "2px solid #1e293b", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 10 }, [
+      partyArt[i] ? el({ width: 130, height: 130 }, undefined, "img", { src: partyArt[i], width: 130, height: 130 }) : el({ width: 130, height: 130 }),
+      el({ fontSize: 24, fontWeight: 900, marginTop: 10, color: "#ffffff" }, clip(p.nickname || p.name, 11)),
+      el({ fontSize: 18, fontWeight: 700, color: "#64748b" }, p.level ? `Lv ${p.level}` : (p.nickname ? clip(p.name, 14) : " ")),
+    ]);
+  });
+
+  const bottom = dead.length
+    ? el({ alignItems: "center", gap: 6 }, [
+        el({ fontSize: 22, fontWeight: 900, color: "#f87171", marginRight: 12, letterSpacing: 2 }, "GRAVEYARD"),
+        ...deadArt.map(src => (src ? el({ width: 72, height: 72, opacity: 0.55 }, undefined, "img", { src, width: 72, height: 72 }) : el({ width: 0, height: 72 }))),
+        run.stats.dead > dead.length ? el({ fontSize: 22, color: "#64748b", marginLeft: 8 }, `+${run.stats.dead - dead.length}`) : null,
+      ].filter(Boolean))
+    : el({ fontSize: 22, fontWeight: 700, color: "#475569" }, "No one has fallen. Yet.");
+
+  // Content box is sized explicitly (1088 x 534 inside 48/56 px margins) so nothing spills off the image
+  const tree = el({ width: 1200, height: 630, background: "#020617", color: "#ffffff", fontFamily: "Outfit" }, [el({ width: 1088, height: 534, margin: "48px 56px", flexDirection: "column" }, [
+    el({ justifyContent: "space-between", alignItems: "center" }, [
+      el({ fontSize: 22, fontWeight: 900, color: "#818cf8", letterSpacing: 4 }, "HALF DOZEN  ·  NUZLOCKE"),
+      el({ fontSize: 20, fontWeight: 900, color: status.color, background: status.bg, border: `2px solid ${status.color}`, borderRadius: 12, padding: "6px 16px", letterSpacing: 2 }, status.label.toUpperCase()),
+    ]),
+    el({ fontSize: 60, fontWeight: 900, marginTop: 14, lineHeight: 1.1 }, clip(run.name, 34)),
+    el({ fontSize: 26, fontWeight: 400, color: "#94a3b8", marginTop: 8 }, facts),
+    el({ gap: 18, marginTop: 30 }, slots),
+    el({ marginTop: "auto" }, [bottom]),
+  ])]);
+
+  const svg = await satori(tree, { width: 1200, height: 630, fonts });
+  return Buffer.from(new Resvg(svg, { fitTo: { mode: "width", value: 1200 } }).render().asPng());
+}
+
+app.get("/api/og/run/:id", async (req, res) => {
+  try {
+    const row = await loadRunShareRow(req.params.id);
+    if (!row) return res.redirect(302, "/og-image.png");
+    const png = await renderRunOg(row.data);
+    res.setHeader("Content-Type", "image/png");
+    res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
+    res.setHeader("Cache-Control", "public, max-age=300, s-maxage=86400, stale-while-revalidate=86400");
+    res.send(png);
+  } catch (error) {
+    console.error("Run preview image error:", error);
+    res.redirect(302, "/og-image.png");
+  }
+});
+
+// The page itself: the app's index.html with this run's title, description and preview image.
+let viteDev: any = null;
+let indexHtmlCache: { html: string; at: number } | null = null;
+async function baseIndexHtml(url: string) {
+  if (!isProd && viteDev) return viteDev.transformIndexHtml(url, fs.readFileSync(path.resolve(__dirname, "..", "index.html"), "utf8"));
+  if (indexHtmlCache && Date.now() - indexHtmlCache.at < 5 * 60 * 1000) return indexHtmlCache.html;
+  const r = await fetch(`${appUrl()}/index.html`);
+  if (!r.ok) throw new Error(`index.html: ${r.status}`);
+  indexHtmlCache = { html: await r.text(), at: Date.now() };
+  return indexHtmlCache.html;
+}
+const escapeAttr = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const setMeta = (html: string, attr: "property" | "name", key: string, value: string) =>
+  html.replace(new RegExp(`(<meta ${attr}="${key.replace(/[.:]/g, "\\$&")}" content=")[^"]*(")`), `$1${escapeAttr(value)}$2`);
+
+app.get("/r/:id", async (req, res, next) => {
+  try {
+    const row = await loadRunShareRow(req.params.id);
+    let html = await baseIndexHtml(req.originalUrl);
+    if (row) {
+      const run = row.data;
+      const url = `${appUrl()}/r/${req.params.id}`;
+      const title = `${run.name} | Nuzlocke on Half Dozen`;
+      const party = (run.party as any[]).map(p => p.nickname || p.name).join(", ");
+      const desc = `${run.gameName ? run.gameName + " Nuzlocke" : "Nuzlocke"}, ${run.status === "won" ? "won" : run.status === "wiped" ? "wiped" : "in progress"}: ${run.badges} badges, ${run.stats.caught} caught, ${run.stats.dead} fallen.${party ? " Party: " + party + "." : ""}`;
+      const image = `${appUrl()}/api/og/run/${req.params.id}?v=${row.updatedAt}`;
+      html = html.replace(/<title>[^<]*<\/title>/, `<title>${escapeAttr(title)}</title>`);
+      for (const [attr, key, value] of [
+        ["name", "description", desc],
+        ["property", "og:url", url], ["property", "og:title", title], ["property", "og:description", desc], ["property", "og:image", image],
+        ["property", "og:image:alt", `${run.name}: party and graveyard`],
+        ["property", "twitter:url", url], ["property", "twitter:title", title], ["property", "twitter:description", desc], ["property", "twitter:image", image],
+      ] as const) html = setMeta(html, attr, key, value);
+      html = html.replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${escapeAttr(url)}">`);
+    }
+    html = setMeta(html, "name", "robots", "noindex");
+    if (isProd) res.setHeader("Content-Security-Policy", PAGE_CSP);
+    res.setHeader("Cache-Control", "public, max-age=0, s-maxage=60");
+    res.status(row ? 200 : 404).type("html").send(html);
+  } catch (error) {
+    console.error("Run page error:", error);
+    next();
+  }
+});
+
 // Old backup keys (SYNC-...): read-only until they are retired
 app.get("/api/sync/load/:id", async (req, res) => {
   if (!process.env.POSTGRES_URL) {
@@ -806,6 +1093,7 @@ async function startServer() {
         server: { middlewareMode: true },
         appType: "spa",
       });
+      viteDev = vite;
       app.use(vite.middlewares);
       console.log("Vite middleware loaded");
     } catch (err) {

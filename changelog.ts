@@ -9,6 +9,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-12-05',
+    title: 'Share your Nuzlocke',
+    items: [
+      'New Share button on every run: get a link anyone can open to see your party, Box and graveyard.',
+      'The page follows your run, so new catches, badges and deaths show up on their own.',
+      'Post the link on Discord or Reddit and it shows a picture of your party and graveyard.',
+      'Change your mind? Stop sharing and the link stops working.',
+    ],
+  },
+  {
     date: '2026-12-04',
     title: 'Nuzlocke: area lists and level caps',
     items: [

@@ -34,11 +34,14 @@ const ChangelogModal = lazyPart(() => import('./components/ChangelogModal').then
 const TermsModal = lazyPart(() => import('./components/TermsModal').then(m => m.TermsModal));
 const ShowdownModal = lazyPart(() => import('./components/ShowdownModal').then(m => m.ShowdownModal));
 const NuzlockePage = lazyPart(() => import('./components/NuzlockePage').then(m => m.NuzlockePage));
+const RunSharePage = lazyPart(() => import('./components/RunSharePage').then(m => m.RunSharePage));
 
 const SUPPORT_URL = 'https://ko-fi.com/halfdozen';
 const isNuzlockePath = () => /^\/nuzlocke\/?$/.test(window.location.pathname);
+const sharedRunId = () => window.location.pathname.match(/^\/r\/([A-Za-z0-9]{10})\/?$/)?.[1] || null;
+const viewForPath = (): 'builder' | 'nuzlocke' | 'run' => isNuzlockePath() ? 'nuzlocke' : sharedRunId() ? 'run' : 'builder';
 
-const APP_VERSION = "7.3.0";
+const APP_VERSION = "7.4.0";
 
 const PokeballIcon: React.FC<{ className?: string }> = ({ className }) => (
   <div className={`relative w-4 h-4 sm:w-5 sm:h-5 rounded-full border-2 border-slate-950 overflow-hidden shadow-sm ${className}`}>
@@ -173,12 +176,12 @@ const App: React.FC = () => {
     window.scrollTo(0, 0);
   };
   const closeNuzlocke = () => {
-    if (isNuzlockePath()) window.history.pushState(null, '', '/');
+    if (window.location.pathname !== '/') window.history.pushState(null, '', '/');
     setView('builder');
     window.scrollTo(0, 0);
   };
   useEffect(() => {
-    const onPop = () => setView(isNuzlockePath() ? 'nuzlocke' : 'builder');
+    const onPop = () => setView(viewForPath());
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
@@ -221,7 +224,7 @@ const App: React.FC = () => {
   const [nuzlockes, setNuzlockes] = useState<NuzlockeRun[]>(() => {
     try { return JSON.parse(localStorage.getItem('half-dozen-nuzlockes') || '[]'); } catch { return []; }
   });
-  const [view, setView] = useState<'builder' | 'nuzlocke'>(() => isNuzlockePath() ? 'nuzlocke' : 'builder');
+  const [view, setView] = useState<'builder' | 'nuzlocke' | 'run'>(viewForPath);
   const [access, setAccess] = useState<Access | null>(null);
 
   const [enemyTeams, setEnemyTeams] = useState<SavedEnemyTeam[]>(() => {
@@ -890,7 +893,11 @@ const App: React.FC = () => {
         </div>
       </header>
 
-      {view === 'nuzlocke' ? (
+      {view === 'run' && sharedRunId() ? (
+        <Suspense fallback={<div className="flex justify-center py-32"><Loader2 className="w-8 h-8 animate-spin text-indigo-400" /></div>}>
+          <RunSharePage id={sharedRunId()!} onStartOwn={openNuzlocke} />
+        </Suspense>
+      ) : view === 'nuzlocke' ? (
         <Suspense fallback={<div className="flex justify-center py-32"><Loader2 className="w-8 h-8 animate-spin text-indigo-400" /></div>}>
           <NuzlockePage
             runs={nuzlockes}

@@ -128,6 +128,19 @@ async function main() {
   `;
   await db.sql`CREATE INDEX IF NOT EXISTS "IDX_shared_items_user" ON shared_items (user_id)`;
 
+  // Shared Nuzlocke runs (/r/<id>): updated by whoever holds the token (only its hash is kept)
+  await db.sql`
+    CREATE TABLE IF NOT EXISTS run_shares (
+      id TEXT PRIMARY KEY,
+      user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+      token_hash TEXT NOT NULL,
+      data JSONB NOT NULL,
+      created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+      updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+    )
+  `;
+  await db.sql`CREATE INDEX IF NOT EXISTS "IDX_run_shares_user" ON run_shares (user_id)`;
+
   // Password reset links: only a hash of the token is stored; one use, short expiry
   await db.sql`
     CREATE TABLE IF NOT EXISTS password_resets (

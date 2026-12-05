@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Modal } from './Modal';
 import { notify, confirmAction } from './Notice';
 import { PokemonCard } from './PokemonCard';
@@ -7,12 +7,13 @@ import { BoxPokemon, NuzlockeRun, NuzlockeRules, PokemonData, RunPokemon, Encoun
 import { fetchPokemon, formatName } from '../services/pokeApi';
 import { useGameAreas, EXTRA_AREAS, GameAreas } from '../services/nuzlockeAreas';
 import { LEVEL_CAPS, currentCapIndex } from '../services/nuzlockeCaps';
+import { buildSharedRun, createRunShare, updateRunShare, deleteRunShare, runShareUrl } from '../services/runShare';
 import {
   NUZLOCKE_GAMES, DEFAULT_RULES, RULE_LABELS, gameByKey, createRun, toRunPokemon, partyPokemon, boxPokemon,
   deadPokemon, runStats, findDupe, usedLocations, normalizeLocation, miniaturizeRunPokemon,
 } from '../services/nuzlocke';
 import {
-  ArrowLeft, ChevronLeft, ChevronRight, Gauge, Plus, Skull, Trophy, Flag, Trash2, MapPin, Swords, Package, Heart, Loader2, Search, X, RotateCcw, Award, Minus, Compass, Check,
+  ArrowLeft, ChevronLeft, ChevronRight, Gauge, Plus, Skull, Trophy, Flag, Trash2, MapPin, Swords, Package, Heart, Loader2, Search, X, RotateCcw, Award, Minus, Compass, Check, Share2, Copy, Link2,
 } from 'lucide-react';
 
 interface NuzlockePageProps {
@@ -211,6 +212,22 @@ const RunView: React.FC<RunViewProps> = ({ run, setRuns, mainBox, pokemonList, a
   const caps = LEVEL_CAPS[run.game] || [];
   const capIdx = caps.length ? currentCapIndex(run, caps) : -1;
   const cap = capIdx >= 0 ? caps[capIdx] : null;
+  const [sharing, setSharing] = useState(false);
+
+  // A shared run's public page follows the run: send the new copy a few seconds after each change
+  const shareJson = run.share ? JSON.stringify(buildSharedRun(run)) : '';
+  const lastSentShare = useRef('');
+  useEffect(() => {
+    if (!run.share || shareJson === lastSentShare.current) return;
+    const share = run.share;
+    const t = setTimeout(async () => {
+      const r = await updateRunShare(share, JSON.parse(shareJson)).catch(() => null);
+      if (r?.ok) lastSentShare.current = shareJson;
+      else if (r?.status === 404) updateRun(x => ({ ...x, share: undefined })); // link was removed elsewhere
+    }, 4000);
+    return () => clearTimeout(t);
+  }, [shareJson, run.share?.id]);
+
   const overCap = (p: RunPokemon) => !!cap && !!p.level && p.level !== 100 && p.level > cap.level;
   const used = useMemo(() => usedLocations(run), [run]);
 
@@ -273,6 +290,7 @@ const RunView: React.FC<RunViewProps> = ({ run, setRuns, mainBox, pokemonList, a
   };
   const deleteRun = async () => {
     if (!(await confirmAction(`Delete "${run.name}" and everything in it? This can't be undone.`, { confirmLabel: 'Delete run', danger: true }))) return;
+    if (run.share) deleteRunShare(run.share).catch(() => {});
     onClose();
     setRuns(prev => prev.filter(r => r.id !== run.id));
   };
@@ -326,6 +344,7 @@ const RunView: React.FC<RunViewProps> = ({ run, setRuns, mainBox, pokemonList, a
           ) : (
             <button onClick={() => setStatus('active')} className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-black uppercase tracking-widest"><RotateCcw className="w-3.5 h-3.5" /> Reopen</button>
           )}
+          <button onClick={() => setSharing(true)} className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest ${run.share ? 'bg-indigo-600/20 text-indigo-300 hover:bg-indigo-600/30' : 'bg-slate-800 hover:bg-slate-700 text-slate-300'}`}><Share2 className="w-3.5 h-3.5" /> {run.share ? 'Shared' : 'Share'}</button>
           <button aria-label="Delete run" title="Delete run" onClick={deleteRun} className="p-2 rounded-xl bg-slate-800 hover:bg-red-950/50 text-slate-500 hover:text-red-400"><Trash2 className="w-4 h-4" /></button>
         </div>
       </div>
@@ -484,6 +503,15 @@ const RunView: React.FC<RunViewProps> = ({ run, setRuns, mainBox, pokemonList, a
             if (pokemon) notify(run.party.length < 6 ? `${displayName(pokemon)} joined your party.` : `${displayName(pokemon)} went to the Box (party full).`, 'success');
             setLogging(false);
           }}
+        />
+      )}
+
+      {sharing && (
+        <ShareRunModal
+          run={run}
+          onClose={() => setSharing(false)}
+          onShared={(share, sentJson) => { lastSentShare.current = sentJson; updateRun(r => ({ ...r, share })); }}
+          onUnshared={() => updateRun(r => ({ ...r, share: undefined }))}
         />
       )}
 
@@ -673,6 +701,74 @@ const EncounterModal: React.FC<{
         />
       )}
     </>
+  );
+};
+
+// ---------- Share a run ----------
+
+const ShareRunModal: React.FC<{
+  run: NuzlockeRun;
+  onClose: () => void;
+  onShared: (share: { id: string; token: string }, sentJson: string) => void;
+  onUnshared: () => void;
+}> = ({ run, onClose, onShared, onUnshared }) => {
+  const [busy, setBusy] = useState(false);
+  const url = run.share ? runShareUrl(run.share.id) : '';
+
+  const copy = async (link: string) => {
+    try { await navigator.clipboard.writeText(link); notify('Link copied.', 'success'); }
+    catch { notify('Copy the link from the box.'); }
+  };
+  const create = async () => {
+    setBusy(true);
+    try {
+      const snapshot = buildSharedRun(run);
+      const r = await createRunShare(snapshot);
+      if (!r.ok) { notify(r.json.error || "Couldn't create the link. Please try again."); return; }
+      onShared({ id: r.json.id, token: r.json.token }, JSON.stringify(snapshot));
+      copy(runShareUrl(r.json.id));
+    } catch { notify("Couldn't create the link. Check your connection and try again."); }
+    finally { setBusy(false); }
+  };
+  const stop = async () => {
+    if (!run.share) return;
+    if (!(await confirmAction('Stop sharing this run? The link stops working. You can make a new one later.', { confirmLabel: 'Stop sharing', danger: true }))) return;
+    setBusy(true);
+    try {
+      const r = await deleteRunShare(run.share);
+      if (!r.ok && r.status !== 404) { notify(r.json.error || "Couldn't remove the link. Please try again."); return; }
+      onUnshared();
+      notify('The link no longer works.', 'success');
+    } catch { notify("Couldn't remove the link. Check your connection and try again."); }
+    finally { setBusy(false); }
+  };
+
+  return (
+    <Modal label="Share this run" onClose={onClose} className="fixed inset-0 z-[500] flex items-center justify-center p-4 bg-slate-950/95 backdrop-blur-xl animate-in fade-in duration-200">
+      <div className="bg-slate-900 border border-slate-700 rounded-[2rem] shadow-2xl w-full max-w-md p-6 sm:p-8 space-y-5">
+        <div className="flex items-center justify-between">
+          <h3 className="text-xl font-black text-white uppercase italic flex items-center gap-2"><Share2 className="w-5 h-5 text-indigo-400" /> Share Run</h3>
+          <button aria-label="Close" onClick={onClose} className="p-2 text-slate-500 hover:text-white"><X className="w-5 h-5" /></button>
+        </div>
+        <p className="text-sm text-slate-400 leading-relaxed">Anyone with the link can see this run's party, Box and graveyard. It can't be edited from the link, and it updates as you play. Posting it on Discord or Reddit shows a picture of your party.</p>
+        {run.share ? (
+          <>
+            <div className="flex gap-2">
+              <input readOnly value={url} onFocus={e => e.target.select()} aria-label="Share link" className={`${input} text-xs`} />
+              <button onClick={() => copy(url)} className="px-4 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-black uppercase text-[10px] flex items-center gap-1.5"><Copy className="w-3.5 h-3.5" /> Copy</button>
+            </div>
+            <div className="flex gap-3">
+              <a href={url} target="_blank" rel="noopener" className="flex-1 py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-2xl font-black uppercase text-[10px] tracking-widest flex items-center justify-center gap-1.5"><Link2 className="w-3.5 h-3.5" /> Open page</a>
+              <button onClick={stop} disabled={busy} className="flex-1 py-3 bg-slate-800 hover:bg-red-950/50 text-slate-400 hover:text-red-400 rounded-2xl font-black uppercase text-[10px] tracking-widest">Stop sharing</button>
+            </div>
+          </>
+        ) : (
+          <button onClick={create} disabled={busy} className="w-full py-4 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white rounded-2xl font-black uppercase italic text-sm shadow-xl flex items-center justify-center gap-2">
+            {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Link2 className="w-4 h-4" />} Create link
+          </button>
+        )}
+      </div>
+    </Modal>
   );
 };
 
