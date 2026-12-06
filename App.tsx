@@ -36,13 +36,17 @@ const PrivacyModal = lazyPart(() => import('./components/PrivacyModal').then(m =
 const ShowdownModal = lazyPart(() => import('./components/ShowdownModal').then(m => m.ShowdownModal));
 const NuzlockePage = lazyPart(() => import('./components/NuzlockePage').then(m => m.NuzlockePage));
 const RunSharePage = lazyPart(() => import('./components/RunSharePage').then(m => m.RunSharePage));
+const GuideRoute = lazyPart(() => import('./components/GuideRoute').then(m => m.GuideRoute));
 
 const SUPPORT_URL = 'https://ko-fi.com/halfdozen';
 const isNuzlockePath = () => /^\/nuzlocke\/?$/.test(window.location.pathname);
 const sharedRunId = () => window.location.pathname.match(/^\/r\/([A-Za-z0-9]{10})\/?$/)?.[1] || null;
-const viewForPath = (): 'builder' | 'nuzlocke' | 'run' => isNuzlockePath() ? 'nuzlocke' : sharedRunId() ? 'run' : 'builder';
+const guideSlug = () => window.location.pathname.match(/^\/nuzlocke\/([a-z0-9-]+)\/?$/)?.[1] || null;
+type View = 'builder' | 'nuzlocke' | 'run' | 'guide';
+const viewForPath = (): View => isNuzlockePath() ? 'nuzlocke' : sharedRunId() ? 'run' : guideSlug() ? 'guide' : 'builder';
+const DEFAULT_TITLE = 'Half Dozen | Pokemon Team Architect & VGC Team Builder';
 
-const APP_VERSION = "7.5.1";
+const APP_VERSION = "7.6.0";
 
 const PokeballIcon: React.FC<{ className?: string }> = ({ className }) => (
   <div className={`relative w-4 h-4 sm:w-5 sm:h-5 rounded-full border-2 border-slate-950 overflow-hidden shadow-sm ${className}`}>
@@ -179,7 +183,14 @@ const App: React.FC = () => {
     if (window.location.pathname === '/changelog') window.history.replaceState(null, '', '/');
   };
   // Nuzlocke tracker lives at /nuzlocke (Back returns to the builder)
-  const openNuzlocke = () => {
+  // Opens the tracker; with a game key (from a guide's "Start a run"), the New Run window opens set to it
+  const [startGame, setStartGame] = useState<string | null>(() => {
+    const g = isNuzlockePath() ? new URLSearchParams(window.location.search).get('new') : null;
+    if (g) window.history.replaceState(null, '', '/nuzlocke');
+    return g;
+  });
+  const openNuzlocke = (gameKey?: string) => {
+    if (typeof gameKey === 'string') setStartGame(gameKey);
     if (!isNuzlockePath()) window.history.pushState(null, '', '/nuzlocke');
     setView('nuzlocke');
     window.scrollTo(0, 0);
@@ -233,7 +244,12 @@ const App: React.FC = () => {
   const [nuzlockes, setNuzlockes] = useState<NuzlockeRun[]>(() => {
     try { return JSON.parse(localStorage.getItem('half-dozen-nuzlockes') || '[]'); } catch { return []; }
   });
-  const [view, setView] = useState<'builder' | 'nuzlocke' | 'run'>(viewForPath);
+  const [view, setView] = useState<View>(viewForPath);
+  const navigateTo = (href: string) => { window.history.pushState(null, '', href); setView(viewForPath()); window.scrollTo(0, 0); };
+  useEffect(() => {
+    if (view === 'builder') document.title = DEFAULT_TITLE;
+    else if (view === 'nuzlocke') document.title = 'Free Nuzlocke Tracker | Half Dozen';
+  }, [view]);
   const [access, setAccess] = useState<Access | null>(null);
 
   const [enemyTeams, setEnemyTeams] = useState<SavedEnemyTeam[]>(() => {
@@ -876,7 +892,7 @@ const App: React.FC = () => {
             </button>}
 
             <button
-              onClick={view === 'nuzlocke' ? closeNuzlocke : openNuzlocke}
+              onClick={view === 'nuzlocke' ? closeNuzlocke : () => openNuzlocke()}
               className={`h-11 w-11 sm:h-14 sm:w-auto flex items-center justify-center gap-2 sm:px-5 rounded-xl sm:rounded-[1.25rem] border transition-all shadow-xl ${view === 'nuzlocke' ? 'bg-red-600/20 border-red-500/40 text-red-300' : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-white'}`}
               title={view === 'nuzlocke' ? 'Back to the team builder' : 'Nuzlocke tracker'}
               aria-label={view === 'nuzlocke' ? 'Back to the team builder' : 'Nuzlocke tracker'}
@@ -906,7 +922,11 @@ const App: React.FC = () => {
         </div>
       </header>
 
-      {view === 'run' && sharedRunId() ? (
+      {view === 'guide' && guideSlug() ? (
+        <Suspense fallback={<div className="flex justify-center py-32"><Loader2 className="w-8 h-8 animate-spin text-indigo-400" /></div>}>
+          <GuideRoute slug={guideSlug()!} onStart={openNuzlocke} onNavigate={navigateTo} />
+        </Suspense>
+      ) : view === 'run' && sharedRunId() ? (
         <Suspense fallback={<div className="flex justify-center py-32"><Loader2 className="w-8 h-8 animate-spin text-indigo-400" /></div>}>
           <RunSharePage id={sharedRunId()!} onStartOwn={openNuzlocke} />
         </Suspense>
@@ -922,6 +942,9 @@ const App: React.FC = () => {
             onGenerationChange={setSelectedGen}
             onSendToTeam={handleSendRunParty}
             onBack={closeNuzlocke}
+            startGame={startGame}
+            onStartGameHandled={() => setStartGame(null)}
+            onOpenGuide={navigateTo}
             runLimit={limitsApply && access ? access.limits.nuzlockes : null}
             supportUrl={access?.supportUrl || SUPPORT_URL}
             signedIn={!!auth.user}

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx api/index.ts",
-    "build": "tsc && vite build",
+    "build": "tsc && vite build && tsx scripts/prerender.tsx",
     "start": "node api/index.ts",
     "preview": "vite preview",
     "lint": "tsc --noEmit"

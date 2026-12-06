@@ -5,27 +5,31 @@ export interface NuzlockeGame {
   key: string;
   name: string;
   generation: number; // GENERATIONS id (moves, type chart, Pokemon list)
+  slug?: string; // guide page at /nuzlocke/<slug> (games with area and cap data)
 }
 
 export const NUZLOCKE_GAMES: NuzlockeGame[] = [
-  { key: 'rby', name: 'Red / Blue / Yellow', generation: 1 },
-  { key: 'gsc', name: 'Gold / Silver / Crystal', generation: 2 },
-  { key: 'rse', name: 'Ruby / Sapphire / Emerald', generation: 3 },
-  { key: 'frlg', name: 'FireRed / LeafGreen', generation: 10 },
-  { key: 'dppt', name: 'Diamond / Pearl / Platinum', generation: 4 },
-  { key: 'hgss', name: 'HeartGold / SoulSilver', generation: 11 },
-  { key: 'bw', name: 'Black / White', generation: 5 },
-  { key: 'b2w2', name: 'Black 2 / White 2', generation: 5 },
-  { key: 'xy', name: 'X / Y', generation: 6 },
-  { key: 'oras', name: 'Omega Ruby / Alpha Sapphire', generation: 12 },
-  { key: 'sm', name: 'Sun / Moon', generation: 7 },
-  { key: 'usum', name: 'Ultra Sun / Ultra Moon', generation: 7 },
-  { key: 'lgpe', name: "Let's Go Pikachu / Eevee", generation: 13 },
-  { key: 'swsh', name: 'Sword / Shield', generation: 8 },
-  { key: 'bdsp', name: 'Brilliant Diamond / Shining Pearl', generation: 14 },
-  { key: 'sv', name: 'Scarlet / Violet', generation: 9 },
+  { key: 'rby', name: 'Red / Blue / Yellow', generation: 1, slug: 'red-blue-yellow' },
+  { key: 'gsc', name: 'Gold / Silver / Crystal', generation: 2, slug: 'gold-silver-crystal' },
+  { key: 'rse', name: 'Ruby / Sapphire / Emerald', generation: 3, slug: 'ruby-sapphire-emerald' },
+  { key: 'frlg', name: 'FireRed / LeafGreen', generation: 10, slug: 'firered-leafgreen' },
+  { key: 'dppt', name: 'Diamond / Pearl / Platinum', generation: 4, slug: 'diamond-pearl-platinum' },
+  { key: 'hgss', name: 'HeartGold / SoulSilver', generation: 11, slug: 'heartgold-soulsilver' },
+  { key: 'bw', name: 'Black / White', generation: 5, slug: 'black-white' },
+  { key: 'b2w2', name: 'Black 2 / White 2', generation: 5, slug: 'black-2-white-2' },
+  { key: 'xy', name: 'X / Y', generation: 6, slug: 'x-y' },
+  { key: 'oras', name: 'Omega Ruby / Alpha Sapphire', generation: 12, slug: 'omega-ruby-alpha-sapphire' },
+  { key: 'sm', name: 'Sun / Moon', generation: 7, slug: 'sun-moon' },
+  { key: 'usum', name: 'Ultra Sun / Ultra Moon', generation: 7, slug: 'ultra-sun-ultra-moon' },
+  { key: 'lgpe', name: "Let's Go Pikachu / Eevee", generation: 13, slug: 'lets-go-pikachu-eevee' },
+  { key: 'swsh', name: 'Sword / Shield', generation: 8, slug: 'sword-shield' },
+  { key: 'bdsp', name: 'Brilliant Diamond / Shining Pearl', generation: 14, slug: 'brilliant-diamond-shining-pearl' },
+  { key: 'sv', name: 'Scarlet / Violet', generation: 9, slug: 'scarlet-violet' },
   { key: 'other', name: 'Other / ROM hack', generation: 9 },
 ];
+
+export const gameBySlug = (slug: string) => NUZLOCKE_GAMES.find(g => g.slug === slug) || null;
+export const GUIDE_GAMES = NUZLOCKE_GAMES.filter(g => g.slug);
 
 export const gameByKey = (key: string) => NUZLOCKE_GAMES.find(g => g.key === key) || NUZLOCKE_GAMES[NUZLOCKE_GAMES.length - 1];
 

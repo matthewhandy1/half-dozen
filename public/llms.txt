@@ -1,0 +1,40 @@
+# Half Dozen
+
+> Half Dozen (https://www.halfdozen.ca) is a free, fan-made Pokémon team builder and Nuzlocke tracker for every generation. It works in the browser with or without an account. It is not affiliated with Nintendo, Game Freak or The Pokémon Company.
+
+## What it does
+
+- Team builder: build teams of six for any generation, check offensive and defensive type coverage, set moves, abilities, items, natures, EVs, IVs and Tera Types, and import or export Pokémon Showdown sets.
+- Nuzlocke tracker: log the first encounter in each area, see the next level cap from your badge count, keep a party and Box per run, and send fainted Pokémon to a graveyard with what took them out.
+- Area lists for 16 games, with the wild Pokémon in each area for games PokéAPI covers.
+- Shareable run pages with a preview image, and Soul Link runs with a friend (Pokémon caught in the same area are paired and fall together).
+- Free to use. Half Dozen Premium ($3 CAD a month on Ko-fi) adds unlimited saved teams and Nuzlocke runs and starting Soul Links.
+
+## Nuzlocke guides (level caps and areas)
+
+- [Red / Blue / Yellow](https://www.halfdozen.ca/nuzlocke/red-blue-yellow)
+- [Gold / Silver / Crystal](https://www.halfdozen.ca/nuzlocke/gold-silver-crystal)
+- [Ruby / Sapphire / Emerald](https://www.halfdozen.ca/nuzlocke/ruby-sapphire-emerald)
+- [FireRed / LeafGreen](https://www.halfdozen.ca/nuzlocke/firered-leafgreen)
+- [Diamond / Pearl / Platinum](https://www.halfdozen.ca/nuzlocke/diamond-pearl-platinum)
+- [HeartGold / SoulSilver](https://www.halfdozen.ca/nuzlocke/heartgold-soulsilver)
+- [Black / White](https://www.halfdozen.ca/nuzlocke/black-white)
+- [Black 2 / White 2](https://www.halfdozen.ca/nuzlocke/black-2-white-2)
+- [X / Y](https://www.halfdozen.ca/nuzlocke/x-y)
+- [Omega Ruby / Alpha Sapphire](https://www.halfdozen.ca/nuzlocke/omega-ruby-alpha-sapphire)
+- [Sun / Moon](https://www.halfdozen.ca/nuzlocke/sun-moon)
+- [Ultra Sun / Ultra Moon](https://www.halfdozen.ca/nuzlocke/ultra-sun-ultra-moon)
+- [Let's Go Pikachu / Eevee](https://www.halfdozen.ca/nuzlocke/lets-go-pikachu-eevee)
+- [Sword / Shield](https://www.halfdozen.ca/nuzlocke/sword-shield)
+- [Brilliant Diamond / Shining Pearl](https://www.halfdozen.ca/nuzlocke/brilliant-diamond-shining-pearl)
+- [Scarlet / Violet](https://www.halfdozen.ca/nuzlocke/scarlet-violet)
+
+## Pages
+
+- [Team builder](https://www.halfdozen.ca/)
+- [Nuzlocke tracker](https://www.halfdozen.ca/nuzlocke)
+- [What's new](https://www.halfdozen.ca/changelog)
+- [Privacy](https://www.halfdozen.ca/privacy)
+- [Premium terms](https://www.halfdozen.ca/terms)
+
+Contact: info@halfdozen.ca

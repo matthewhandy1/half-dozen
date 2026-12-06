@@ -42,6 +42,18 @@
       "destination": "/api/index.ts"
     },
     {
+      "source": "/nuzlocke",
+      "destination": "/nuzlocke/index.html"
+    },
+    {
+      "source": "/nuzlocke/:game",
+      "destination": "/nuzlocke/:game/index.html"
+    },
+    {
+      "source": "/:page(changelog|terms|privacy)",
+      "destination": "/:page/index.html"
+    },
+    {
       "source": "/r/:id",
       "destination": "/api/index.ts"
     },

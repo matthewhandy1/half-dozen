@@ -11,7 +11,7 @@ import { buildSharedRun, createRunShare, updateRunShare, deleteRunShare, runShar
 import { buildSoulRun, soulPairs, partnerOf, applyPartnerDeaths, startSoulLink, joinSoulLink, syncSoulLink, endSoulLink } from '../services/soulLink';
 import { SoulLinkView } from '../types';
 import {
-  NUZLOCKE_GAMES, DEFAULT_RULES, RULE_LABELS, gameByKey, createRun, toRunPokemon, partyPokemon, boxPokemon,
+  NUZLOCKE_GAMES, GUIDE_GAMES, DEFAULT_RULES, RULE_LABELS, gameByKey, createRun, toRunPokemon, partyPokemon, boxPokemon,
   deadPokemon, runStats, findDupe, usedLocations, normalizeLocation, miniaturizeRunPokemon,
 } from '../services/nuzlocke';
 import {
@@ -33,6 +33,9 @@ interface NuzlockePageProps {
   canHostSoulLink: boolean; // Premium or Founding Trainer
   onSignIn: () => void;
   supportUrl: string;
+  startGame?: string | null; // open the New Run window set to this game (from a guide page)
+  onStartGameHandled?: () => void;
+  onOpenGuide?: (href: string) => void;
 }
 
 const OPEN_KEY = 'half-dozen-nuzlocke-open';
@@ -50,7 +53,7 @@ const STATUS_LABEL: Record<NuzlockeRun['status'], string> = { active: 'In progre
 export const NuzlockePage: React.FC<NuzlockePageProps> = (props) => {
   const { runs, setRuns, onGenerationChange, runLimit } = props;
   const [openId, setOpenId] = useState<string | null>(() => localStorage.getItem(OPEN_KEY));
-  const [creating, setCreating] = useState(false);
+  const [creating, setCreating] = useState<false | { game?: string }>(false);
   const run = runs.find(r => r.id === openId) || null;
 
   useEffect(() => {
@@ -67,8 +70,15 @@ export const NuzlockePage: React.FC<NuzlockePageProps> = (props) => {
         { label: 'Get Premium',onClick: () => window.open(props.supportUrl, '_blank', 'noopener') });
       return;
     }
-    setCreating(true);
+    setCreating({});
   };
+
+  useEffect(() => {
+    if (!props.startGame) return;
+    setOpenId(null);
+    if (atLimit) startNew(); else setCreating({ game: props.startGame });
+    props.onStartGameHandled?.();
+  }, [props.startGame]);
 
   return (
     <main className="max-w-[1600px] mx-auto px-4 sm:px-8 py-6 sm:py-10 space-y-6 sm:space-y-8">
@@ -99,11 +109,23 @@ export const NuzlockePage: React.FC<NuzlockePageProps> = (props) => {
       </div>
 
       {run ? <RunView run={run} {...props} onClose={() => setOpenId(null)} /> : (
-        <RunList runs={runs} onOpen={setOpenId} onNew={startNew} />
+        <>
+          <RunList runs={runs} onOpen={setOpenId} onNew={startNew} />
+          <section className="pt-2">
+            <h2 className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-3">Level caps and areas by game</h2>
+            <div className="flex flex-wrap gap-2">
+              {GUIDE_GAMES.map(g => (
+                <a key={g.key} href={`/nuzlocke/${g.slug}`} onClick={e => { if (props.onOpenGuide && !e.metaKey && !e.ctrlKey) { e.preventDefault(); props.onOpenGuide(`/nuzlocke/${g.slug}`); } }}
+                  className="px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 hover:border-indigo-500/50 text-xs font-bold text-slate-300 hover:text-white">{g.name}</a>
+              ))}
+            </div>
+          </section>
+        </>
       )}
 
       {creating && (
         <NewRunModal
+          initialGame={creating.game}
           onClose={() => setCreating(false)}
           onCreate={(r) => { setRuns(prev => [r, ...prev]); setOpenId(r.id); setCreating(false); }}
         />
@@ -162,9 +184,9 @@ const RunList: React.FC<{ runs: NuzlockeRun[]; onOpen: (id: string) => void; onN
 
 // ---------- New run ----------
 
-const NewRunModal: React.FC<{ onClose: () => void; onCreate: (r: NuzlockeRun) => void }> = ({ onClose, onCreate }) => {
+const NewRunModal: React.FC<{ initialGame?: string; onClose: () => void; onCreate: (r: NuzlockeRun) => void }> = ({ initialGame, onClose, onCreate }) => {
   const [name, setName] = useState('');
-  const [game, setGame] = useState('sv');
+  const [game, setGame] = useState(initialGame && NUZLOCKE_GAMES.some(g => g.key === initialGame) ? initialGame : 'sv');
   const [rules, setRules] = useState<NuzlockeRules>(DEFAULT_RULES);
   return (
     <Modal label="Start a Nuzlocke run" onClose={onClose} className="fixed inset-0 z-[500] flex items-center justify-center p-4 bg-slate-950/95 backdrop-blur-xl animate-in fade-in duration-200">

@@ -228,6 +228,20 @@ export const LEVEL_CAPS: Record<string, LevelCap[]> = {
   ],
 };
 
+/** Notes shown with a game's caps on its guide page. */
+export const CAP_NOTES: Record<string, string> = {
+  rby: 'Red and Blue levels. In Yellow the gym leaders are higher: Brock 12, Misty 21, Lt. Surge 28, Erika 32, Koga 50, Sabrina 50, Blaine 54, Giovanni 55.',
+  gsc: 'The Kanto gyms after the Elite Four can be done in any order; they are listed in a common order.',
+  hgss: 'The Kanto gyms after the Elite Four can be done in any order; they are listed in a common order.',
+  b2w2: 'Normal Mode levels. Easy and Challenge Mode teams are lower and higher.',
+  dppt: 'Platinum levels, first Elite Four battle.',
+  rse: 'Emerald levels.',
+  sm: 'Alola has trials instead of gyms: the count is trials finished before each boss.',
+  usum: 'Alola has trials instead of gyms: the count is trials finished before each boss.',
+  sv: 'Gyms can be done in any order and their levels never change, so they are listed from lowest to highest.',
+  swsh: 'Bea and Allister, and Gordie and Melony, are version exclusives with the same top level.',
+};
+
 /** The cap picked by hand, or else the first boss not yet beaten for the run's badge count. */
 export function currentCapIndex(run: NuzlockeRun, caps: LevelCap[]): number {
   if (run.capIndex !== undefined && run.capIndex >= 0 && run.capIndex < caps.length) return run.capIndex;

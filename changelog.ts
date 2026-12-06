@@ -10,6 +10,14 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-12-05',
+    title: 'Nuzlocke guides for 16 games',
+    items: [
+      'New guide pages with level caps for every gym leader and boss, and every area with its wild Pokémon, for 16 games. Find them under your runs, or at halfdozen.ca/nuzlocke/heartgold-soulsilver and friends.',
+      'Each guide has a Start a run button that opens a new run set to that game.',
+    ],
+  },
+  {
+    date: '2026-12-05',
     title: 'Privacy page',
     items: [
       'New privacy page at halfdozen.ca/privacy (also in the footer): what we keep, why, and how to delete it.',
