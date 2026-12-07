@@ -8,7 +8,8 @@ import { fetchPokemon, fetchMoveDetails, fetchEvolutionChain } from '../services
 import { ControlTooltip, AbilityTooltip } from './PokemonSharedUI';
 import { MoveSearchSelector } from './PokemonSelectors';
 import { PokemonPickerModal } from './PokemonPickerModal';
-import { BattleSetEditor, StatSpreadEditor } from './CompetitiveEditor';
+import { BattleSetEditor, StatSpreadEditor, RomHackEditor } from './CompetitiveEditor';
+import { effectiveAbilities, hasRomEdits } from '../services/romHack';
 
 interface PokemonCardProps {
   index: number;
@@ -175,7 +176,7 @@ const PokemonCardView: React.FC<PokemonCardProps> = ({
               </div>
 
               <div className="text-center w-full">
-                <h3 className="text-[11px] sm:text-sm font-black text-slate-100 uppercase italic truncate tracking-tight mb-1">{pokemon.nickname || pokemon.name}</h3>
+                <h3 className="text-[11px] sm:text-sm font-black text-slate-100 uppercase italic truncate tracking-tight mb-1">{pokemon.nickname || pokemon.name}{hasRomEdits(pokemon) && <span title="Edited for a ROM hack" className="ml-1 text-amber-400 not-italic">*</span>}</h3>
                 <div className="flex flex-wrap gap-1 items-center justify-center">
                   {(pokemon.customTypes || pokemon.types.map(t => t.name)).map((tName, i) => (
                     <span key={i} className="inline-flex items-center justify-center w-14 h-3.5 sm:h-4 rounded-md text-[7px] sm:text-[8px] font-black uppercase tracking-widest text-white ring-1 ring-white/10" style={{ backgroundColor: TYPE_COLORS[tName] }}>{tName}</span>
@@ -259,13 +260,13 @@ const PokemonCardView: React.FC<PokemonCardProps> = ({
               <section className="bg-slate-900/40 rounded-[2rem] p-6 border border-slate-800/50">
                 <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-6 flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-indigo-400" /> Abilities</h3>
                 <div className="flex flex-col gap-3">
-                  {pokemon.abilities.map(ability => (
+                  {effectiveAbilities(pokemon).map(ability => (
                     <button key={ability.name} onClick={() => handleToggleAbility(ability.name)} className={`text-left p-5 rounded-2xl border transition-all ${pokemon.selectedAbility === ability.name ? 'bg-indigo-600 border-indigo-400 text-white shadow-lg' : 'bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-700'}`}>
                       <div className="flex justify-between items-center mb-1">
                         <span className="text-sm font-black uppercase italic">{ability.name.replace(/-/g, ' ')}</span>
                         {pokemon.selectedAbility === ability.name && <Check className="w-4 h-4" />}
                       </div>
-                      <p className={`text-[10px] italic leading-relaxed ${pokemon.selectedAbility === ability.name ? 'text-indigo-100' : 'text-slate-500'}`}>{ability.description}</p>
+                      {ability.description && <p className={`text-[10px] italic leading-relaxed ${pokemon.selectedAbility === ability.name ? 'text-indigo-100' : 'text-slate-500'}`}>{ability.description}</p>}
                     </button>
                   ))}
                 </div>
@@ -278,6 +279,7 @@ const PokemonCardView: React.FC<PokemonCardProps> = ({
               </div>
             </section>
             <StatSpreadEditor pokemon={pokemon} generation={generation} onChange={updateSet} />
+            <RomHackEditor pokemon={pokemon} generation={generation} onChange={updateSet} />
           </div>
           <div className="fixed bottom-0 left-0 right-0 p-4 bg-slate-950/90 backdrop-blur-xl border-t border-slate-800 flex flex-col gap-3 z-50">
             {onSaveToBox && <button onClick={handleSaveInstance} className={`w-full py-5 rounded-2xl font-black uppercase text-xs transition-all flex items-center justify-center gap-2 shadow-lg ${saving ? 'bg-emerald-600 text-white' : 'bg-emerald-600/10 hover:bg-emerald-600/20 text-emerald-400 border border-emerald-500/20'}`}>

@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { PokemonData, StatKey, StatSpread } from '../types';
 import { NATURES, TYPE_COLORS, getChartForGen } from '../constants';
-import { fetchItemDescription } from '../services/pokeApi';
+import { fetchItemDescription, fetchAllAbilities, fetchAbilityDescription } from '../services/pokeApi';
+import { effectiveStats, effectiveAbilities, cleanStatEdits, abilitySlug } from '../services/romHack';
 import { STAT_KEYS, STAT_LABELS, MAX_EV, MAX_EV_TOTAL, TERA_TYPES, evOf, ivOf, evTotal, calcStat, natureMultiplier } from '../services/showdown';
-import { Backpack, BarChart3, RotateCcw } from 'lucide-react';
+import { Backpack, BarChart3, RotateCcw, Wrench, X, Plus } from 'lucide-react';
 
 interface Props {
   pokemon: PokemonData;
@@ -113,7 +114,7 @@ export const BattleSetEditor: React.FC<Props> = ({ pokemon, generation, allItems
 // EVs and IVs, with the final stats they give
 export const StatSpreadEditor: React.FC<Omit<Props, 'allItemsList'>> = ({ pokemon, generation, onChange }) => {
   if (generation < 3) return null;
-  const base = (k: StatKey) => pokemon.stats?.find(s => s.name === k)?.value;
+  const base = (k: StatKey) => effectiveStats(pokemon).find(s => s.name === k)?.value;
   const total = evTotal(pokemon.evs);
   const remaining = MAX_EV_TOTAL - total;
 
@@ -198,6 +199,113 @@ export const StatSpreadEditor: React.FC<Omit<Props, 'allItemsList'>> = ({ pokemo
         })}
       </div>
       <p className="mt-5 text-[9px] text-slate-600 italic normal-case">Totals are at level {pokemon.level || 100}. Max 252 EVs per stat and 510 in all.</p>
+    </section>
+  );
+};
+
+// ROM hack edits: change base stats and the ability list for hacks that rebalance Pokémon.
+// Edited values are kept apart from the official data and show in every total and chart.
+export const RomHackEditor: React.FC<Omit<Props, 'allItemsList'>> = ({ pokemon, generation, onChange }) => {
+  const edited = !!(pokemon.customStats || pokemon.customAbilities?.length);
+  const [open, setOpen] = useState(edited);
+  const [allAbilities, setAllAbilities] = useState<string[]>([]);
+  const [query, setQuery] = useState('');
+  const supportsAbilities = generation >= 3;
+
+  useEffect(() => {
+    if (open && supportsAbilities && !allAbilities.length) fetchAllAbilities().then(setAllAbilities).catch(() => {});
+  }, [open]);
+
+  const official = (k: StatKey) => pokemon.stats?.find(s => s.name === k)?.value;
+  const setStat = (k: StatKey, raw: string) => {
+    const next: StatSpread = { ...pokemon.customStats };
+    if (raw === '') delete next[k];
+    else next[k] = Math.max(1, Math.min(255, Math.round(Number(raw)) || 1));
+    onChange({ customStats: cleanStatEdits(pokemon, next) });
+  };
+  const bst = effectiveStats(pokemon).reduce((n, s) => n + s.value, 0);
+
+  const abilities = effectiveAbilities(pokemon);
+  const setAbilities = (list: typeof abilities) => {
+    const same = list.length === pokemon.abilities.length && list.every((a, i) => a.name === pokemon.abilities[i]?.name);
+    const customAbilities = list.length && !same ? list : undefined;
+    const names = (customAbilities || pokemon.abilities).map(a => a.name);
+    onChange({ customAbilities, selectedAbility: names.includes(pokemon.selectedAbility || '') ? pokemon.selectedAbility : names[0] });
+  };
+  const addAbility = async (name: string) => {
+    const slug = abilitySlug(name);
+    if (!slug || abilities.some(a => a.name === slug) || abilities.length >= 3) return;
+    setQuery('');
+    const list = [...abilities, { name: slug, description: '' }];
+    setAbilities(list);
+    const description = await fetchAbilityDescription(slug);
+    if (description) onChange({ customAbilities: list.map(a => a.name === slug ? { ...a, description } : a), selectedAbility: pokemon.selectedAbility || list[0].name });
+  };
+  const matches = query.trim() ? allAbilities.filter(a => a.toLowerCase().includes(query.trim().toLowerCase())).slice(0, 8) : [];
+
+  if (!open) {
+    return (
+      <button onClick={() => setOpen(true)} className="w-full flex items-center justify-center gap-2 py-4 rounded-2xl border border-dashed border-slate-700 text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-white hover:border-slate-500">
+        <Wrench className="w-3.5 h-3.5" /> Playing a ROM hack? Edit base stats and abilities
+      </button>
+    );
+  }
+
+  return (
+    <section className={sectionClass}>
+      <div className="flex items-center justify-between mb-2 gap-3">
+        <h3 className={`${headingClass} mb-0`}><Wrench className="w-4 h-4 text-amber-400" /> ROM hack edits</h3>
+        {edited && (
+          <button onClick={() => onChange({ customStats: undefined, customAbilities: undefined, selectedAbility: pokemon.abilities[0]?.name })} className="flex items-center gap-1 text-[9px] font-black uppercase text-slate-500 hover:text-white" title="Go back to the official base stats and abilities">
+            <RotateCcw className="w-3 h-3" /> Reset
+          </button>
+        )}
+      </div>
+      <p className="text-[11px] text-slate-500 mb-5">For hacks that change a Pokémon's base stats or abilities. Your numbers are used in stat totals, team averages and the type chart. Types are set at the top of this page.</p>
+
+      <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
+        {STAT_KEYS.map(k => {
+          const v = pokemon.customStats?.[k];
+          return (
+            <label key={k} className="flex flex-col gap-1.5">
+              <span className={`${labelClass} ${v !== undefined ? 'text-amber-400' : ''}`}>{STAT_LABELS[k]}</span>
+              <input type="number" min={1} max={255} inputMode="numeric" value={v ?? ''} placeholder={String(official(k) ?? '')}
+                onChange={e => setStat(k, e.target.value)} aria-label={`${STAT_LABELS[k]} base stat`}
+                className={`w-full bg-slate-900 border rounded-xl py-2.5 text-center text-sm font-black outline-none focus:ring-2 focus:ring-amber-500/30 ${v !== undefined ? 'border-amber-500/50 text-amber-200' : 'border-slate-800 text-slate-200 placeholder:text-slate-500'}`} />
+            </label>
+          );
+        })}
+      </div>
+      <p className="mt-2 text-[10px] text-slate-500">Base stat total <span className="text-white font-black">{bst}</span>. Empty boxes keep the official stat.</p>
+
+      {supportsAbilities && (
+        <div className="mt-6 space-y-2">
+          <p className={labelClass}>Abilities (up to 3)</p>
+          <div className="flex flex-wrap gap-2">
+            {abilities.map(a => (
+              <span key={a.name} className={`flex items-center gap-1.5 pl-3 pr-1.5 py-1.5 rounded-xl border text-[11px] font-black uppercase ${pokemon.customAbilities ? 'bg-amber-500/10 border-amber-500/30 text-amber-200' : 'bg-slate-900 border-slate-800 text-slate-300'}`}>
+                {a.name.replace(/-/g, ' ')}
+                {abilities.length > 1 && <button aria-label={`Remove ${a.name}`} onClick={() => setAbilities(abilities.filter(x => x.name !== a.name))} className="p-0.5 text-slate-500 hover:text-red-400"><X className="w-3 h-3" /></button>}
+              </span>
+            ))}
+          </div>
+          {abilities.length < 3 && (
+            <div className="relative">
+              <div className="flex gap-2">
+                <input value={query} onChange={e => setQuery(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') addAbility(matches[0] || query); }}
+                  placeholder="Add an ability..." className={fieldClass} />
+                <button onClick={() => addAbility(matches[0] || query)} disabled={!query.trim()} aria-label="Add ability" className="px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200"><Plus className="w-4 h-4" /></button>
+              </div>
+              {matches.length > 0 && (
+                <div className="absolute z-10 mt-1 w-full bg-slate-900 border border-slate-700 rounded-2xl overflow-hidden shadow-2xl">
+                  {matches.map(m => <button key={m} onClick={() => addAbility(m)} className="block w-full text-left px-4 py-2.5 text-xs font-bold text-slate-300 hover:bg-indigo-600/30 hover:text-white">{m}</button>)}
+                </div>
+              )}
+            </div>
+          )}
+          <p className="text-[10px] text-slate-500">Pick from every official ability. A hack's own ability can be typed in too, but has no description.</p>
+        </div>
+      )}
     </section>
   );
 };

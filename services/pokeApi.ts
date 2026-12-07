@@ -285,6 +285,14 @@ export async function fetchAllAbilities(): Promise<string[]> {
   return data.results.map((r: any) => formatName(r.name)).sort();
 }
 
+/** Short description of an ability by name or slug ('' if PokéAPI doesn't know it, e.g. a ROM hack's own). */
+export async function fetchAbilityDescription(ability: string): Promise<string> {
+  try {
+    const data = await getJson(`https://pokeapi.co/api/v2/ability/${ability.trim().toLowerCase().replace(/\s+/g, '-')}`);
+    return data?.effect_entries?.find((e: any) => e.language.name === 'en')?.short_effect || '';
+  } catch { return ''; }
+}
+
 export async function fetchPokemonByType(type: string): Promise<{ name: string; id: number }[]> {
   const data = await getJson(`https://pokeapi.co/api/v2/type/${type.toLowerCase()}`);
   if (!data) return [];

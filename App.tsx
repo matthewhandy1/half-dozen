@@ -14,6 +14,7 @@ import { fromCompetitiveDNA } from './services/showdown';
 import { Sparkles, FileText, Trash2, Save, Check, BarChart3, LayoutGrid, Fingerprint, PackagePlus, X, User as UserIcon, Loader2, Info, Heart, Layers, HelpCircle, Download, ShieldAlert, LogIn, Skull } from 'lucide-react';
 import { TrainerSprite } from './components/PokemonSharedUI';
 import { DEFAULT_RIVAL_TEAM } from './defaultRival';
+import { effectiveStats } from './services/romHack';
 import { LATEST_CHANGE } from './changelog';
 
 // Pop-up windows load on first open, so the charting library and the vault
@@ -46,7 +47,7 @@ type View = 'builder' | 'nuzlocke' | 'run' | 'guide';
 const viewForPath = (): View => isNuzlockePath() ? 'nuzlocke' : sharedRunId() ? 'run' : guideSlug() ? 'guide' : 'builder';
 const DEFAULT_TITLE = 'Half Dozen | Pokemon Team Architect & VGC Team Builder';
 
-const APP_VERSION = "7.6.0";
+const APP_VERSION = "7.7.0";
 
 const PokeballIcon: React.FC<{ className?: string }> = ({ className }) => (
   <div className={`relative w-4 h-4 sm:w-5 sm:h-5 rounded-full border-2 border-slate-950 overflow-hidden shadow-sm ${className}`}>
@@ -813,7 +814,7 @@ const App: React.FC = () => {
     const active = team.filter((p): p is NonNullable<typeof p> => p !== null && p.stats && p.stats.length > 0);
     if (active.length === 0) return null;
     const sums: Record<string, number> = { hp: 0, attack: 0, defense: 0, 'special-attack': 0, 'special-defense': 0, speed: 0 };
-    active.forEach(p => p.stats.forEach(s => { if (sums[s.name] !== undefined) sums[s.name] += s.value; }));
+    active.forEach(p => effectiveStats(p).forEach(s => { if (sums[s.name] !== undefined) sums[s.name] += s.value; }));
     return Object.keys(sums).map(key => ({ name: STAT_ABBREVIATIONS[key] || key, value: Math.round(sums[key] / active.length) }));
   }, [team]);
 

@@ -4,6 +4,7 @@ import { Modal } from './Modal';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import { PokemonTeam } from '../types';
 import { STAT_ABBREVIATIONS } from '../constants';
+import { effectiveStats } from '../services/romHack';
 import { X, BarChart3 } from 'lucide-react';
 
 interface TeamStatsProps {
@@ -32,7 +33,7 @@ export const TeamStats: React.FC<TeamStatsProps> = ({ team, onClose }) => {
     }
 
     activePokemon.forEach(pkmn => {
-      pkmn.stats.forEach(s => {
+      effectiveStats(pkmn).forEach(s => {
         if (statsMap[s.name] !== undefined) {
           statsMap[s.name] += s.value;
         }

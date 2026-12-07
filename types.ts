@@ -49,6 +49,9 @@ export interface PokemonData {
   selectedItem?: string;
   selectedItemDescription?: string;
   customTypes?: string[]; 
+  // ROM hack edits (see services/romHack.ts): base stats and abilities that replace the official ones
+  customStats?: StatSpread;
+  customAbilities?: PokemonAbility[];
   // Competitive set (Showdown fields). Missing EVs count as 0, IVs as 31, level as 100.
   evs?: StatSpread;
   ivs?: StatSpread;

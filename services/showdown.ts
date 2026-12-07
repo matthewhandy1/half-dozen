@@ -317,6 +317,8 @@ export const competitiveDNA = (p: PokemonData) => ({
   tt: p.teraType || null,
   g: p.gender || null,
   s: p.shiny || null,
+  bs: p.customStats || null,
+  ca: p.customAbilities?.map(a => a.name) || null,
 });
 
 export const fromCompetitiveDNA = (dna: any): Partial<PokemonData> => ({
@@ -327,4 +329,6 @@ export const fromCompetitiveDNA = (dna: any): Partial<PokemonData> => ({
   teraType: dna.tt || undefined,
   gender: dna.g || undefined,
   shiny: dna.s || undefined,
+  customStats: dna.bs || undefined,
+  customAbilities: Array.isArray(dna.ca) && dna.ca.length ? dna.ca.map((name: string) => ({ name: String(name), description: '' })) : undefined,
 });
