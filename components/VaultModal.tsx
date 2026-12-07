@@ -18,6 +18,7 @@ import { fetchPokemon, fetchMoveDetails, fetchItemDescription, fetchPokemonBasic
 import { KANTO_RIVALS, hydrateRivalTeam, RivalTeam } from '../rivalData';
 import { TrainerSprite } from './PokemonSharedUI';
 import { competitiveDNA, fromCompetitiveDNA, importShowdown, exportTeam } from '../services/showdown';
+import { showdownEditNote } from '../services/romHack';
 
 interface VaultModalProps {
   activeTab: 'profile' | 'teams' | 'box' | 'intel';
@@ -374,6 +375,8 @@ export const VaultModal: React.FC<VaultModalProps> = (props) => {
       await navigator.clipboard.writeText(text);
       setExchangeFeedback('Showdown Text Copied!');
       setTimeout(() => setExchangeFeedback(null), 2000);
+      const note = showdownEditNote(pokemon);
+      if (note) notify(note);
     } catch (e) {
       notify("Couldn't copy the Showdown text.");
     }

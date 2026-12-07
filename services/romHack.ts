@@ -21,6 +21,20 @@ export const effectiveAbilities = (p: PokemonData): PokemonAbility[] =>
 export const hasRomEdits = (p: PokemonData) =>
   !!(p.customStats && Object.keys(p.customStats).length) || !!p.customAbilities?.length || !!p.customTypes;
 
+/** Warning for Showdown text, which has no place for edited stats or types (null if nothing is edited). */
+export const showdownEditNote = (team: (PokemonData | null)[]): string | null => {
+  const edited = team.filter((p): p is PokemonData => !!p && hasRomEdits(p));
+  if (!edited.length) return null;
+  const names = edited.map(p => p.nickname || p.name).join(', ');
+  const statsOrTypes = edited.some(p => (p.customStats && Object.keys(p.customStats).length) || p.customTypes);
+  const abilities = edited.some(p => p.customAbilities?.length);
+  return [
+    `ROM hack edits on ${names}.`,
+    statsOrTypes && "Showdown text can't hold edited base stats or types, so Showdown and damage calculators will use the official ones; change them by hand in the calculator.",
+    abilities && "Edited abilities are included and work in damage calculators, but Showdown's Teambuilder may say they aren't legal.",
+  ].filter(Boolean).join(' ');
+};
+
 /** Drops edits that match the real data, so a "reset" by hand leaves nothing behind. */
 export const cleanStatEdits = (p: PokemonData, edits: StatSpread): StatSpread | undefined => {
   const out: StatSpread = {};

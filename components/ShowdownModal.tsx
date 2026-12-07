@@ -3,6 +3,7 @@ import { Modal } from './Modal';
 import { notify, confirmAction } from './Notice';
 import { PokemonData, PokemonTeam } from '../types';
 import { exportTeam, importShowdown } from '../services/showdown';
+import { showdownEditNote } from '../services/romHack';
 import { X, FileText, Copy, Check, Loader2, Download, Archive } from 'lucide-react';
 
 interface ShowdownModalProps {
@@ -117,6 +118,9 @@ export const ShowdownModal: React.FC<ShowdownModalProps> = ({ team, generation, 
                 >
                   {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />} {copied ? 'Copied' : 'Copy for Showdown'}
                 </button>
+                {showdownEditNote(team) && (
+                  <p className="text-[11px] text-amber-200/90 bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 leading-relaxed">{showdownEditNote(team)}</p>
+                )}
                 <p className="text-[10px] text-slate-500 text-center">In Showdown's Teambuilder, choose <span className="text-slate-300 font-bold">New Team → Import from text</span> and paste.</p>
               </>
             )

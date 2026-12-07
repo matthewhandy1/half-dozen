@@ -15,6 +15,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       "Playing a ROM hack that rebalances Pokémon? Open a Pokémon's editor and choose \"Playing a ROM hack?\" to change its base stats and abilities.",
       'Your numbers are used everywhere: stat totals, team averages and the type chart (give it Levitate and Ground moves stop hurting it). Edited Pokémon are marked with a *.',
       'Edits are saved with your teams, Box and share links. Reset puts the official stats back.',
+      "Showdown text can't carry edited base stats or types, so the export window now says so when your team has edits. Edited abilities are exported.",
     ],
   },
   {
