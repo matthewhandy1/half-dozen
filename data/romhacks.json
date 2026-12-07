@@ -1,0 +1,831 @@
+[
+ {
+  "key": "blue-kaizo",
+  "name": "Blue Kaizo",
+  "version": "4.5",
+  "base": "Blue",
+  "generation": 1,
+  "typeGen": 1,
+  "slug": "blue-kaizo",
+  "caps": [
+   {
+    "label": "Brock",
+    "level": 15,
+    "badge": 0
+   },
+   {
+    "label": "Misty",
+    "level": 26,
+    "badge": 1
+   },
+   {
+    "label": "Lt. Surge",
+    "level": 39,
+    "badge": 2
+   },
+   {
+    "label": "Erika",
+    "level": 54,
+    "badge": 3
+   },
+   {
+    "label": "Koga",
+    "level": 66,
+    "badge": 4
+   },
+   {
+    "label": "Sabrina",
+    "level": 75,
+    "badge": 5
+   },
+   {
+    "label": "Blaine",
+    "level": 84,
+    "badge": 6
+   },
+   {
+    "label": "Giovanni",
+    "level": 90,
+    "badge": 7
+   },
+   {
+    "label": "Lorelei",
+    "level": 115,
+    "badge": 8
+   },
+   {
+    "label": "Prof. Oak (replaces Bruno)",
+    "level": 115,
+    "badge": 8
+   },
+   {
+    "label": "Agatha",
+    "level": 115,
+    "badge": 8
+   },
+   {
+    "label": "Lance",
+    "level": 115,
+    "badge": 8
+   },
+   {
+    "label": "Champion Blue",
+    "level": 115,
+    "badge": 8
+   }
+  ],
+  "capNotes": "Blue Kaizo has no built-in level caps; levels are the highest on each boss team from the community Trainers sheet. The Elite Four and Champion use level 115 Pok\u00e9mon, and Prof. Oak takes Bruno's slot.",
+  "sources": [
+   "https://drive.google.com/drive/folders/1WvPI61KXVdwHvdfXfOv4LMt58octHAKn",
+   "https://docs.google.com/spreadsheets/d/1rqewYHOSalMHemDOf1pbbjsMHQzMcQYTmGUZGr_rexI",
+   "https://docs.google.com/spreadsheets/d/1rofLs8J2uh-22zxWoRRWdyvbA4C65h8cqvbIenQLOBs",
+   "https://docs.google.com/spreadsheets/d/1StHjWKItp5JhfBIKNtF4tmWt-xbMapTC7-EoGn8HrQQ",
+   "https://www.reddit.com/r/PokemonROMhacks/comments/1h2ov7c/new_blue_kaizo_documentation/",
+   "https://www.pokecommunity.com/threads/pok%C3%A9mon-crystal-kaizo-the-official-sequel-to-blue-kaizo.334713/"
+  ]
+ },
+ {
+  "key": "crystal-legacy",
+  "name": "Crystal Legacy",
+  "version": "1.3.1",
+  "base": "Crystal",
+  "generation": 2,
+  "typeGen": 2,
+  "slug": "crystal-legacy",
+  "caps": [
+   {
+    "label": "Falkner",
+    "level": 10,
+    "badge": 0
+   },
+   {
+    "label": "Bugsy",
+    "level": 16,
+    "badge": 1
+   },
+   {
+    "label": "Whitney",
+    "level": 21,
+    "badge": 2
+   },
+   {
+    "label": "Morty",
+    "level": 25,
+    "badge": 3
+   },
+   {
+    "label": "Chuck (as 5th gym)",
+    "level": 31,
+    "badge": 4
+   },
+   {
+    "label": "Jasmine (as 6th gym)",
+    "level": 36,
+    "badge": 5
+   },
+   {
+    "label": "Pryce (as 7th gym)",
+    "level": 38,
+    "badge": 6
+   },
+   {
+    "label": "Clair",
+    "level": 45,
+    "badge": 7
+   },
+   {
+    "label": "Will",
+    "level": 50,
+    "badge": 8
+   },
+   {
+    "label": "Koga",
+    "level": 52,
+    "badge": 8
+   },
+   {
+    "label": "Bruno",
+    "level": 54,
+    "badge": 8
+   },
+   {
+    "label": "Karen",
+    "level": 55,
+    "badge": 8
+   },
+   {
+    "label": "Champion Lance",
+    "level": 56,
+    "badge": 8
+   }
+  ],
+  "capNotes": "Chuck, Jasmine and Pryce have three teams each, chosen by how many badges you have when you fight them. Their aces: Chuck 31/36/38, Jasmine 36/36/38, Pryce 33/35/38 as the 5th/6th/7th gym. The built-in Hard Mode caps (10, 16, 21, 25, 31, 36, 38, 45, 50, 52, 54, 55) match this list. The game sets no Hard Mode cap for Lance; the cap stays 55.",
+  "sources": [
+   "https://github.com/cRz-Shadows/Pokemon_Crystal_Legacy (tag V1.3.1: data/trainers/parties.asm, data/wild/*, data/maps/maps.asm, data/pokemon/base_stats/*, maps/*.asm, engine/events/std_scripts.asm)",
+   "https://github.com/cRz-Shadows/Pokemon_Crystal_Legacy/releases/tag/V1.3.1",
+   "https://github.com/pret/pokecrystal (vanilla baseline for stat comparison)"
+  ]
+ },
+ {
+  "key": "imperium",
+  "name": "Emerald Imperium",
+  "version": "1.3.1",
+  "base": "Emerald",
+  "generation": 9,
+  "typeGen": 9,
+  "slug": "emerald-imperium",
+  "caps": [
+   {
+    "label": "Roxanne",
+    "level": 15,
+    "badge": 0
+   },
+   {
+    "label": "Rival (Rustboro City)",
+    "level": 20,
+    "badge": 1
+   },
+   {
+    "label": "Brawly",
+    "level": 25,
+    "badge": 1
+   },
+   {
+    "label": "Team Aqua Grunts (Slateport Museum)",
+    "level": 30,
+    "badge": 2
+   },
+   {
+    "label": "Rival (Route 110)",
+    "level": 32,
+    "badge": 2
+   },
+   {
+    "label": "Wattson",
+    "level": 34,
+    "badge": 2
+   },
+   {
+    "label": "Team Magma: Tabitha & Maxie (Mt. Chimney)",
+    "level": 44,
+    "badge": 3
+   },
+   {
+    "label": "Flannery",
+    "level": 47,
+    "badge": 3
+   },
+   {
+    "label": "Trick House (Puzzle 3)",
+    "level": 56,
+    "badge": 4
+   },
+   {
+    "label": "Norman",
+    "level": 59,
+    "badge": 4
+   },
+   {
+    "label": "Rival (Route 119)",
+    "level": 64,
+    "badge": 5
+   },
+   {
+    "label": "Winona",
+    "level": 68,
+    "badge": 5
+   },
+   {
+    "label": "Dawn (Lilycove City)",
+    "level": 71,
+    "badge": 6
+   },
+   {
+    "label": "Archie (Team Aqua Hideout)",
+    "level": 74,
+    "badge": 6
+   },
+   {
+    "label": "Tate & Liza",
+    "level": 76,
+    "badge": 6
+   },
+   {
+    "label": "Maxie & Archie (Magma Hideout / Seafloor Cavern)",
+    "level": 80,
+    "badge": 7
+   },
+   {
+    "label": "Juan",
+    "level": 82,
+    "badge": 7
+   },
+   {
+    "label": "Wally (Victory Road)",
+    "level": 84,
+    "badge": 8
+   },
+   {
+    "label": "Elite Four Sidney",
+    "level": 85,
+    "badge": 8
+   },
+   {
+    "label": "Elite Four Phoebe",
+    "level": 85,
+    "badge": 8
+   },
+   {
+    "label": "Elite Four Glacia",
+    "level": 85,
+    "badge": 8
+   },
+   {
+    "label": "Elite Four Cynthia",
+    "level": 85,
+    "badge": 8
+   },
+   {
+    "label": "Champion Wallace & Steven (Double Battle)",
+    "level": 85,
+    "badge": 8
+   }
+  ],
+  "capNotes": "Emerald Imperium has built-in hard level caps: src/caps.c holds a 19-step flag list, and config sets EXP_CAP_HARD with Rare Candies capped. Each level here is the in-game cap, and it matches the top level of that boss's Normal-mode team in the official Boss Battles sheet. Three caps are not single gym bosses: 'Trick House (Puzzle 3)' at 56, 'Maxie & Archie' at 80 (one cap spans the Magma Hideout and Seafloor Cavern bosses), and one 85 cap for the whole Elite Four and Champion.",
+  "sources": [
+   "https://drive.google.com/drive/folders/1auRPBg8Ts50NByIskMy6b2XHnmNqIKtV (official docs folder)",
+   "https://docs.google.com/document/d/1i9F9Zmz26hDFWPadiPN_RWBV6xhJrWNbtGX6JFRaNDc (V1.3.1 changelog, 9/4/25)",
+   "https://docs.google.com/spreadsheets/d/1A9iN3N2bZ8-0YCVrhfeZ0qo2runkbHd-HCgaH_TVyr4 (Boss Battles: level-cap list and boss teams)",
+   "https://docs.google.com/spreadsheets/d/1T-BLRBgbDTUnWqthJGALvCRCmH6CFq9aJgfUMTN5a3A (Emerald Imperium 1.3 Encounter Tracker)",
+   "https://docs.google.com/spreadsheets/d/1I23lskt92VetNFBGnhQEoveSiJjwHVtysYQHGKAsadQ (1.3.1 Changes: stats, types, abilities)",
+   "https://docs.google.com/document/d/1ox_BUH9zQeKdN8gNckAGzoLl92QKatBajkXEelTFacI (Links doc: names the GitHub repo)",
+   "https://github.com/iriv24/pokeemerald-expansion/tree/release (source: src/caps.c, include/config/caps.h, src/data/wild_encounters.json, src/data/pokemon/species_info/*.h)",
+   "https://pokeapi.co/ (official vanilla data, used for comparison)"
+  ]
+ },
+ {
+  "key": "emerald-kaizo",
+  "name": "Emerald Kaizo",
+  "version": "2.1",
+  "base": "Emerald",
+  "generation": 3,
+  "typeGen": 3,
+  "slug": "emerald-kaizo",
+  "caps": [
+   {
+    "label": "Roxanne",
+    "level": 15,
+    "badge": 0
+   },
+   {
+    "label": "Brawly",
+    "level": 19,
+    "badge": 1
+   },
+   {
+    "label": "Wattson",
+    "level": 29,
+    "badge": 2
+   },
+   {
+    "label": "Maxie (Mt. Chimney)",
+    "level": 39,
+    "badge": 3
+   },
+   {
+    "label": "Flannery",
+    "level": 42,
+    "badge": 3
+   },
+   {
+    "label": "Norman",
+    "level": 48,
+    "badge": 4
+   },
+   {
+    "label": "Winona",
+    "level": 55,
+    "badge": 5
+   },
+   {
+    "label": "Maxie (Magma Hideout)",
+    "level": 66,
+    "badge": 6
+   },
+   {
+    "label": "Tate & Liza",
+    "level": 70,
+    "badge": 6
+   },
+   {
+    "label": "Maxie & Tabitha (Space Center)",
+    "level": 72,
+    "badge": 7
+   },
+   {
+    "label": "Archie (Seafloor Cavern)",
+    "level": 75,
+    "badge": 7
+   },
+   {
+    "label": "Wallace",
+    "level": 77,
+    "badge": 7
+   },
+   {
+    "label": "Juan",
+    "level": 77,
+    "badge": 7
+   },
+   {
+    "label": "Sidney",
+    "level": 100,
+    "badge": 8
+   },
+   {
+    "label": "Phoebe",
+    "level": 100,
+    "badge": 8
+   },
+   {
+    "label": "Glacia",
+    "level": 100,
+    "badge": 8
+   },
+   {
+    "label": "Drake",
+    "level": 100,
+    "badge": 8
+   },
+   {
+    "label": "Champion Steven",
+    "level": 100,
+    "badge": 8
+   }
+  ],
+  "capNotes": "Emerald Kaizo has no built-in level caps; these are the highest levels on each boss team from the community walkthrough. The whole Pok\u00e9mon League is level 100, and the hack sells cheap Rare Candies just before it.",
+  "sources": [
+   "https://www.romhacking.net/hacks/4291/",
+   "https://www.pokecommunity.com/threads/pokemon-emerald-kaizo.395830/",
+   "https://docs.google.com/document/d/19SZ3GcChqqR5gGt27LeGLSZwsSl1L3zDl9c5thEMSFQ",
+   "https://docs.google.com/document/d/1QFGarbj66PfucBn8E-DaZDnhFMX-wRu9oPJgRXu-Dtw",
+   "https://docs.google.com/document/d/1EEYQ_eoRntlWUOKokVflq-HfiAcL5cnFlU0THtiXb_k",
+   "https://docs.google.com/spreadsheets/d/1fOD0ZPQvQmXpwuVuGnW1FxtLhdESgU4JzegQiXEQ5do",
+   "https://pokeapi.co/"
+  ]
+ },
+ {
+  "key": "emerald-legacy",
+  "name": "Emerald Legacy",
+  "version": "1.1.4",
+  "base": "Emerald",
+  "generation": 3,
+  "typeGen": 3,
+  "slug": "emerald-legacy",
+  "caps": [
+   {
+    "label": "Roxanne",
+    "level": 15,
+    "badge": 0
+   },
+   {
+    "label": "Brawly",
+    "level": 19,
+    "badge": 1
+   },
+   {
+    "label": "Wattson",
+    "level": 25,
+    "badge": 2
+   },
+   {
+    "label": "Flannery",
+    "level": 32,
+    "badge": 3
+   },
+   {
+    "label": "Norman",
+    "level": 33,
+    "badge": 4
+   },
+   {
+    "label": "Winona",
+    "level": 38,
+    "badge": 5
+   },
+   {
+    "label": "Tate & Liza",
+    "level": 45,
+    "badge": 6
+   },
+   {
+    "label": "Wallace",
+    "level": 51,
+    "badge": 7
+   },
+   {
+    "label": "Sidney",
+    "level": 53,
+    "badge": 8
+   },
+   {
+    "label": "Phoebe",
+    "level": 54,
+    "badge": 8
+   },
+   {
+    "label": "Glacia",
+    "level": 55,
+    "badge": 8
+   },
+   {
+    "label": "Drake",
+    "level": 56,
+    "badge": 8
+   },
+   {
+    "label": "Champion Steven",
+    "level": 58,
+    "badge": 8
+   }
+  ],
+  "capNotes": "In Emerald Legacy, Wallace is the Sootopolis (8th) gym leader and Steven is the Champion. Brawly scales if you skip him: his ace is 26 after Wattson and 32 after Flannery. Hard Mode's built-in cap is the highest level on the next gym leader's team, and through the whole Elite Four it is Steven's 58.",
+  "sources": [
+   "https://github.com/cRz-Shadows/Pokemon_Emerald_Legacy (tag V1.1.4: src/data/wild_encounters.json, src/data/trainers.h, src/data/trainer_parties.h, src/data/pokemon/species_info.h, src/battle_setup.c, data/maps/*/scripts.inc)",
+   "https://github.com/cRz-Shadows/Pokemon_Emerald_Legacy/releases/tag/V1.1.4",
+   "https://mryakobo.github.io/poke-emerald-legacy-docs/ (official doc, web copy)",
+   "https://docs.google.com/spreadsheets/d/1euQCVphGYMXH9cEX2CwEztvbxzvF9Hik6fAoxq0_e7k (Sorted Encounters, used for area order)",
+   "https://docs.google.com/spreadsheets/d/1XyuXmMi0sodXXR8yG7_6RYDwIn4L56QNFGdcFl4PsOI (ChangeDex)",
+   "https://github.com/pret/pokeemerald (vanilla baseline for stat comparison)"
+  ]
+ },
+ {
+  "key": "platinum-kaizo",
+  "name": "Platinum Kaizo",
+  "version": "Final (Nightmare Update)",
+  "base": "Platinum",
+  "generation": 4,
+  "typeGen": 4,
+  "slug": "platinum-kaizo",
+  "caps": [
+   {
+    "label": "Roark",
+    "level": 16,
+    "badge": 0
+   },
+   {
+    "label": "Gardenia",
+    "level": 28,
+    "badge": 1
+   },
+   {
+    "label": "Fantina",
+    "level": 38,
+    "badge": 2
+   },
+   {
+    "label": "Rival Barry #3",
+    "level": 40,
+    "badge": 3
+   },
+   {
+    "label": "Maylene",
+    "level": 47,
+    "badge": 3
+   },
+   {
+    "label": "Crasher Wake",
+    "level": 54,
+    "badge": 4
+   },
+   {
+    "label": "Rival Barry #5",
+    "level": 57,
+    "badge": 5
+   },
+   {
+    "label": "Byron",
+    "level": 65,
+    "badge": 5
+   },
+   {
+    "label": "Candice",
+    "level": 74,
+    "badge": 6
+   },
+   {
+    "label": "Volkner",
+    "level": 84,
+    "badge": 7
+   },
+   {
+    "label": "Aaron",
+    "level": 100,
+    "badge": 8
+   },
+   {
+    "label": "Bertha",
+    "level": 100,
+    "badge": 8
+   },
+   {
+    "label": "Flint",
+    "level": 100,
+    "badge": 8
+   },
+   {
+    "label": "Lucian",
+    "level": 100,
+    "badge": 8
+   },
+   {
+    "label": "Champion Cynthia",
+    "level": 100,
+    "badge": 8
+   }
+  ],
+  "capNotes": "The hack has soft level caps: gym leaders and Barry #3/#5 refuse to battle if any party Pok\u00e9mon is above the cap (Barry caps only apply to those fights). Levels here are the highest level on each boss's team in the Platinum Kaizo Docs trainer sheets.",
+  "sources": [
+   "https://docs.google.com/spreadsheets/d/1y95UYKY9HNgZjUlbeZbQ3BWf5IqcFqAkmstC-OSa6vc",
+   "https://docs.google.com/spreadsheets/d/1uAPGjsY5a-X9DJ9HK_Wyy8TcYHwzVI5uJ1UUwHo4MLI",
+   "https://docs.google.com/spreadsheets/d/1FDPAoLT9Qoj-gTzosvwzcNCRxVcURgUT7TsfW69DHaA",
+   "https://gbacodes.com/pokemon-platinum-kaizo-documentation-resources/",
+   "https://www.runlocke.com/docs/platinum-kaizo",
+   "https://www.pokeharbor.com/2026/04/pokemon-platinum-kaizo/",
+   "https://retrododo.com/pokemon-platinum-kaizo-is-here-to-both-challenge-punish-players/"
+  ]
+ },
+ {
+  "key": "radred",
+  "name": "Radical Red",
+  "version": "4.1",
+  "base": "FireRed",
+  "generation": 9,
+  "typeGen": 9,
+  "slug": "radical-red",
+  "caps": [
+   {
+    "label": "Brock",
+    "level": 14,
+    "badge": 0
+   },
+   {
+    "label": "Archer (Mt. Moon)",
+    "level": 21,
+    "badge": 1
+   },
+   {
+    "label": "Misty",
+    "level": 27,
+    "badge": 1
+   },
+   {
+    "label": "Lt. Surge",
+    "level": 34,
+    "badge": 2
+   },
+   {
+    "label": "Erika",
+    "level": 44,
+    "badge": 3
+   },
+   {
+    "label": "Giovanni (Rocket Hideout)",
+    "level": 47,
+    "badge": 4
+   },
+   {
+    "label": "Rival Blue (Silph Co. 7F)",
+    "level": 56,
+    "badge": 4
+   },
+   {
+    "label": "Archer & Ariana (Silph Co. 11F)",
+    "level": 55,
+    "badge": 4
+   },
+   {
+    "label": "Giovanni (Silph Co.)",
+    "level": 57,
+    "badge": 4
+   },
+   {
+    "label": "Sabrina",
+    "level": 59,
+    "badge": 4
+   },
+   {
+    "label": "Brock rematch",
+    "level": 68,
+    "badge": 5
+   },
+   {
+    "label": "Misty rematch",
+    "level": 68,
+    "badge": 5
+   },
+   {
+    "label": "Lt. Surge rematch",
+    "level": 68,
+    "badge": 5
+   },
+   {
+    "label": "Koga",
+    "level": 68,
+    "badge": 5
+   },
+   {
+    "label": "May (Cinnabar Island)",
+    "level": 73,
+    "badge": 6
+   },
+   {
+    "label": "Blaine",
+    "level": 76,
+    "badge": 6
+   },
+   {
+    "label": "Archer & Ariana (Cerulean Cave)",
+    "level": 79,
+    "badge": 7
+   },
+   {
+    "label": "Giovanni (Cerulean Cave)",
+    "level": 80,
+    "badge": 7
+   },
+   {
+    "label": "Clair (Viridian Gym)",
+    "level": 81,
+    "badge": 7
+   },
+   {
+    "label": "Rival Blue (Route 22)",
+    "level": 82,
+    "badge": 8
+   },
+   {
+    "label": "Brendan (Route 23)",
+    "level": 82,
+    "badge": 8
+   },
+   {
+    "label": "Lorelei",
+    "level": 85,
+    "badge": 8
+   },
+   {
+    "label": "Bruno",
+    "level": 85,
+    "badge": 8
+   },
+   {
+    "label": "Agatha",
+    "level": 85,
+    "badge": 8
+   },
+   {
+    "label": "Lance",
+    "level": 85,
+    "badge": 8
+   },
+   {
+    "label": "Champion Blue",
+    "level": 85,
+    "badge": 8
+   }
+  ],
+  "capNotes": "Normal-mode teams from the RR Dex trainer data (v4.1); level = highest level on the boss team, and Hardcore teams are often 1-2 levels higher early on (Brock 16, Surge 36). Scaled teams (rival fights, gym rematches, Elite Four) are given as the in-game level cap for that point. In Normal mode the Brock, Misty and Lt. Surge rematches are required before Koga (4.0 changelog). Falkner (Pewter Museum), Bugsy, Whitney, Morty, Chuck, Pryce, Jasmine and the Fuchsia Brendan fight are optional and left out. The post-game cap is 100.",
+  "sources": [
+   "https://dex.radicalred.net/",
+   "https://github.com/JwowSquared/Radical-Red-Pokedex (data.js, commit 2024-04-07 'updated to RR 4.1 and new data format')",
+   "https://raw.githubusercontent.com/JwowSquared/Radical-Red-Pokedex/master/data.js",
+   "https://docs.google.com/document/d/1Iudi1QxBSHOH-jhVrNF-IdaK_ixqbmacvgMmBce8n1c (official 4.0 changelog)",
+   "https://pokefirered.com/pokemon-radical-red-walkthrough/ (cross-check of boss order and level caps)",
+   "https://www.pokecommunity.com/threads/pok%C3%A9mon-radical-red-version-4-1-released-gen-9-dlc-pokemon-character-customization-now-available.437688/ (version 4.1 confirmation, thread title only)"
+  ]
+ },
+ {
+  "key": "yellow-legacy",
+  "name": "Yellow Legacy",
+  "version": "1.0.10",
+  "base": "Yellow",
+  "generation": 1,
+  "typeGen": 1,
+  "slug": "yellow-legacy",
+  "caps": [
+   {
+    "label": "Brock",
+    "level": 12,
+    "badge": 0
+   },
+   {
+    "label": "Misty",
+    "level": 21,
+    "badge": 1
+   },
+   {
+    "label": "Lt. Surge",
+    "level": 29,
+    "badge": 2
+   },
+   {
+    "label": "Erika (as 4th gym)",
+    "level": 35,
+    "badge": 3
+   },
+   {
+    "label": "Koga (as 5th gym)",
+    "level": 43,
+    "badge": 4
+   },
+   {
+    "label": "Sabrina (as 6th gym)",
+    "level": 50,
+    "badge": 5
+   },
+   {
+    "label": "Blaine",
+    "level": 53,
+    "badge": 6
+   },
+   {
+    "label": "Giovanni",
+    "level": 55,
+    "badge": 7
+   },
+   {
+    "label": "Lorelei",
+    "level": 57,
+    "badge": 8
+   },
+   {
+    "label": "Bruno",
+    "level": 58,
+    "badge": 8
+   },
+   {
+    "label": "Agatha",
+    "level": 59,
+    "badge": 8
+   },
+   {
+    "label": "Lance",
+    "level": 62,
+    "badge": 8
+   },
+   {
+    "label": "Champion (Rival)",
+    "level": 65,
+    "badge": 8
+   }
+  ],
+  "capNotes": "Erika, Koga and Sabrina can be fought in any order and their teams scale with badges: the 4th gym is always 35, the 5th 43 and the 6th 50 whoever it is (Erika 35/43/50, Koga 43/50, Sabrina 43/50). The built-in Hard Mode caps match these numbers except Lt. Surge, where Hard Mode caps you at 24 although his Raichu is level 29.",
+  "sources": [
+   "https://github.com/cRz-Shadows/Pokemon_Yellow_Legacy (tag V1.0.10: data/trainers/parties.asm, data/wild/*, data/pokemon/base_stats/*, scripts/*Gym.asm, data/maps/objects/*, data/events/prize*.asm)",
+   "https://github.com/cRz-Shadows/Pokemon_Yellow_Legacy/releases/tag/V1.0.10",
+   "https://docs.google.com/document/d/1JlZRhW2fcBUd7y23DB7MGfJCU95FK_yJI-QdRFdMawI (official Yellow Legacy doc)",
+   "https://github.com/pret/pokeyellow (vanilla baseline for stat comparison)"
+  ]
+ }
+]

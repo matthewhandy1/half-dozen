@@ -47,7 +47,7 @@ type View = 'builder' | 'nuzlocke' | 'run' | 'guide';
 const viewForPath = (): View => isNuzlockePath() ? 'nuzlocke' : sharedRunId() ? 'run' : guideSlug() ? 'guide' : 'builder';
 const DEFAULT_TITLE = 'Half Dozen | Pokemon Team Architect & VGC Team Builder';
 
-const APP_VERSION = "7.8.0";
+const APP_VERSION = "7.9.0";
 
 const PokeballIcon: React.FC<{ className?: string }> = ({ className }) => (
   <div className={`relative w-4 h-4 sm:w-5 sm:h-5 rounded-full border-2 border-slate-950 overflow-hidden shadow-sm ${className}`}>

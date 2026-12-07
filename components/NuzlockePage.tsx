@@ -4,13 +4,14 @@ import { notify, confirmAction } from './Notice';
 import { PokemonCard } from './PokemonCard';
 import { PokemonPickerModal } from './PokemonPickerModal';
 import { BoxPokemon, NuzlockeRun, NuzlockeRules, PokemonData, RunPokemon, EncounterOutcome } from '../types';
-import { fetchPokemon, formatName } from '../services/pokeApi';
+import { fetchPokemon, formatName, fetchAbilityDescription } from '../services/pokeApi';
 import { useGameAreas, EXTRA_AREAS, GameAreas } from '../services/nuzlockeAreas';
 import { LEVEL_CAPS, currentCapIndex } from '../services/nuzlockeCaps';
 import { buildSharedRun, createRunShare, updateRunShare, deleteRunShare, runShareUrl } from '../services/runShare';
 import { buildSoulRun, soulPairs, partnerOf, applyPartnerDeaths, startSoulLink, joinSoulLink, syncSoulLink, endSoulLink } from '../services/soulLink';
 import { SoulLinkView } from '../types';
 import { CatchPlanner } from './CatchPlanner';
+import { applyHackChange } from '../services/romHack';
 import {
   NUZLOCKE_GAMES, GUIDE_GAMES, DEFAULT_RULES, RULE_LABELS, gameByKey, createRun, toRunPokemon, partyPokemon, boxPokemon,
   deadPokemon, runStats, findDupe, usedLocations, normalizeLocation, miniaturizeRunPokemon,
@@ -199,7 +200,17 @@ const NewRunModal: React.FC<{ initialGame?: string; onClose: () => void; onCreat
         <div className="space-y-2">
           <label htmlFor="run-game" className={label}>Game</label>
           <select id="run-game" value={game} onChange={e => setGame(e.target.value)} className={input}>
-            {NUZLOCKE_GAMES.map(g => <option key={g.key} value={g.key}>{g.name}</option>)}
+            <optgroup label="Pokémon games">
+              {NUZLOCKE_GAMES.filter(g => !g.hack && g.key !== 'other').map(g => <option key={g.key} value={g.key}>{g.name}</option>)}
+            </optgroup>
+            {NUZLOCKE_GAMES.some(g => g.hack) && (
+              <optgroup label="ROM hacks">
+                {NUZLOCKE_GAMES.filter(g => g.hack).map(g => <option key={g.key} value={g.key}>{g.name} ({g.hack!.version})</option>)}
+              </optgroup>
+            )}
+            <optgroup label="Anything else">
+              <option value="other">Other / ROM hack</option>
+            </optgroup>
           </select>
         </div>
         <div className="space-y-2">
@@ -326,6 +337,11 @@ const RunView: React.FC<RunViewProps> = ({ run, setRuns, mainBox, pokemonList, a
 
   // Edits from a party card (moves, item, nickname, evolving...) keep the run's own fields
   const handleCardChange = useCallback((index: number, next: PokemonData | null) => {
+    // In a ROM hack, evolving swaps the old species' hack changes for the new one's
+    const before = run.pokemon.find(p => p.uid === run.party[index]);
+    if (next && before && next.id !== before.id && gameAreas?.changes) {
+      next = applyHackChange({ ...next, customTypes: undefined, customStats: undefined, customAbilities: undefined }, gameAreas.changes[next.id]);
+    }
     updateRun(r => {
       const uid = r.party[index];
       if (!uid) return r;
@@ -338,7 +354,7 @@ const RunView: React.FC<RunViewProps> = ({ run, setRuns, mainBox, pokemonList, a
       const uid = run.party[index];
       setHydrated(h => ({ ...h, [uid]: { ...(h[uid] || {}), ...next } as PokemonData }));
     }
-  }, [updateRun, run.party]);
+  }, [updateRun, run.party, run.pokemon, gameAreas]);
 
   const toParty = (uid: string) => {
     if (run.party.length >= 6) { notify('Your party is full. Move someone to the Box first.'); return; }
@@ -719,7 +735,10 @@ const EncounterModal: React.FC<{
           const { instanceId, ...rest } = boxPick;
           base = rest as PokemonData;
         } else {
-          base = await fetchPokemon(species!.id, run.generation);
+          base = applyHackChange(await fetchPokemon(species!.id, run.generation), gameAreas?.changes?.[species!.id]);
+          if (base.customAbilities?.some(a => !a.description)) {
+            base.customAbilities = await Promise.all(base.customAbilities.map(async a => a.description ? a : { ...a, description: await fetchAbilityDescription(a.name) }));
+          }
         }
         if (run.rules.dupesClause && !shinyException) {
           const dupe = await findDupe(run, base.speciesName || base.name.toLowerCase()).catch(() => null);

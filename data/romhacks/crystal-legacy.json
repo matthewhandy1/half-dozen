@@ -1,0 +1,2313 @@
+{
+ "key": "crystal-legacy",
+ "name": "Crystal Legacy",
+ "version": "1.3.1",
+ "baseGame": "Crystal",
+ "mechanics": "gen2",
+ "sources": [
+  "https://github.com/cRz-Shadows/Pokemon_Crystal_Legacy (tag V1.3.1: data/trainers/parties.asm, data/wild/*, data/maps/maps.asm, data/pokemon/base_stats/*, maps/*.asm, engine/events/std_scripts.asm)",
+  "https://github.com/cRz-Shadows/Pokemon_Crystal_Legacy/releases/tag/V1.3.1",
+  "https://github.com/pret/pokecrystal (vanilla baseline for stat comparison)"
+ ],
+ "caps": [
+  {
+   "label": "Falkner",
+   "level": 10,
+   "badge": 0
+  },
+  {
+   "label": "Bugsy",
+   "level": 16,
+   "badge": 1
+  },
+  {
+   "label": "Whitney",
+   "level": 21,
+   "badge": 2
+  },
+  {
+   "label": "Morty",
+   "level": 25,
+   "badge": 3
+  },
+  {
+   "label": "Chuck (as 5th gym)",
+   "level": 31,
+   "badge": 4
+  },
+  {
+   "label": "Jasmine (as 6th gym)",
+   "level": 36,
+   "badge": 5
+  },
+  {
+   "label": "Pryce (as 7th gym)",
+   "level": 38,
+   "badge": 6
+  },
+  {
+   "label": "Clair",
+   "level": 45,
+   "badge": 7
+  },
+  {
+   "label": "Will",
+   "level": 50,
+   "badge": 8
+  },
+  {
+   "label": "Koga",
+   "level": 52,
+   "badge": 8
+  },
+  {
+   "label": "Bruno",
+   "level": 54,
+   "badge": 8
+  },
+  {
+   "label": "Karen",
+   "level": 55,
+   "badge": 8
+  },
+  {
+   "label": "Champion Lance",
+   "level": 56,
+   "badge": 8
+  }
+ ],
+ "capNotes": "Chuck, Jasmine and Pryce have three teams each, chosen by how many badges you have when you fight them. Their aces: Chuck 31/36/38, Jasmine 36/36/38, Pryce 33/35/38 as the 5th/6th/7th gym. The built-in Hard Mode caps (10, 16, 21, 25, 31, 36, 38, 45, 50, 52, 54, 55) match this list. The game sets no Hard Mode cap for Lance; the cap stays 55.",
+ "areas": [
+  {
+   "name": "New Bark Town",
+   "pokemon": [
+    "tentacool",
+    "tentacruel",
+    "magikarp",
+    "chinchou",
+    "shellder",
+    "lanturn"
+   ]
+  },
+  {
+   "name": "Route 29",
+   "pokemon": [
+    "pidgey",
+    "sentret",
+    "rattata",
+    "hoppip",
+    "hoothoot",
+    "spinarak",
+    "ledyba",
+    "exeggcute",
+    "pineco"
+   ]
+  },
+  {
+   "name": "Cherrygrove City",
+   "pokemon": [
+    "tentacool",
+    "tentacruel",
+    "magikarp",
+    "krabby",
+    "corsola",
+    "staryu",
+    "kingler"
+   ]
+  },
+  {
+   "name": "Route 30",
+   "pokemon": [
+    "ledyba",
+    "caterpie",
+    "pidgey",
+    "weedle",
+    "spinarak",
+    "hoothoot",
+    "poliwag",
+    "zubat",
+    "poliwhirl",
+    "exeggcute",
+    "pineco",
+    "magikarp"
+   ]
+  },
+  {
+   "name": "Route 31",
+   "pokemon": [
+    "ledyba",
+    "bellsprout",
+    "caterpie",
+    "mareep",
+    "weedle",
+    "pichu",
+    "pidgey",
+    "spinarak",
+    "poliwag",
+    "hoothoot",
+    "zubat",
+    "gastly",
+    "poliwhirl",
+    "exeggcute",
+    "pineco",
+    "magikarp"
+   ]
+  },
+  {
+   "name": "Dark Cave (Violet Entrance)",
+   "pokemon": [
+    "geodude",
+    "zubat",
+    "teddiursa",
+    "larvitar",
+    "dunsparce",
+    "magikarp",
+    "goldeen",
+    "seaking",
+    "krabby",
+    "shuckle"
+   ]
+  },
+  {
+   "name": "Violet City",
+   "pokemon": [
+    "poliwag",
+    "poliwhirl",
+    "magikarp",
+    "togepi"
+   ]
+  },
+  {
+   "name": "Sprout Tower 2F",
+   "pokemon": [
+    "rattata",
+    "gastly"
+   ]
+  },
+  {
+   "name": "Sprout Tower 3F",
+   "pokemon": [
+    "rattata",
+    "gastly"
+   ]
+  },
+  {
+   "name": "Route 32",
+   "pokemon": [
+    "mareep",
+    "wooper",
+    "ekans",
+    "pidgey",
+    "bellsprout",
+    "zubat",
+    "gastly",
+    "tentacool",
+    "quagsire",
+    "tentacruel",
+    "hoothoot",
+    "exeggcute",
+    "pineco",
+    "magikarp",
+    "qwilfish"
+   ]
+  },
+  {
+   "name": "Ruins of Alph (Outside)",
+   "pokemon": [
+    "natu",
+    "smeargle",
+    "wooper",
+    "quagsire",
+    "magikarp",
+    "poliwag",
+    "aerodactyl",
+    "kabuto",
+    "omanyte"
+   ]
+  },
+  {
+   "name": "Ruins of Alph (Inner Chamber)",
+   "pokemon": [
+    "unown"
+   ]
+  },
+  {
+   "name": "Union Cave 1F",
+   "pokemon": [
+    "geodude",
+    "sandshrew",
+    "zubat",
+    "cubone",
+    "onix",
+    "wooper",
+    "quagsire",
+    "magikarp",
+    "goldeen",
+    "seaking"
+   ]
+  },
+  {
+   "name": "Union Cave B1F",
+   "pokemon": [
+    "geodude",
+    "zubat",
+    "onix",
+    "marill",
+    "wooper",
+    "quagsire",
+    "magikarp",
+    "goldeen",
+    "seaking"
+   ]
+  },
+  {
+   "name": "Union Cave B2F",
+   "pokemon": [
+    "onix",
+    "golbat",
+    "diglett",
+    "raticate",
+    "quagsire",
+    "kangaskhan",
+    "tentacool",
+    "tentacruel",
+    "magikarp",
+    "chinchou",
+    "shellder",
+    "lanturn",
+    "lapras"
+   ]
+  },
+  {
+   "name": "Route 33",
+   "pokemon": [
+    "ekans",
+    "spearow",
+    "rattata",
+    "machop",
+    "zubat",
+    "aipom",
+    "heracross"
+   ]
+  },
+  {
+   "name": "Azalea Town",
+   "pokemon": [
+    "spearow",
+    "ekans",
+    "aipom",
+    "heracross"
+   ]
+  },
+  {
+   "name": "Slowpoke Well B1F",
+   "pokemon": [
+    "zubat",
+    "slowpoke",
+    "magikarp",
+    "goldeen",
+    "seaking"
+   ]
+  },
+  {
+   "name": "Slowpoke Well B2F",
+   "pokemon": [
+    "zubat",
+    "slowpoke",
+    "golbat",
+    "slowbro",
+    "magikarp",
+    "goldeen",
+    "seaking"
+   ]
+  },
+  {
+   "name": "Ilex Forest",
+   "pokemon": [
+    "caterpie",
+    "weedle",
+    "paras",
+    "oddish",
+    "metapod",
+    "kakuna",
+    "venonat",
+    "hoothoot",
+    "psyduck",
+    "golduck",
+    "pineco",
+    "noctowl",
+    "butterfree",
+    "beedrill",
+    "magikarp",
+    "poliwag",
+    "celebi"
+   ]
+  },
+  {
+   "name": "Route 34",
+   "pokemon": [
+    "mankey",
+    "abra",
+    "snubbull",
+    "grimer",
+    "jigglypuff",
+    "ditto",
+    "drowzee",
+    "tentacool",
+    "tentacruel",
+    "hoothoot",
+    "spinarak",
+    "ledyba",
+    "exeggcute",
+    "pineco",
+    "magikarp",
+    "krabby",
+    "corsola",
+    "staryu",
+    "kingler",
+    "pichu",
+    "cleffa",
+    "igglybuff",
+    "smoochum",
+    "magby",
+    "elekid",
+    "tyrogue"
+   ]
+  },
+  {
+   "name": "Goldenrod City",
+   "pokemon": [
+    "eevee",
+    "abra",
+    "porygon",
+    "dratini"
+   ]
+  },
+  {
+   "name": "Route 35",
+   "pokemon": [
+    "snubbull",
+    "abra",
+    "yanma",
+    "pidgey",
+    "growlithe",
+    "psyduck",
+    "ditto",
+    "golduck",
+    "nidoran-m",
+    "nidoran-f",
+    "hoothoot",
+    "spinarak",
+    "ledyba",
+    "exeggcute",
+    "pineco",
+    "magikarp",
+    "poliwag",
+    "spearow"
+   ]
+  },
+  {
+   "name": "National Park",
+   "pokemon": [
+    "nidoran-m",
+    "nidoran-f",
+    "sunkern",
+    "weedle",
+    "caterpie",
+    "scyther",
+    "psyduck",
+    "murkrow",
+    "spinarak",
+    "hoothoot",
+    "venonat"
+   ]
+  },
+  {
+   "name": "National Park (Bug-Catching Contest)",
+   "pokemon": [
+    "caterpie",
+    "weedle",
+    "metapod",
+    "kakuna",
+    "butterfree",
+    "beedrill",
+    "venonat",
+    "paras",
+    "scyther",
+    "pinsir"
+   ]
+  },
+  {
+   "name": "Route 36",
+   "pokemon": [
+    "rattata",
+    "bellsprout",
+    "pidgey",
+    "growlithe",
+    "gastly",
+    "hoothoot",
+    "houndour",
+    "spinarak",
+    "ledyba",
+    "exeggcute",
+    "pineco",
+    "sudowoodo"
+   ]
+  },
+  {
+   "name": "Route 37",
+   "pokemon": [
+    "pidgey",
+    "vulpix",
+    "pidgeotto",
+    "ledian",
+    "growlithe",
+    "stantler",
+    "spinarak",
+    "hoothoot",
+    "noctowl",
+    "ariados",
+    "ledyba",
+    "exeggcute",
+    "pineco"
+   ]
+  },
+  {
+   "name": "Ecruteak City",
+   "pokemon": [
+    "poliwag",
+    "poliwhirl",
+    "magikarp"
+   ]
+  },
+  {
+   "name": "Burned Tower 1F",
+   "pokemon": [
+    "rattata",
+    "koffing",
+    "houndour",
+    "slugma",
+    "raticate",
+    "zubat",
+    "krabby",
+    "shuckle"
+   ]
+  },
+  {
+   "name": "Burned Tower B1F",
+   "pokemon": [
+    "zubat",
+    "koffing",
+    "misdreavus",
+    "magmar"
+   ]
+  },
+  {
+   "name": "Route 38",
+   "pokemon": [
+    "tauros",
+    "miltank",
+    "magnemite",
+    "doduo",
+    "meowth",
+    "raticate",
+    "noctowl",
+    "hoothoot",
+    "spinarak",
+    "ledyba",
+    "exeggcute",
+    "pineco"
+   ]
+  },
+  {
+   "name": "Route 39",
+   "pokemon": [
+    "ponyta",
+    "raticate",
+    "magnemite",
+    "doduo",
+    "miltank",
+    "tauros",
+    "meowth",
+    "noctowl",
+    "hoothoot",
+    "spinarak",
+    "ledyba",
+    "exeggcute",
+    "pineco"
+   ]
+  },
+  {
+   "name": "Olivine City",
+   "pokemon": [
+    "tentacool",
+    "tentacruel",
+    "magikarp",
+    "krabby",
+    "corsola",
+    "staryu",
+    "kingler"
+   ]
+  },
+  {
+   "name": "Olivine Port",
+   "pokemon": [
+    "tentacool",
+    "tentacruel",
+    "magikarp",
+    "chinchou",
+    "shellder",
+    "lanturn"
+   ]
+  },
+  {
+   "name": "Route 40",
+   "pokemon": [
+    "tentacool",
+    "shellder",
+    "tentacruel",
+    "magikarp",
+    "krabby",
+    "corsola",
+    "staryu",
+    "kingler",
+    "shuckle"
+   ]
+  },
+  {
+   "name": "Route 41",
+   "pokemon": [
+    "tentacool",
+    "horsea",
+    "mantine",
+    "magikarp",
+    "chinchou",
+    "shellder",
+    "tentacruel",
+    "lanturn",
+    "krabby",
+    "shuckle"
+   ]
+  },
+  {
+   "name": "Whirl Islands NW",
+   "pokemon": [
+    "krabby",
+    "golbat",
+    "seel"
+   ]
+  },
+  {
+   "name": "Whirl Islands NE",
+   "pokemon": [
+    "krabby",
+    "golbat",
+    "seel"
+   ]
+  },
+  {
+   "name": "Whirl Islands SW",
+   "pokemon": [
+    "krabby",
+    "golbat",
+    "seel",
+    "tentacool",
+    "horsea",
+    "tentacruel",
+    "magikarp",
+    "kingler",
+    "seadra"
+   ]
+  },
+  {
+   "name": "Whirl Islands SE",
+   "pokemon": [
+    "krabby",
+    "golbat",
+    "seel"
+   ]
+  },
+  {
+   "name": "Whirl Islands Cave",
+   "pokemon": [
+    "krabby",
+    "golbat",
+    "seel"
+   ]
+  },
+  {
+   "name": "Whirl Islands B1F",
+   "pokemon": [
+    "krabby",
+    "golbat",
+    "seel"
+   ]
+  },
+  {
+   "name": "Whirl Islands B2F",
+   "pokemon": [
+    "krabby",
+    "golbat",
+    "seel",
+    "zubat",
+    "horsea",
+    "tentacruel",
+    "magikarp",
+    "kingler",
+    "seadra"
+   ]
+  },
+  {
+   "name": "Whirl Islands (Lugia's Chamber)",
+   "pokemon": [
+    "kingler",
+    "golbat",
+    "seel",
+    "krabby",
+    "dewgong",
+    "horsea",
+    "tentacruel",
+    "seadra",
+    "magikarp",
+    "lugia"
+   ]
+  },
+  {
+   "name": "Cianwood City",
+   "pokemon": [
+    "tentacool",
+    "tentacruel",
+    "magikarp",
+    "krabby",
+    "corsola",
+    "staryu",
+    "kingler",
+    "shuckle"
+   ]
+  },
+  {
+   "name": "Route 42",
+   "pokemon": [
+    "ekans",
+    "fearow",
+    "gligar",
+    "raticate",
+    "arbok",
+    "zubat",
+    "golbat",
+    "marill",
+    "remoraid",
+    "goldeen",
+    "seaking",
+    "spearow",
+    "aipom",
+    "heracross",
+    "magikarp"
+   ]
+  },
+  {
+   "name": "Mt. Mortar 1F (Outside)",
+   "pokemon": [
+    "geodude",
+    "zubat",
+    "machop",
+    "golbat",
+    "rhyhorn",
+    "cubone",
+    "marill",
+    "goldeen",
+    "seaking",
+    "magikarp",
+    "tyrogue"
+   ]
+  },
+  {
+   "name": "Mt. Mortar 1F (Inside)",
+   "pokemon": [
+    "geodude",
+    "zubat",
+    "machop",
+    "golbat",
+    "rhyhorn",
+    "cubone",
+    "marill"
+   ]
+  },
+  {
+   "name": "Mt. Mortar 2F (Inside)",
+   "pokemon": [
+    "graveler",
+    "machoke",
+    "geodude",
+    "raticate",
+    "machop",
+    "golbat",
+    "marill",
+    "goldeen",
+    "seaking",
+    "magikarp"
+   ]
+  },
+  {
+   "name": "Mt. Mortar B1F",
+   "pokemon": [
+    "geodude",
+    "zubat",
+    "machop",
+    "golbat",
+    "rhyhorn",
+    "cubone",
+    "marill",
+    "goldeen",
+    "seaking",
+    "magikarp"
+   ]
+  },
+  {
+   "name": "Route 43",
+   "pokemon": [
+    "furret",
+    "girafarig",
+    "farfetchd",
+    "flaaffy",
+    "raticate",
+    "skarmory",
+    "venonat",
+    "venomoth",
+    "magikarp",
+    "hoothoot",
+    "exeggcute",
+    "pineco",
+    "poliwag"
+   ]
+  },
+  {
+   "name": "Lake of Rage",
+   "pokemon": [
+    "magikarp",
+    "gyarados",
+    "hoothoot",
+    "venonat",
+    "exeggcute",
+    "pineco"
+   ]
+  },
+  {
+   "name": "Team Rocket Base B1F",
+   "pokemon": [
+    "voltorb",
+    "geodude",
+    "koffing"
+   ]
+  },
+  {
+   "name": "Team Rocket Base B2F",
+   "pokemon": [
+    "electrode"
+   ]
+  },
+  {
+   "name": "Route 44",
+   "pokemon": [
+    "tangela",
+    "lickitung",
+    "weepinbell",
+    "pidgeotto",
+    "electabuzz",
+    "poliwhirl",
+    "poliwag",
+    "spearow",
+    "aipom",
+    "heracross",
+    "magikarp",
+    "remoraid"
+   ]
+  },
+  {
+   "name": "Ice Path 1F",
+   "pokemon": [
+    "swinub",
+    "zubat",
+    "golbat",
+    "delibird"
+   ]
+  },
+  {
+   "name": "Ice Path B1F",
+   "pokemon": [
+    "swinub",
+    "jynx",
+    "golbat",
+    "sneasel",
+    "delibird"
+   ]
+  },
+  {
+   "name": "Ice Path B2F (Mahogany Side)",
+   "pokemon": [
+    "swinub",
+    "jynx",
+    "golbat",
+    "sneasel",
+    "delibird"
+   ]
+  },
+  {
+   "name": "Ice Path B2F (Blackthorn Side)",
+   "pokemon": [
+    "swinub",
+    "jynx",
+    "golbat",
+    "sneasel",
+    "delibird"
+   ]
+  },
+  {
+   "name": "Ice Path B3F",
+   "pokemon": [
+    "sneasel",
+    "jynx",
+    "golbat",
+    "swinub",
+    "delibird",
+    "krabby",
+    "shuckle"
+   ]
+  },
+  {
+   "name": "Blackthorn City",
+   "pokemon": [
+    "magikarp",
+    "poliwag"
+   ]
+  },
+  {
+   "name": "Dragon's Den B1F",
+   "pokemon": [
+    "magikarp",
+    "dratini",
+    "dragonair"
+   ]
+  },
+  {
+   "name": "Route 45",
+   "pokemon": [
+    "donphan",
+    "graveler",
+    "gligar",
+    "ursaring",
+    "skarmory",
+    "murkrow",
+    "golbat",
+    "magikarp",
+    "spearow",
+    "aipom",
+    "heracross",
+    "dratini",
+    "dragonair"
+   ]
+  },
+  {
+   "name": "Route 46",
+   "pokemon": [
+    "geodude",
+    "spearow",
+    "rattata",
+    "phanpy",
+    "aipom",
+    "heracross"
+   ]
+  },
+  {
+   "name": "Dark Cave (Blackthorn Entrance)",
+   "pokemon": [
+    "geodude",
+    "zubat",
+    "graveler",
+    "ursaring",
+    "teddiursa",
+    "golbat",
+    "wobbuffet",
+    "magikarp",
+    "goldeen",
+    "seaking"
+   ]
+  },
+  {
+   "name": "Tin Tower 1F",
+   "pokemon": [
+    "suicune"
+   ]
+  },
+  {
+   "name": "Tin Tower 2F",
+   "pokemon": [
+    "rattata",
+    "gastly"
+   ]
+  },
+  {
+   "name": "Tin Tower 3F",
+   "pokemon": [
+    "rattata",
+    "gastly"
+   ]
+  },
+  {
+   "name": "Tin Tower 4F",
+   "pokemon": [
+    "rattata",
+    "gastly"
+   ]
+  },
+  {
+   "name": "Tin Tower 5F",
+   "pokemon": [
+    "rattata",
+    "gastly"
+   ]
+  },
+  {
+   "name": "Tin Tower 6F",
+   "pokemon": [
+    "rattata",
+    "gastly"
+   ]
+  },
+  {
+   "name": "Tin Tower 7F",
+   "pokemon": [
+    "rattata",
+    "gastly"
+   ]
+  },
+  {
+   "name": "Tin Tower 8F",
+   "pokemon": [
+    "rattata",
+    "gastly"
+   ]
+  },
+  {
+   "name": "Tin Tower 9F",
+   "pokemon": [
+    "rattata",
+    "gastly"
+   ]
+  },
+  {
+   "name": "Tin Tower Roof",
+   "pokemon": [
+    "ho-oh"
+   ]
+  },
+  {
+   "name": "Route 27",
+   "pokemon": [
+    "dodrio",
+    "arbok",
+    "ponyta",
+    "rapidash",
+    "chikorita",
+    "cyndaquil",
+    "murkrow",
+    "totodile",
+    "tentacool",
+    "tentacruel",
+    "hoothoot",
+    "ekans",
+    "exeggcute",
+    "pineco",
+    "magikarp",
+    "chinchou",
+    "shellder",
+    "lanturn"
+   ]
+  },
+  {
+   "name": "Tohjo Falls",
+   "pokemon": [
+    "zubat",
+    "raticate",
+    "golbat",
+    "slowpoke",
+    "rattata",
+    "goldeen",
+    "seaking",
+    "magikarp"
+   ]
+  },
+  {
+   "name": "Route 26",
+   "pokemon": [
+    "dodrio",
+    "arbok",
+    "ponyta",
+    "rapidash",
+    "bulbasaur",
+    "charmander",
+    "murkrow",
+    "squirtle",
+    "tentacool",
+    "tentacruel",
+    "hoothoot",
+    "ekans",
+    "exeggcute",
+    "pineco",
+    "magikarp",
+    "chinchou",
+    "shellder",
+    "lanturn"
+   ]
+  },
+  {
+   "name": "Victory Road",
+   "pokemon": [
+    "golem",
+    "rhydon",
+    "donphan",
+    "golbat",
+    "sandslash",
+    "onix",
+    "steelix",
+    "moltres"
+   ]
+  },
+  {
+   "name": "Vermilion Port",
+   "pokemon": [
+    "tentacool",
+    "tentacruel",
+    "magikarp",
+    "chinchou",
+    "shellder",
+    "lanturn"
+   ]
+  },
+  {
+   "name": "Vermilion City",
+   "pokemon": [
+    "tentacool",
+    "tentacruel",
+    "magikarp",
+    "chinchou",
+    "shellder",
+    "lanturn",
+    "snorlax"
+   ]
+  },
+  {
+   "name": "Route 11",
+   "pokemon": [
+    "hoppip",
+    "raticate",
+    "magnemite",
+    "pidgeotto",
+    "rattata",
+    "drowzee",
+    "meowth",
+    "noctowl",
+    "hypno"
+   ]
+  },
+  {
+   "name": "Diglett's Cave",
+   "pokemon": [
+    "diglett",
+    "dugtrio"
+   ]
+  },
+  {
+   "name": "Route 6",
+   "pokemon": [
+    "rattata",
+    "snubbull",
+    "magnemite",
+    "raticate",
+    "jigglypuff",
+    "granbull",
+    "meowth",
+    "drowzee",
+    "psyduck",
+    "golduck",
+    "magikarp",
+    "poliwag"
+   ]
+  },
+  {
+   "name": "Route 5",
+   "pokemon": [
+    "pidgey",
+    "snubbull",
+    "pidgeotto",
+    "abra",
+    "jigglypuff",
+    "hoothoot",
+    "meowth",
+    "noctowl"
+   ]
+  },
+  {
+   "name": "Route 7",
+   "pokemon": [
+    "rattata",
+    "spearow",
+    "snubbull",
+    "raticate",
+    "jigglypuff",
+    "abra",
+    "meowth",
+    "murkrow",
+    "houndour",
+    "persian"
+   ]
+  },
+  {
+   "name": "Route 8",
+   "pokemon": [
+    "snubbull",
+    "pidgeotto",
+    "abra",
+    "growlithe",
+    "jigglypuff",
+    "kadabra",
+    "meowth",
+    "noctowl",
+    "haunter"
+   ]
+  },
+  {
+   "name": "Route 12",
+   "pokemon": [
+    "tentacool",
+    "quagsire",
+    "tentacruel"
+   ]
+  },
+  {
+   "name": "Route 13",
+   "pokemon": [
+    "nidorino",
+    "nidorina",
+    "pidgeotto",
+    "hoppip",
+    "chansey",
+    "venonat",
+    "quagsire",
+    "noctowl",
+    "venomoth",
+    "tentacool",
+    "tentacruel"
+   ]
+  },
+  {
+   "name": "Route 14",
+   "pokemon": [
+    "nidorino",
+    "nidorina",
+    "pidgeotto",
+    "hoppip",
+    "skiploom",
+    "chansey",
+    "venonat",
+    "quagsire",
+    "noctowl",
+    "venomoth"
+   ]
+  },
+  {
+   "name": "Route 15",
+   "pokemon": [
+    "nidorino",
+    "nidorina",
+    "pidgeotto",
+    "hoppip",
+    "chansey",
+    "venonat",
+    "quagsire",
+    "noctowl",
+    "venomoth"
+   ]
+  },
+  {
+   "name": "Route 16",
+   "pokemon": [
+    "grimer",
+    "fearow",
+    "muk",
+    "slugma",
+    "murkrow"
+   ]
+  },
+  {
+   "name": "Route 17",
+   "pokemon": [
+    "fearow",
+    "grimer",
+    "muk",
+    "slugma"
+   ]
+  },
+  {
+   "name": "Route 18",
+   "pokemon": [
+    "grimer",
+    "fearow",
+    "muk",
+    "slugma"
+   ]
+  },
+  {
+   "name": "Fuchsia City",
+   "pokemon": [
+    "magikarp",
+    "gyarados"
+   ]
+  },
+  {
+   "name": "Route 19",
+   "pokemon": [
+    "tentacool",
+    "tentacruel",
+    "magikarp",
+    "krabby",
+    "corsola",
+    "staryu",
+    "kingler"
+   ]
+  },
+  {
+   "name": "Route 20",
+   "pokemon": [
+    "tentacool",
+    "tentacruel",
+    "magikarp",
+    "chinchou",
+    "shellder",
+    "lanturn",
+    "articuno"
+   ]
+  },
+  {
+   "name": "Route 21",
+   "pokemon": [
+    "tangela",
+    "rattata",
+    "raticate",
+    "mr-mime",
+    "tentacool",
+    "tentacruel",
+    "magikarp",
+    "chinchou",
+    "shellder",
+    "lanturn"
+   ]
+  },
+  {
+   "name": "Cinnabar Island",
+   "pokemon": [
+    "tentacool",
+    "tentacruel",
+    "magikarp",
+    "chinchou",
+    "shellder",
+    "lanturn"
+   ]
+  },
+  {
+   "name": "Pallet Town",
+   "pokemon": [
+    "tentacool",
+    "tentacruel",
+    "magikarp",
+    "chinchou",
+    "shellder",
+    "lanturn"
+   ]
+  },
+  {
+   "name": "Route 1",
+   "pokemon": [
+    "pidgey",
+    "rattata",
+    "sentret",
+    "furret",
+    "hoothoot",
+    "raticate"
+   ]
+  },
+  {
+   "name": "Viridian City",
+   "pokemon": [
+    "poliwag",
+    "poliwhirl",
+    "magikarp"
+   ]
+  },
+  {
+   "name": "Route 22",
+   "pokemon": [
+    "rattata",
+    "spearow",
+    "doduo",
+    "ponyta",
+    "fearow",
+    "poliwag",
+    "poliwhirl",
+    "magikarp"
+   ]
+  },
+  {
+   "name": "Route 2",
+   "pokemon": [
+    "caterpie",
+    "ledyba",
+    "pidgey",
+    "butterfree",
+    "ledian",
+    "pikachu",
+    "pidgeotto",
+    "hoothoot",
+    "spinarak",
+    "noctowl",
+    "ariados"
+   ]
+  },
+  {
+   "name": "Route 3",
+   "pokemon": [
+    "spearow",
+    "rattata",
+    "ekans",
+    "raticate",
+    "arbok",
+    "sandshrew",
+    "zubat",
+    "clefairy"
+   ]
+  },
+  {
+   "name": "Mt. Moon",
+   "pokemon": [
+    "zubat",
+    "geodude",
+    "sandshrew",
+    "paras",
+    "clefairy"
+   ]
+  },
+  {
+   "name": "Mt. Moon Square",
+   "pokemon": [
+    "krabby",
+    "shuckle"
+   ]
+  },
+  {
+   "name": "Route 4",
+   "pokemon": [
+    "spearow",
+    "rattata",
+    "ekans",
+    "raticate",
+    "arbok",
+    "sandshrew",
+    "zubat",
+    "clefairy",
+    "goldeen",
+    "seaking"
+   ]
+  },
+  {
+   "name": "Cerulean City",
+   "pokemon": [
+    "goldeen",
+    "seaking"
+   ]
+  },
+  {
+   "name": "Route 24",
+   "pokemon": [
+    "caterpie",
+    "metapod",
+    "abra",
+    "bellsprout",
+    "butterfree",
+    "sunkern",
+    "venonat",
+    "oddish",
+    "gloom",
+    "goldeen",
+    "seaking",
+    "magikarp",
+    "mew"
+   ]
+  },
+  {
+   "name": "Route 25",
+   "pokemon": [
+    "caterpie",
+    "pidgey",
+    "pidgeotto",
+    "metapod",
+    "bellsprout",
+    "butterfree",
+    "oddish",
+    "hoothoot",
+    "venonat",
+    "noctowl",
+    "goldeen",
+    "seaking",
+    "magikarp"
+   ]
+  },
+  {
+   "name": "Route 9",
+   "pokemon": [
+    "rattata",
+    "spearow",
+    "raticate",
+    "fearow",
+    "marowak",
+    "venonat",
+    "venomoth",
+    "zubat",
+    "goldeen",
+    "seaking",
+    "magikarp"
+   ]
+  },
+  {
+   "name": "Route 10 (North)",
+   "pokemon": [
+    "spearow",
+    "voltorb",
+    "raticate",
+    "fearow",
+    "marowak",
+    "electabuzz",
+    "venonat",
+    "venomoth",
+    "zubat",
+    "goldeen",
+    "seaking",
+    "magikarp",
+    "zapdos"
+   ]
+  },
+  {
+   "name": "Rock Tunnel 1F",
+   "pokemon": [
+    "cubone",
+    "geodude",
+    "machop",
+    "zubat",
+    "machoke",
+    "marowak",
+    "haunter",
+    "golbat"
+   ]
+  },
+  {
+   "name": "Rock Tunnel B1F",
+   "pokemon": [
+    "cubone",
+    "geodude",
+    "onix",
+    "zubat",
+    "marowak",
+    "kangaskhan",
+    "haunter",
+    "golbat"
+   ]
+  },
+  {
+   "name": "Celadon City",
+   "pokemon": [
+    "grimer",
+    "muk",
+    "pikachu",
+    "wobbuffet",
+    "larvitar"
+   ]
+  },
+  {
+   "name": "Route 28",
+   "pokemon": [
+    "tangela",
+    "ponyta",
+    "rapidash",
+    "arbok",
+    "doduo",
+    "dodrio",
+    "poliwhirl",
+    "golbat",
+    "poliwag",
+    "magikarp"
+   ]
+  },
+  {
+   "name": "Mt. Silver (Outside)",
+   "pokemon": [
+    "ursaring",
+    "golem",
+    "rapidash",
+    "skarmory",
+    "venusaur",
+    "charizard",
+    "donphan",
+    "quagsire",
+    "crobat",
+    "houndoom",
+    "blastoise",
+    "poliwhirl",
+    "poliwag",
+    "magikarp"
+   ]
+  },
+  {
+   "name": "Mt. Silver Room 1",
+   "pokemon": [
+    "graveler",
+    "ursaring",
+    "onix",
+    "magmar",
+    "golbat",
+    "larvitar",
+    "golduck"
+   ]
+  },
+  {
+   "name": "Mt. Silver Room 2",
+   "pokemon": [
+    "golbat",
+    "machoke",
+    "ursaring",
+    "parasect",
+    "larvitar",
+    "golduck",
+    "misdreavus",
+    "seaking",
+    "goldeen",
+    "magikarp"
+   ]
+  },
+  {
+   "name": "Mt. Silver Room 3",
+   "pokemon": [
+    "golbat",
+    "onix",
+    "graveler",
+    "ursaring",
+    "larvitar",
+    "pupitar",
+    "golduck",
+    "mewtwo"
+   ]
+  },
+  {
+   "name": "Mt. Silver Item Rooms",
+   "pokemon": [
+    "golbat",
+    "parasect",
+    "misdreavus"
+   ]
+  }
+ ],
+ "speciesChanges": [
+  {
+   "species": "aipom",
+   "types": [
+    "normal"
+   ],
+   "stats": {
+    "hp": 70,
+    "attack": 90,
+    "defense": 65,
+    "special-attack": 40,
+    "special-defense": 65,
+    "speed": 90
+   }
+  },
+  {
+   "species": "arbok",
+   "types": [
+    "poison"
+   ],
+   "stats": {
+    "hp": 62,
+    "attack": 95,
+    "defense": 69,
+    "special-attack": 65,
+    "special-defense": 79,
+    "speed": 90
+   }
+  },
+  {
+   "species": "ariados",
+   "types": [
+    "bug",
+    "poison"
+   ],
+   "stats": {
+    "hp": 70,
+    "attack": 90,
+    "defense": 70,
+    "special-attack": 70,
+    "special-defense": 70,
+    "speed": 80
+   }
+  },
+  {
+   "species": "azumarill",
+   "types": [
+    "water"
+   ],
+   "stats": {
+    "hp": 100,
+    "attack": 50,
+    "defense": 80,
+    "special-attack": 70,
+    "special-defense": 80,
+    "speed": 50
+   }
+  },
+  {
+   "species": "bellossom",
+   "types": [
+    "grass"
+   ],
+   "stats": {
+    "hp": 90,
+    "attack": 80,
+    "defense": 95,
+    "special-attack": 90,
+    "special-defense": 100,
+    "speed": 50
+   }
+  },
+  {
+   "species": "clefable",
+   "types": [
+    "normal"
+   ],
+   "stats": {
+    "hp": 95,
+    "attack": 70,
+    "defense": 73,
+    "special-attack": 95,
+    "special-defense": 90,
+    "speed": 60
+   }
+  },
+  {
+   "species": "corsola",
+   "types": [
+    "water",
+    "rock"
+   ],
+   "stats": {
+    "hp": 85,
+    "attack": 55,
+    "defense": 95,
+    "special-attack": 65,
+    "special-defense": 95,
+    "speed": 35
+   }
+  },
+  {
+   "species": "delibird",
+   "types": [
+    "ice",
+    "flying"
+   ],
+   "stats": {
+    "hp": 60,
+    "attack": 75,
+    "defense": 55,
+    "special-attack": 85,
+    "special-defense": 45,
+    "speed": 80
+   }
+  },
+  {
+   "species": "dewgong",
+   "types": [
+    "water",
+    "ice"
+   ],
+   "stats": {
+    "hp": 90,
+    "attack": 60,
+    "defense": 80,
+    "special-attack": 80,
+    "special-defense": 95,
+    "speed": 70
+   }
+  },
+  {
+   "species": "dugtrio",
+   "types": [
+    "ground"
+   ],
+   "stats": {
+    "hp": 35,
+    "attack": 90,
+    "defense": 50,
+    "special-attack": 50,
+    "special-defense": 70,
+    "speed": 120
+   }
+  },
+  {
+   "species": "ekans",
+   "types": [
+    "poison"
+   ],
+   "stats": {
+    "hp": 40,
+    "attack": 65,
+    "defense": 44,
+    "special-attack": 40,
+    "special-defense": 54,
+    "speed": 60
+   }
+  },
+  {
+   "species": "entei",
+   "types": [
+    "fire"
+   ],
+   "stats": {
+    "hp": 115,
+    "attack": 90,
+    "defense": 85,
+    "special-attack": 115,
+    "special-defense": 75,
+    "speed": 100
+   }
+  },
+  {
+   "species": "flareon",
+   "types": [
+    "fire"
+   ],
+   "stats": {
+    "hp": 65,
+    "attack": 130,
+    "defense": 60,
+    "special-attack": 110,
+    "special-defense": 95,
+    "speed": 65
+   }
+  },
+  {
+   "species": "furret",
+   "types": [
+    "normal"
+   ],
+   "stats": {
+    "hp": 85,
+    "attack": 76,
+    "defense": 64,
+    "special-attack": 55,
+    "special-defense": 55,
+    "speed": 90
+   }
+  },
+  {
+   "species": "gligar",
+   "types": [
+    "ground",
+    "flying"
+   ],
+   "stats": {
+    "hp": 70,
+    "attack": 85,
+    "defense": 105,
+    "special-attack": 35,
+    "special-defense": 65,
+    "speed": 90
+   }
+  },
+  {
+   "species": "gloom",
+   "types": [
+    "grass",
+    "poison"
+   ],
+   "stats": {
+    "hp": 70,
+    "attack": 65,
+    "defense": 70,
+    "special-attack": 85,
+    "special-defense": 75,
+    "speed": 40
+   }
+  },
+  {
+   "species": "hitmonchan",
+   "types": [
+    "fighting"
+   ],
+   "stats": {
+    "hp": 50,
+    "attack": 105,
+    "defense": 79,
+    "special-attack": 35,
+    "special-defense": 110,
+    "speed": 81
+   }
+  },
+  {
+   "species": "hitmonlee",
+   "types": [
+    "fighting"
+   ],
+   "stats": {
+    "hp": 50,
+    "attack": 120,
+    "defense": 58,
+    "special-attack": 35,
+    "special-defense": 110,
+    "speed": 87
+   }
+  },
+  {
+   "species": "hitmontop",
+   "types": [
+    "fighting"
+   ],
+   "stats": {
+    "hp": 50,
+    "attack": 95,
+    "defense": 95,
+    "special-attack": 35,
+    "special-defense": 110,
+    "speed": 75
+   }
+  },
+  {
+   "species": "ledian",
+   "types": [
+    "bug",
+    "flying"
+   ],
+   "stats": {
+    "hp": 75,
+    "attack": 35,
+    "defense": 50,
+    "special-attack": 55,
+    "special-defense": 110,
+    "speed": 85
+   }
+  },
+  {
+   "species": "lickitung",
+   "types": [
+    "normal"
+   ],
+   "stats": {
+    "hp": 95,
+    "attack": 70,
+    "defense": 85,
+    "special-attack": 75,
+    "special-defense": 85,
+    "speed": 30
+   }
+  },
+  {
+   "species": "magcargo",
+   "types": [
+    "fire",
+    "rock"
+   ],
+   "stats": {
+    "hp": 60,
+    "attack": 80,
+    "defense": 130,
+    "special-attack": 90,
+    "special-defense": 80,
+    "speed": 30
+   }
+  },
+  {
+   "species": "magmar",
+   "types": [
+    "fire"
+   ],
+   "stats": {
+    "hp": 75,
+    "attack": 85,
+    "defense": 57,
+    "special-attack": 100,
+    "special-defense": 85,
+    "speed": 93
+   }
+  },
+  {
+   "species": "mantine",
+   "types": [
+    "water",
+    "flying"
+   ],
+   "stats": {
+    "hp": 65,
+    "attack": 50,
+    "defense": 70,
+    "special-attack": 80,
+    "special-defense": 140,
+    "speed": 70
+   }
+  },
+  {
+   "species": "marowak",
+   "types": [
+    "ground"
+   ],
+   "stats": {
+    "hp": 65,
+    "attack": 80,
+    "defense": 110,
+    "special-attack": 50,
+    "special-defense": 80,
+    "speed": 45
+   }
+  },
+  {
+   "species": "misdreavus",
+   "types": [
+    "ghost"
+   ],
+   "stats": {
+    "hp": 60,
+    "attack": 60,
+    "defense": 60,
+    "special-attack": 95,
+    "special-defense": 95,
+    "speed": 90
+   }
+  },
+  {
+   "species": "murkrow",
+   "types": [
+    "dark",
+    "flying"
+   ],
+   "stats": {
+    "hp": 70,
+    "attack": 105,
+    "defense": 52,
+    "special-attack": 76,
+    "special-defense": 52,
+    "speed": 95
+   }
+  },
+  {
+   "species": "ninetales",
+   "types": [
+    "fire"
+   ],
+   "stats": {
+    "hp": 78,
+    "attack": 71,
+    "defense": 80,
+    "special-attack": 86,
+    "special-defense": 100,
+    "speed": 100
+   }
+  },
+  {
+   "species": "oddish",
+   "types": [
+    "grass",
+    "poison"
+   ],
+   "stats": {
+    "hp": 50,
+    "attack": 50,
+    "defense": 55,
+    "special-attack": 75,
+    "special-defense": 65,
+    "speed": 30
+   }
+  },
+  {
+   "species": "pikachu",
+   "types": [
+    "electric"
+   ],
+   "stats": {
+    "hp": 35,
+    "attack": 55,
+    "defense": 40,
+    "special-attack": 50,
+    "special-defense": 50,
+    "speed": 90
+   }
+  },
+  {
+   "species": "piloswine",
+   "types": [
+    "ice",
+    "ground"
+   ],
+   "stats": {
+    "hp": 100,
+    "attack": 100,
+    "defense": 80,
+    "special-attack": 80,
+    "special-defense": 70,
+    "speed": 50
+   }
+  },
+  {
+   "species": "ponyta",
+   "types": [
+    "fire"
+   ],
+   "stats": {
+    "hp": 50,
+    "attack": 85,
+    "defense": 55,
+    "special-attack": 65,
+    "special-defense": 65,
+    "speed": 100
+   }
+  },
+  {
+   "species": "quagsire",
+   "types": [
+    "water",
+    "ground"
+   ],
+   "stats": {
+    "hp": 95,
+    "attack": 85,
+    "defense": 85,
+    "special-attack": 75,
+    "special-defense": 75,
+    "speed": 35
+   }
+  },
+  {
+   "species": "qwilfish",
+   "types": [
+    "water",
+    "poison"
+   ],
+   "stats": {
+    "hp": 75,
+    "attack": 95,
+    "defense": 85,
+    "special-attack": 65,
+    "special-defense": 75,
+    "speed": 85
+   }
+  },
+  {
+   "species": "rapidash",
+   "types": [
+    "fire"
+   ],
+   "stats": {
+    "hp": 65,
+    "attack": 100,
+    "defense": 70,
+    "special-attack": 80,
+    "special-defense": 80,
+    "speed": 115
+   }
+  },
+  {
+   "species": "shellder",
+   "types": [
+    "water"
+   ],
+   "stats": {
+    "hp": 35,
+    "attack": 65,
+    "defense": 100,
+    "special-attack": 45,
+    "special-defense": 25,
+    "speed": 40
+   }
+  },
+  {
+   "species": "slugma",
+   "types": [
+    "fire"
+   ],
+   "stats": {
+    "hp": 50,
+    "attack": 70,
+    "defense": 60,
+    "special-attack": 70,
+    "special-defense": 60,
+    "speed": 20
+   }
+  },
+  {
+   "species": "sneasel",
+   "types": [
+    "dark",
+    "ice"
+   ],
+   "stats": {
+    "hp": 55,
+    "attack": 95,
+    "defense": 55,
+    "special-attack": 70,
+    "special-defense": 75,
+    "speed": 115
+   }
+  },
+  {
+   "species": "sudowoodo",
+   "types": [
+    "rock"
+   ],
+   "stats": {
+    "hp": 80,
+    "attack": 100,
+    "defense": 115,
+    "special-attack": 30,
+    "special-defense": 85,
+    "speed": 30
+   }
+  },
+  {
+   "species": "sunflora",
+   "types": [
+    "grass"
+   ],
+   "stats": {
+    "hp": 75,
+    "attack": 75,
+    "defense": 55,
+    "special-attack": 125,
+    "special-defense": 85,
+    "speed": 30
+   }
+  },
+  {
+   "species": "swinub",
+   "types": [
+    "ice",
+    "ground"
+   ],
+   "stats": {
+    "hp": 80,
+    "attack": 65,
+    "defense": 40,
+    "special-attack": 65,
+    "special-defense": 40,
+    "speed": 50
+   }
+  },
+  {
+   "species": "togetic",
+   "types": [
+    "normal",
+    "flying"
+   ],
+   "stats": {
+    "hp": 85,
+    "attack": 50,
+    "defense": 85,
+    "special-attack": 80,
+    "special-defense": 105,
+    "speed": 40
+   }
+  },
+  {
+   "species": "venomoth",
+   "types": [
+    "bug",
+    "poison"
+   ],
+   "stats": {
+    "hp": 70,
+    "attack": 75,
+    "defense": 60,
+    "special-attack": 95,
+    "special-defense": 75,
+    "speed": 100
+   }
+  },
+  {
+   "species": "vileplume",
+   "types": [
+    "grass",
+    "poison"
+   ],
+   "stats": {
+    "hp": 90,
+    "attack": 80,
+    "defense": 95,
+    "special-attack": 100,
+    "special-defense": 90,
+    "speed": 50
+   }
+  },
+  {
+   "species": "vulpix",
+   "types": [
+    "fire"
+   ],
+   "stats": {
+    "hp": 45,
+    "attack": 41,
+    "defense": 45,
+    "special-attack": 60,
+    "special-defense": 70,
+    "speed": 75
+   }
+  },
+  {
+   "species": "weezing",
+   "types": [
+    "poison"
+   ],
+   "stats": {
+    "hp": 75,
+    "attack": 90,
+    "defense": 120,
+    "special-attack": 85,
+    "special-defense": 70,
+    "speed": 60
+   }
+  },
+  {
+   "species": "wigglytuff",
+   "types": [
+    "normal"
+   ],
+   "stats": {
+    "hp": 140,
+    "attack": 70,
+    "defense": 55,
+    "special-attack": 85,
+    "special-defense": 55,
+    "speed": 45
+   }
+  },
+  {
+   "species": "yanma",
+   "types": [
+    "bug",
+    "flying"
+   ],
+   "stats": {
+    "hp": 75,
+    "attack": 105,
+    "defense": 65,
+    "special-attack": 65,
+    "special-defense": 45,
+    "speed": 95
+   }
+  }
+ ],
+ "notes": "All data comes from the game source at release tag V1.3.1. The README's official Google Doc has been deleted, so nothing could be cross-checked against docs. Areas include grass (all times of day), surf, Old/Good/Super Rod and time-of-day fish, headbutt trees (common and rare), Rock Smash, swarms, the Bug-Catching Contest, scripted gifts and statics, the Odd Egg (Route 34 Day-Care) and the Shuckle gift (Cianwood). Fishing is listed only on maps that also have a surf table, because the map header gives a fish group even to maps with no water. Left out: starters, the Route 29 catching demo, in-game trades, and the roaming Raikou and Entei. Team Rocket Base B1F has trap item-ball Pokémon (Voltorb, Geodude, Koffing), and Electrode in B2F is a forced battle. The area order is my own story order. Kanto gyms are post-game with fixed teams (aces: Brock 66, Misty 63, Surge 60, Erika 62, Janine 64, Sabrina 66, Blaine 67, Blue 69), and Red is 93. They are not in caps. Gen 2 has no abilities, and stats are compared with vanilla Crystal (Clefable etc. keep Gen 2 types).",
+ "slug": "crystal-legacy"
+}

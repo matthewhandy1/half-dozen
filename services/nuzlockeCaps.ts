@@ -4,6 +4,8 @@ import { NuzlockeRun } from '../types';
 // badge = badges the player has before that fight (Alola: trials finished). Elite Four = the
 // highest of the four. First battles only; B2W2 is Normal Mode, Gen 2 Kanto gyms in one common
 // order, Scarlet/Violet gyms in level order. Source: Bulbapedia gym and trainer pages (Dec 2026).
+import { ROM_HACK_LIST } from './nuzlocke';
+
 export interface LevelCap { label: string; level: number; badge: number }
 
 export const LEVEL_CAPS: Record<string, LevelCap[]> = {
@@ -247,4 +249,10 @@ export function currentCapIndex(run: NuzlockeRun, caps: LevelCap[]): number {
   if (run.capIndex !== undefined && run.capIndex >= 0 && run.capIndex < caps.length) return run.capIndex;
   const i = caps.findIndex(c => c.badge >= run.badges);
   return i === -1 ? caps.length - 1 : i;
+}
+
+// ROM hacks bring their own caps and notes (data/romhacks.json)
+for (const h of ROM_HACK_LIST) {
+  if (h.caps.length) LEVEL_CAPS[h.key] = h.caps;
+  if (h.capNotes) CAP_NOTES[h.key] = h.capNotes;
 }

@@ -1,0 +1,3333 @@
+{
+ "key": "emerald-legacy",
+ "name": "Emerald Legacy",
+ "version": "1.1.4",
+ "baseGame": "Emerald",
+ "mechanics": "gen3",
+ "sources": [
+  "https://github.com/cRz-Shadows/Pokemon_Emerald_Legacy (tag V1.1.4: src/data/wild_encounters.json, src/data/trainers.h, src/data/trainer_parties.h, src/data/pokemon/species_info.h, src/battle_setup.c, data/maps/*/scripts.inc)",
+  "https://github.com/cRz-Shadows/Pokemon_Emerald_Legacy/releases/tag/V1.1.4",
+  "https://mryakobo.github.io/poke-emerald-legacy-docs/ (official doc, web copy)",
+  "https://docs.google.com/spreadsheets/d/1euQCVphGYMXH9cEX2CwEztvbxzvF9Hik6fAoxq0_e7k (Sorted Encounters, used for area order)",
+  "https://docs.google.com/spreadsheets/d/1XyuXmMi0sodXXR8yG7_6RYDwIn4L56QNFGdcFl4PsOI (ChangeDex)",
+  "https://github.com/pret/pokeemerald (vanilla baseline for stat comparison)"
+ ],
+ "caps": [
+  {
+   "label": "Roxanne",
+   "level": 15,
+   "badge": 0
+  },
+  {
+   "label": "Brawly",
+   "level": 19,
+   "badge": 1
+  },
+  {
+   "label": "Wattson",
+   "level": 25,
+   "badge": 2
+  },
+  {
+   "label": "Flannery",
+   "level": 32,
+   "badge": 3
+  },
+  {
+   "label": "Norman",
+   "level": 33,
+   "badge": 4
+  },
+  {
+   "label": "Winona",
+   "level": 38,
+   "badge": 5
+  },
+  {
+   "label": "Tate & Liza",
+   "level": 45,
+   "badge": 6
+  },
+  {
+   "label": "Wallace",
+   "level": 51,
+   "badge": 7
+  },
+  {
+   "label": "Sidney",
+   "level": 53,
+   "badge": 8
+  },
+  {
+   "label": "Phoebe",
+   "level": 54,
+   "badge": 8
+  },
+  {
+   "label": "Glacia",
+   "level": 55,
+   "badge": 8
+  },
+  {
+   "label": "Drake",
+   "level": 56,
+   "badge": 8
+  },
+  {
+   "label": "Champion Steven",
+   "level": 58,
+   "badge": 8
+  }
+ ],
+ "capNotes": "In Emerald Legacy, Wallace is the Sootopolis (8th) gym leader and Steven is the Champion. Brawly scales if you skip him: his ace is 26 after Wattson and 32 after Flannery. Hard Mode's built-in cap is the highest level on the next gym leader's team, and through the whole Elite Four it is Steven's 58.",
+ "areas": [
+  {
+   "name": "Route 101",
+   "pokemon": [
+    "wurmple",
+    "poochyena",
+    "zigzagoon"
+   ]
+  },
+  {
+   "name": "Route 103",
+   "pokemon": [
+    "poochyena",
+    "seedot",
+    "surskit",
+    "wingull",
+    "zigzagoon",
+    "lotad",
+    "tentacool",
+    "pelipper",
+    "magikarp",
+    "wailmer",
+    "sharpedo"
+   ]
+  },
+  {
+   "name": "Route 102",
+   "pokemon": [
+    "poochyena",
+    "wurmple",
+    "zigzagoon",
+    "lotad",
+    "ralts",
+    "seedot",
+    "marill",
+    "goldeen",
+    "magikarp",
+    "corphish"
+   ]
+  },
+  {
+   "name": "Route 104",
+   "pokemon": [
+    "poochyena",
+    "wurmple",
+    "marill",
+    "taillow",
+    "wingull",
+    "pelipper",
+    "magikarp"
+   ]
+  },
+  {
+   "name": "Petalburg Woods",
+   "pokemon": [
+    "zigzagoon",
+    "wurmple",
+    "shroomish",
+    "silcoon",
+    "cascoon",
+    "taillow",
+    "slakoth"
+   ]
+  },
+  {
+   "name": "Route 116",
+   "pokemon": [
+    "poochyena",
+    "vulpix",
+    "nincada",
+    "spoink",
+    "taillow",
+    "skitty"
+   ]
+  },
+  {
+   "name": "Rustboro City",
+   "pokemon": [
+    "lileep",
+    "anorith",
+    "omanyte",
+    "kabuto",
+    "aerodactyl"
+   ]
+  },
+  {
+   "name": "Rusturf Tunnel",
+   "pokemon": [
+    "whismur",
+    "geodude",
+    "igglybuff"
+   ]
+  },
+  {
+   "name": "Dewford Town",
+   "pokemon": [
+    "tentacool",
+    "wingull",
+    "pelipper",
+    "magikarp",
+    "wailmer"
+   ]
+  },
+  {
+   "name": "Route 106",
+   "pokemon": [
+    "tentacool",
+    "wingull",
+    "pelipper",
+    "horsea",
+    "magikarp",
+    "wailmer"
+   ]
+  },
+  {
+   "name": "Route 107",
+   "pokemon": [
+    "tentacool",
+    "wingull",
+    "pelipper",
+    "magikarp",
+    "horsea",
+    "wailmer"
+   ]
+  },
+  {
+   "name": "Petalburg City",
+   "pokemon": [
+    "marill",
+    "magikarp",
+    "goldeen",
+    "corphish"
+   ]
+  },
+  {
+   "name": "Route 115",
+   "pokemon": [
+    "zangoose",
+    "taillow",
+    "swablu",
+    "swellow",
+    "jigglypuff",
+    "wingull",
+    "seviper",
+    "tentacool",
+    "pelipper",
+    "magikarp",
+    "wailmer"
+   ]
+  },
+  {
+   "name": "Granite Cave 1F",
+   "pokemon": [
+    "zubat",
+    "makuhita",
+    "abra",
+    "geodude"
+   ]
+  },
+  {
+   "name": "Granite Cave B1F",
+   "pokemon": [
+    "zubat",
+    "aron",
+    "abra",
+    "makuhita",
+    "nosepass"
+   ]
+  },
+  {
+   "name": "Granite Cave B2F",
+   "pokemon": [
+    "zubat",
+    "aron",
+    "abra",
+    "makuhita",
+    "nosepass",
+    "sableye",
+    "geodude"
+   ]
+  },
+  {
+   "name": "Granite Cave (Steven's Room)",
+   "pokemon": [
+    "zubat",
+    "makuhita",
+    "abra",
+    "aron",
+    "beldum"
+   ]
+  },
+  {
+   "name": "Route 109",
+   "pokemon": [
+    "tentacool",
+    "wingull",
+    "pelipper",
+    "corphish",
+    "magikarp",
+    "horsea",
+    "wailmer"
+   ]
+  },
+  {
+   "name": "Slateport City",
+   "pokemon": [
+    "tentacool",
+    "wingull",
+    "pelipper",
+    "magikarp",
+    "corsola",
+    "wailmer"
+   ]
+  },
+  {
+   "name": "Route 110",
+   "pokemon": [
+    "poochyena",
+    "electrike",
+    "gulpin",
+    "ponyta",
+    "minun",
+    "oddish",
+    "wingull",
+    "plusle",
+    "tentacool",
+    "pelipper",
+    "magikarp",
+    "wailmer",
+    "eevee"
+   ]
+  },
+  {
+   "name": "Mauville City",
+   "pokemon": [
+    "porygon"
+   ]
+  },
+  {
+   "name": "Route 117",
+   "pokemon": [
+    "poochyena",
+    "oddish",
+    "roselia",
+    "sandshrew",
+    "marill",
+    "illumise",
+    "volbeat",
+    "seedot",
+    "goldeen",
+    "magikarp",
+    "corphish"
+   ]
+  },
+  {
+   "name": "Route 118",
+   "pokemon": [
+    "zigzagoon",
+    "electrike",
+    "linoone",
+    "manectric",
+    "pelipper",
+    "wingull",
+    "kecleon",
+    "tentacool",
+    "magikarp",
+    "clamperl",
+    "staryu",
+    "carvanha",
+    "sharpedo"
+   ]
+  },
+  {
+   "name": "Route 111",
+   "pokemon": [
+    "sandshrew",
+    "trapinch",
+    "baltoy",
+    "cacnea",
+    "cacturne",
+    "marill",
+    "goldeen",
+    "geodude",
+    "magikarp",
+    "barboach"
+   ]
+  },
+  {
+   "name": "Trainer Hill",
+   "pokemon": [
+    "snorlax"
+   ]
+  },
+  {
+   "name": "Route 112",
+   "pokemon": [
+    "numel",
+    "marill",
+    "phanpy",
+    "meditite"
+   ]
+  },
+  {
+   "name": "Lavaridge Town",
+   "pokemon": [
+    "wynaut"
+   ]
+  },
+  {
+   "name": "Fiery Path",
+   "pokemon": [
+    "numel",
+    "koffing",
+    "machop",
+    "torkoal",
+    "slugma",
+    "grimer"
+   ]
+  },
+  {
+   "name": "Route 113",
+   "pokemon": [
+    "spinda",
+    "slugma",
+    "sneasel",
+    "phanpy",
+    "skarmory"
+   ]
+  },
+  {
+   "name": "Route 114",
+   "pokemon": [
+    "swablu",
+    "lotad",
+    "lombre",
+    "seviper",
+    "zangoose",
+    "marill",
+    "goldeen",
+    "geodude",
+    "magikarp",
+    "barboach"
+   ]
+  },
+  {
+   "name": "Jagged Pass",
+   "pokemon": [
+    "numel",
+    "machop",
+    "spoink"
+   ]
+  },
+  {
+   "name": "Meteor Falls 1F Room 1",
+   "pokemon": [
+    "zubat",
+    "mawile",
+    "solrock",
+    "lunatone",
+    "bagon",
+    "magikarp",
+    "goldeen",
+    "barboach"
+   ]
+  },
+  {
+   "name": "Mirage Tower 1F",
+   "pokemon": [
+    "sandshrew",
+    "trapinch"
+   ]
+  },
+  {
+   "name": "Mirage Tower 2F",
+   "pokemon": [
+    "sandshrew",
+    "trapinch"
+   ]
+  },
+  {
+   "name": "Mirage Tower 3F",
+   "pokemon": [
+    "sandshrew",
+    "trapinch"
+   ]
+  },
+  {
+   "name": "Mirage Tower 4F",
+   "pokemon": [
+    "sandshrew",
+    "trapinch"
+   ]
+  },
+  {
+   "name": "Route 105",
+   "pokemon": [
+    "tentacool",
+    "wingull",
+    "pelipper",
+    "magikarp",
+    "horsea",
+    "wailmer"
+   ]
+  },
+  {
+   "name": "Abandoned Ship (Rooms B1F)",
+   "pokemon": [
+    "tentacool",
+    "tentacruel",
+    "magikarp"
+   ]
+  },
+  {
+   "name": "Abandoned Ship (Hidden Floor Corridors)",
+   "pokemon": [
+    "tentacool",
+    "tentacruel",
+    "magikarp"
+   ]
+  },
+  {
+   "name": "Route 108",
+   "pokemon": [
+    "tentacool",
+    "wingull",
+    "pelipper",
+    "magikarp",
+    "horsea",
+    "wailmer"
+   ]
+  },
+  {
+   "name": "New Mauville (Entrance)",
+   "pokemon": [
+    "voltorb",
+    "magnemite"
+   ]
+  },
+  {
+   "name": "New Mauville (Inside)",
+   "pokemon": [
+    "voltorb",
+    "magnemite",
+    "electrode",
+    "magneton"
+   ]
+  },
+  {
+   "name": "Route 119",
+   "pokemon": [
+    "zigzagoon",
+    "linoone",
+    "gloom",
+    "oddish",
+    "tropius",
+    "kecleon",
+    "tentacool",
+    "wingull",
+    "pelipper",
+    "magikarp",
+    "carvanha",
+    "castform",
+    "feebas"
+   ]
+  },
+  {
+   "name": "Route 120",
+   "pokemon": [
+    "poochyena",
+    "mightyena",
+    "marill",
+    "azumarill",
+    "gloom",
+    "absol",
+    "kecleon",
+    "goldeen",
+    "magikarp",
+    "barboach"
+   ]
+  },
+  {
+   "name": "Fortree City",
+   "pokemon": [
+    "togepi"
+   ]
+  },
+  {
+   "name": "Route 121",
+   "pokemon": [
+    "shuppet",
+    "mightyena",
+    "azumarill",
+    "gloom",
+    "absol",
+    "kecleon",
+    "tentacool",
+    "wingull",
+    "pelipper",
+    "magikarp",
+    "wailmer"
+   ]
+  },
+  {
+   "name": "Safari Zone Southwest",
+   "pokemon": [
+    "oddish",
+    "girafarig",
+    "natu",
+    "doduo",
+    "gloom",
+    "wobbuffet",
+    "pikachu",
+    "psyduck",
+    "magikarp",
+    "goldeen",
+    "seaking"
+   ]
+  },
+  {
+   "name": "Safari Zone North",
+   "pokemon": [
+    "phanpy",
+    "oddish",
+    "natu",
+    "gloom",
+    "xatu",
+    "heracross",
+    "geodude"
+   ]
+  },
+  {
+   "name": "Safari Zone Northwest",
+   "pokemon": [
+    "rhyhorn",
+    "oddish",
+    "doduo",
+    "gloom",
+    "dodrio",
+    "pinsir",
+    "psyduck",
+    "golduck",
+    "magikarp",
+    "goldeen",
+    "seaking"
+   ]
+  },
+  {
+   "name": "Safari Zone South",
+   "pokemon": [
+    "oddish",
+    "girafarig",
+    "murkrow",
+    "natu",
+    "doduo",
+    "gloom",
+    "wobbuffet",
+    "pikachu"
+   ]
+  },
+  {
+   "name": "Lilycove City",
+   "pokemon": [
+    "tentacool",
+    "wingull",
+    "pelipper",
+    "magikarp",
+    "wailmer",
+    "staryu",
+    "slaking",
+    "milotic",
+    "delcatty",
+    "gardevoir",
+    "aggron"
+   ]
+  },
+  {
+   "name": "Route 122",
+   "pokemon": [
+    "tentacool",
+    "wingull",
+    "tentacruel",
+    "pelipper",
+    "magikarp",
+    "wailmer",
+    "sharpedo"
+   ]
+  },
+  {
+   "name": "Mt. Pyre 1F",
+   "pokemon": [
+    "shuppet"
+   ]
+  },
+  {
+   "name": "Mt. Pyre 2F",
+   "pokemon": [
+    "shuppet"
+   ]
+  },
+  {
+   "name": "Mt. Pyre 3F",
+   "pokemon": [
+    "shuppet"
+   ]
+  },
+  {
+   "name": "Mt. Pyre 4F",
+   "pokemon": [
+    "shuppet",
+    "duskull"
+   ]
+  },
+  {
+   "name": "Mt. Pyre 5F",
+   "pokemon": [
+    "shuppet",
+    "duskull"
+   ]
+  },
+  {
+   "name": "Mt. Pyre 6F",
+   "pokemon": [
+    "shuppet",
+    "duskull"
+   ]
+  },
+  {
+   "name": "Mt. Pyre (Exterior)",
+   "pokemon": [
+    "shuppet",
+    "vulpix",
+    "pelipper",
+    "meditite"
+   ]
+  },
+  {
+   "name": "Mt. Pyre (Summit)",
+   "pokemon": [
+    "shuppet",
+    "duskull",
+    "chimecho"
+   ]
+  },
+  {
+   "name": "Route 123",
+   "pokemon": [
+    "poochyena",
+    "shuppet",
+    "mightyena",
+    "gloom",
+    "roselia",
+    "pelipper",
+    "wingull",
+    "kecleon",
+    "tentacool",
+    "magikarp",
+    "wailmer"
+   ]
+  },
+  {
+   "name": "Magma Hideout 1F",
+   "pokemon": [
+    "geodude",
+    "torkoal",
+    "graveler"
+   ]
+  },
+  {
+   "name": "Magma Hideout 2F Room 1",
+   "pokemon": [
+    "geodude",
+    "torkoal",
+    "graveler"
+   ]
+  },
+  {
+   "name": "Magma Hideout 2F Room 2",
+   "pokemon": [
+    "geodude",
+    "torkoal",
+    "graveler"
+   ]
+  },
+  {
+   "name": "Magma Hideout 2F Room 3",
+   "pokemon": [
+    "geodude",
+    "torkoal",
+    "graveler"
+   ]
+  },
+  {
+   "name": "Magma Hideout 3F Room 1",
+   "pokemon": [
+    "geodude",
+    "torkoal",
+    "graveler"
+   ]
+  },
+  {
+   "name": "Magma Hideout 3F Room 2",
+   "pokemon": [
+    "geodude",
+    "torkoal",
+    "graveler"
+   ]
+  },
+  {
+   "name": "Magma Hideout 3F Room 3",
+   "pokemon": [
+    "geodude",
+    "torkoal",
+    "graveler"
+   ]
+  },
+  {
+   "name": "Magma Hideout 4F",
+   "pokemon": [
+    "geodude",
+    "torkoal",
+    "graveler"
+   ]
+  },
+  {
+   "name": "Aqua Hideout B1F",
+   "pokemon": [
+    "electrode"
+   ]
+  },
+  {
+   "name": "Route 124",
+   "pokemon": [
+    "tentacool",
+    "wingull",
+    "tentacruel",
+    "pelipper",
+    "wailmer",
+    "magikarp",
+    "sharpedo"
+   ]
+  },
+  {
+   "name": "Route 125",
+   "pokemon": [
+    "tentacool",
+    "wingull",
+    "tentacruel",
+    "pelipper",
+    "wailmer",
+    "magikarp",
+    "sharpedo"
+   ]
+  },
+  {
+   "name": "Underwater (Route 124)",
+   "pokemon": [
+    "clamperl",
+    "chinchou",
+    "relicanth",
+    "lanturn"
+   ]
+  },
+  {
+   "name": "Route 126",
+   "pokemon": [
+    "tentacool",
+    "wingull",
+    "tentacruel",
+    "pelipper",
+    "wailmer",
+    "magikarp",
+    "sharpedo"
+   ]
+  },
+  {
+   "name": "Underwater (Route 126)",
+   "pokemon": [
+    "clamperl",
+    "chinchou",
+    "relicanth",
+    "lanturn"
+   ]
+  },
+  {
+   "name": "Mossdeep City",
+   "pokemon": [
+    "tentacool",
+    "wingull",
+    "pelipper",
+    "magikarp",
+    "wailmer",
+    "sharpedo",
+    "beldum"
+   ]
+  },
+  {
+   "name": "Shoal Cave (Low Tide) Stairs Room",
+   "pokemon": [
+    "snorunt",
+    "spheal",
+    "golbat",
+    "swinub",
+    "piloswine",
+    "sealeo"
+   ]
+  },
+  {
+   "name": "Shoal Cave (Low Tide) Lower Room",
+   "pokemon": [
+    "zubat",
+    "spheal",
+    "golbat",
+    "swinub",
+    "piloswine",
+    "sealeo"
+   ]
+  },
+  {
+   "name": "Shoal Cave (Low Tide) Inner Room",
+   "pokemon": [
+    "zubat",
+    "spheal",
+    "golbat",
+    "swinub",
+    "piloswine",
+    "sealeo",
+    "tentacool",
+    "magikarp",
+    "wailmer",
+    "seel"
+   ]
+  },
+  {
+   "name": "Shoal Cave (Low Tide) Entrance Room",
+   "pokemon": [
+    "zubat",
+    "spheal",
+    "golbat",
+    "swinub",
+    "sealeo",
+    "tentacool",
+    "magikarp",
+    "wailmer"
+   ]
+  },
+  {
+   "name": "Shoal Cave (Low Tide) Ice Room",
+   "pokemon": [
+    "snorunt",
+    "spheal",
+    "golbat",
+    "swinub",
+    "piloswine",
+    "sealeo",
+    "glalie"
+   ]
+  },
+  {
+   "name": "Route 127",
+   "pokemon": [
+    "tentacool",
+    "wingull",
+    "tentacruel",
+    "pelipper",
+    "wailmer",
+    "magikarp",
+    "sharpedo"
+   ]
+  },
+  {
+   "name": "Route 128",
+   "pokemon": [
+    "tentacool",
+    "wingull",
+    "tentacruel",
+    "pelipper",
+    "wailmer",
+    "magikarp",
+    "luvdisc"
+   ]
+  },
+  {
+   "name": "Route 129",
+   "pokemon": [
+    "tentacool",
+    "wingull",
+    "tentacruel",
+    "wailmer",
+    "wailord",
+    "magikarp",
+    "sharpedo"
+   ]
+  },
+  {
+   "name": "Route 130",
+   "pokemon": [
+    "wynaut",
+    "tentacool",
+    "wingull",
+    "pelipper",
+    "magikarp",
+    "wailmer",
+    "sharpedo"
+   ]
+  },
+  {
+   "name": "Pacifidlog Town",
+   "pokemon": [
+    "tentacool",
+    "wingull",
+    "pelipper",
+    "magikarp",
+    "wailmer",
+    "sharpedo"
+   ]
+  },
+  {
+   "name": "Route 131",
+   "pokemon": [
+    "tentacool",
+    "wingull",
+    "tentacruel",
+    "wailmer",
+    "wailord",
+    "magikarp",
+    "sharpedo"
+   ]
+  },
+  {
+   "name": "Route 132",
+   "pokemon": [
+    "tentacruel",
+    "wingull",
+    "wailmer",
+    "wailord",
+    "magikarp",
+    "tentacool",
+    "sharpedo",
+    "horsea",
+    "corsola"
+   ]
+  },
+  {
+   "name": "Route 133",
+   "pokemon": [
+    "tentacruel",
+    "wingull",
+    "wailmer",
+    "wailord",
+    "magikarp",
+    "tentacool",
+    "sharpedo",
+    "horsea",
+    "corsola"
+   ]
+  },
+  {
+   "name": "Route 134",
+   "pokemon": [
+    "tentacruel",
+    "wingull",
+    "wailmer",
+    "wailord",
+    "magikarp",
+    "tentacool",
+    "sharpedo",
+    "horsea",
+    "corsola"
+   ]
+  },
+  {
+   "name": "Seafloor Cavern Entrance",
+   "pokemon": [
+    "tentacool",
+    "zubat",
+    "golbat",
+    "magikarp",
+    "wailmer"
+   ]
+  },
+  {
+   "name": "Seafloor Cavern Room 1",
+   "pokemon": [
+    "zubat",
+    "golbat"
+   ]
+  },
+  {
+   "name": "Seafloor Cavern Room 2",
+   "pokemon": [
+    "zubat",
+    "golbat"
+   ]
+  },
+  {
+   "name": "Seafloor Cavern Room 3",
+   "pokemon": [
+    "zubat",
+    "golbat"
+   ]
+  },
+  {
+   "name": "Seafloor Cavern Room 4",
+   "pokemon": [
+    "zubat",
+    "golbat"
+   ]
+  },
+  {
+   "name": "Seafloor Cavern Room 5",
+   "pokemon": [
+    "zubat",
+    "golbat"
+   ]
+  },
+  {
+   "name": "Seafloor Cavern Room 6",
+   "pokemon": [
+    "zubat",
+    "golbat",
+    "tentacool",
+    "magikarp",
+    "wailmer"
+   ]
+  },
+  {
+   "name": "Seafloor Cavern Room 7",
+   "pokemon": [
+    "zubat",
+    "golbat",
+    "tentacool",
+    "magikarp",
+    "wailmer"
+   ]
+  },
+  {
+   "name": "Seafloor Cavern Room 8",
+   "pokemon": [
+    "zubat",
+    "golbat"
+   ]
+  },
+  {
+   "name": "Sootopolis City",
+   "pokemon": [
+    "magikarp",
+    "tentacool",
+    "gyarados"
+   ]
+  },
+  {
+   "name": "Cave of Origin Entrance",
+   "pokemon": [
+    "zubat",
+    "golbat"
+   ]
+  },
+  {
+   "name": "Cave of Origin 1F",
+   "pokemon": [
+    "zubat",
+    "sableye",
+    "golbat"
+   ]
+  },
+  {
+   "name": "Sky Pillar 1F",
+   "pokemon": [
+    "sableye",
+    "golbat",
+    "claydol",
+    "banette"
+   ]
+  },
+  {
+   "name": "Sky Pillar 3F",
+   "pokemon": [
+    "sableye",
+    "golbat",
+    "claydol",
+    "banette"
+   ]
+  },
+  {
+   "name": "Sky Pillar 5F",
+   "pokemon": [
+    "sableye",
+    "golbat",
+    "claydol",
+    "banette",
+    "altaria"
+   ]
+  },
+  {
+   "name": "Sky Pillar (Top)",
+   "pokemon": [
+    "rayquaza"
+   ]
+  },
+  {
+   "name": "Meteor Falls 1F Room 2",
+   "pokemon": [
+    "golbat",
+    "solrock",
+    "lunatone",
+    "magikarp",
+    "goldeen",
+    "barboach",
+    "whiscash"
+   ]
+  },
+  {
+   "name": "Meteor Falls B1F Room 1",
+   "pokemon": [
+    "golbat",
+    "solrock",
+    "magikarp",
+    "goldeen",
+    "barboach",
+    "whiscash"
+   ]
+  },
+  {
+   "name": "Meteor Falls B1F Room 2",
+   "pokemon": [
+    "golbat",
+    "bagon",
+    "solrock",
+    "mawile",
+    "lunatone",
+    "magikarp",
+    "goldeen",
+    "barboach",
+    "whiscash"
+   ]
+  },
+  {
+   "name": "Meteor Falls (Steven's Cave)",
+   "pokemon": [
+    "golbat",
+    "solrock"
+   ]
+  },
+  {
+   "name": "Ever Grande City",
+   "pokemon": [
+    "tentacool",
+    "wingull",
+    "pelipper",
+    "magikarp",
+    "luvdisc",
+    "wailmer",
+    "corsola"
+   ]
+  },
+  {
+   "name": "Victory Road 1F",
+   "pokemon": [
+    "golbat",
+    "hariyama",
+    "lairon",
+    "exploud",
+    "aggron"
+   ]
+  },
+  {
+   "name": "Victory Road B1F",
+   "pokemon": [
+    "golbat",
+    "hariyama",
+    "rhydon",
+    "exploud",
+    "houndoom",
+    "houndour",
+    "aggron",
+    "graveler",
+    "geodude"
+   ]
+  },
+  {
+   "name": "Victory Road B2F",
+   "pokemon": [
+    "golbat",
+    "sableye",
+    "rhydon",
+    "nosepass",
+    "mawile",
+    "aggron",
+    "magikarp",
+    "goldeen",
+    "barboach",
+    "whiscash"
+   ]
+  },
+  {
+   "name": "Artisan Cave B1F",
+   "pokemon": [
+    "smeargle"
+   ]
+  },
+  {
+   "name": "Artisan Cave 1F",
+   "pokemon": [
+    "smeargle"
+   ]
+  },
+  {
+   "name": "Safari Zone Northeast",
+   "pokemon": [
+    "aipom",
+    "teddiursa",
+    "sunkern",
+    "ledyba",
+    "hoothoot",
+    "pineco",
+    "houndour",
+    "miltank",
+    "shuckle"
+   ]
+  },
+  {
+   "name": "Safari Zone Southeast",
+   "pokemon": [
+    "sunkern",
+    "mareep",
+    "aipom",
+    "spinarak",
+    "hoothoot",
+    "snubbull",
+    "stantler",
+    "gligar",
+    "wooper",
+    "marill",
+    "quagsire",
+    "magikarp",
+    "goldeen",
+    "remoraid",
+    "octillery"
+   ]
+  },
+  {
+   "name": "Desert Underpass",
+   "pokemon": [
+    "ditto",
+    "whismur",
+    "loudred"
+   ]
+  },
+  {
+   "name": "Altering Cave",
+   "pokemon": [
+    "zubat",
+    "mareep",
+    "pineco",
+    "houndour",
+    "teddiursa",
+    "aipom",
+    "shuckle",
+    "stantler",
+    "smeargle"
+   ]
+  },
+  {
+   "name": "Battle Frontier (East)",
+   "pokemon": [
+    "beldum",
+    "sudowoodo"
+   ]
+  },
+  {
+   "name": "Desert Ruins",
+   "pokemon": [
+    "regirock"
+   ]
+  },
+  {
+   "name": "Island Cave",
+   "pokemon": [
+    "regice"
+   ]
+  },
+  {
+   "name": "Ancient Tomb",
+   "pokemon": [
+    "registeel"
+   ]
+  },
+  {
+   "name": "Marine Cave",
+   "pokemon": [
+    "kyogre"
+   ]
+  },
+  {
+   "name": "Terra Cave",
+   "pokemon": [
+    "groudon"
+   ]
+  }
+ ],
+ "speciesChanges": [
+  {
+   "species": "ekans",
+   "types": [
+    "poison"
+   ],
+   "abilities": [
+    "intimidate",
+    "shed-skin"
+   ],
+   "stats": {
+    "hp": 40,
+    "attack": 65,
+    "defense": 44,
+    "special-attack": 40,
+    "special-defense": 54,
+    "speed": 60
+   }
+  },
+  {
+   "species": "arbok",
+   "types": [
+    "poison"
+   ],
+   "abilities": [
+    "intimidate",
+    "shed-skin"
+   ],
+   "stats": {
+    "hp": 62,
+    "attack": 95,
+    "defense": 69,
+    "special-attack": 65,
+    "special-defense": 79,
+    "speed": 90
+   }
+  },
+  {
+   "species": "pikachu",
+   "types": [
+    "electric"
+   ],
+   "abilities": [
+    "static"
+   ],
+   "stats": {
+    "hp": 35,
+    "attack": 55,
+    "defense": 40,
+    "special-attack": 50,
+    "special-defense": 50,
+    "speed": 90
+   }
+  },
+  {
+   "species": "clefable",
+   "types": [
+    "normal"
+   ],
+   "abilities": [
+    "cute-charm"
+   ],
+   "stats": {
+    "hp": 95,
+    "attack": 70,
+    "defense": 73,
+    "special-attack": 95,
+    "special-defense": 90,
+    "speed": 60
+   }
+  },
+  {
+   "species": "vulpix",
+   "types": [
+    "fire"
+   ],
+   "abilities": [
+    "flash-fire"
+   ],
+   "stats": {
+    "hp": 45,
+    "attack": 41,
+    "defense": 45,
+    "special-attack": 60,
+    "special-defense": 70,
+    "speed": 75
+   }
+  },
+  {
+   "species": "ninetales",
+   "types": [
+    "fire"
+   ],
+   "abilities": [
+    "flash-fire"
+   ],
+   "stats": {
+    "hp": 78,
+    "attack": 71,
+    "defense": 80,
+    "special-attack": 86,
+    "special-defense": 100,
+    "speed": 100
+   }
+  },
+  {
+   "species": "wigglytuff",
+   "types": [
+    "normal"
+   ],
+   "abilities": [
+    "cute-charm"
+   ],
+   "stats": {
+    "hp": 140,
+    "attack": 70,
+    "defense": 55,
+    "special-attack": 85,
+    "special-defense": 55,
+    "speed": 45
+   }
+  },
+  {
+   "species": "oddish",
+   "types": [
+    "grass",
+    "poison"
+   ],
+   "abilities": [
+    "chlorophyll"
+   ],
+   "stats": {
+    "hp": 50,
+    "attack": 50,
+    "defense": 55,
+    "special-attack": 75,
+    "special-defense": 65,
+    "speed": 30
+   }
+  },
+  {
+   "species": "gloom",
+   "types": [
+    "grass",
+    "poison"
+   ],
+   "abilities": [
+    "chlorophyll"
+   ],
+   "stats": {
+    "hp": 70,
+    "attack": 65,
+    "defense": 70,
+    "special-attack": 85,
+    "special-defense": 75,
+    "speed": 40
+   }
+  },
+  {
+   "species": "vileplume",
+   "types": [
+    "grass",
+    "poison"
+   ],
+   "abilities": [
+    "chlorophyll"
+   ],
+   "stats": {
+    "hp": 90,
+    "attack": 80,
+    "defense": 95,
+    "special-attack": 100,
+    "special-defense": 90,
+    "speed": 50
+   }
+  },
+  {
+   "species": "venomoth",
+   "types": [
+    "bug",
+    "poison"
+   ],
+   "abilities": [
+    "shield-dust"
+   ],
+   "stats": {
+    "hp": 70,
+    "attack": 75,
+    "defense": 60,
+    "special-attack": 95,
+    "special-defense": 75,
+    "speed": 100
+   }
+  },
+  {
+   "species": "dugtrio",
+   "types": [
+    "ground"
+   ],
+   "abilities": [
+    "sand-veil",
+    "arena-trap"
+   ],
+   "stats": {
+    "hp": 35,
+    "attack": 90,
+    "defense": 50,
+    "special-attack": 50,
+    "special-defense": 70,
+    "speed": 120
+   }
+  },
+  {
+   "species": "meowth",
+   "types": [
+    "normal"
+   ],
+   "abilities": [
+    "pickup",
+    "hustle"
+   ],
+   "stats": {
+    "hp": 40,
+    "attack": 45,
+    "defense": 35,
+    "special-attack": 40,
+    "special-defense": 40,
+    "speed": 90
+   }
+  },
+  {
+   "species": "persian",
+   "types": [
+    "normal"
+   ],
+   "abilities": [
+    "limber",
+    "hustle"
+   ],
+   "stats": {
+    "hp": 65,
+    "attack": 70,
+    "defense": 60,
+    "special-attack": 65,
+    "special-defense": 65,
+    "speed": 115
+   }
+  },
+  {
+   "species": "ponyta",
+   "types": [
+    "fire"
+   ],
+   "abilities": [
+    "run-away",
+    "flash-fire"
+   ],
+   "stats": {
+    "hp": 50,
+    "attack": 85,
+    "defense": 55,
+    "special-attack": 65,
+    "special-defense": 65,
+    "speed": 100
+   }
+  },
+  {
+   "species": "rapidash",
+   "types": [
+    "fire"
+   ],
+   "abilities": [
+    "run-away",
+    "flash-fire"
+   ],
+   "stats": {
+    "hp": 65,
+    "attack": 100,
+    "defense": 70,
+    "special-attack": 80,
+    "special-defense": 80,
+    "speed": 115
+   }
+  },
+  {
+   "species": "dewgong",
+   "types": [
+    "water",
+    "ice"
+   ],
+   "abilities": [
+    "thick-fat"
+   ],
+   "stats": {
+    "hp": 90,
+    "attack": 70,
+    "defense": 80,
+    "special-attack": 80,
+    "special-defense": 95,
+    "speed": 70
+   }
+  },
+  {
+   "species": "grimer",
+   "types": [
+    "poison"
+   ],
+   "abilities": [
+    "stench",
+    "sticky-hold"
+   ],
+   "stats": {
+    "hp": 80,
+    "attack": 80,
+    "defense": 50,
+    "special-attack": 40,
+    "special-defense": 75,
+    "speed": 25
+   }
+  },
+  {
+   "species": "shellder",
+   "types": [
+    "water"
+   ],
+   "abilities": [
+    "shell-armor"
+   ],
+   "stats": {
+    "hp": 35,
+    "attack": 65,
+    "defense": 100,
+    "special-attack": 45,
+    "special-defense": 25,
+    "speed": 40
+   }
+  },
+  {
+   "species": "marowak",
+   "types": [
+    "ground"
+   ],
+   "abilities": [
+    "rock-head",
+    "lightning-rod"
+   ],
+   "stats": {
+    "hp": 65,
+    "attack": 80,
+    "defense": 110,
+    "special-attack": 50,
+    "special-defense": 80,
+    "speed": 45
+   }
+  },
+  {
+   "species": "hitmonlee",
+   "types": [
+    "fighting"
+   ],
+   "abilities": [
+    "limber"
+   ],
+   "stats": {
+    "hp": 50,
+    "attack": 120,
+    "defense": 58,
+    "special-attack": 35,
+    "special-defense": 110,
+    "speed": 87
+   }
+  },
+  {
+   "species": "hitmonchan",
+   "types": [
+    "fighting"
+   ],
+   "abilities": [
+    "keen-eye"
+   ],
+   "stats": {
+    "hp": 50,
+    "attack": 105,
+    "defense": 79,
+    "special-attack": 35,
+    "special-defense": 110,
+    "speed": 81
+   }
+  },
+  {
+   "species": "lickitung",
+   "types": [
+    "normal"
+   ],
+   "abilities": [
+    "own-tempo",
+    "oblivious"
+   ],
+   "stats": {
+    "hp": 95,
+    "attack": 70,
+    "defense": 85,
+    "special-attack": 75,
+    "special-defense": 85,
+    "speed": 30
+   }
+  },
+  {
+   "species": "weezing",
+   "types": [
+    "poison"
+   ],
+   "abilities": [
+    "levitate"
+   ],
+   "stats": {
+    "hp": 75,
+    "attack": 90,
+    "defense": 120,
+    "special-attack": 85,
+    "special-defense": 70,
+    "speed": 60
+   }
+  },
+  {
+   "species": "seaking",
+   "types": [
+    "water"
+   ],
+   "abilities": [
+    "swift-swim",
+    "water-veil"
+   ],
+   "stats": {
+    "hp": 80,
+    "attack": 100,
+    "defense": 65,
+    "special-attack": 65,
+    "special-defense": 80,
+    "speed": 68
+   }
+  },
+  {
+   "species": "magmar",
+   "types": [
+    "fire"
+   ],
+   "abilities": [
+    "flame-body"
+   ],
+   "stats": {
+    "hp": 75,
+    "attack": 95,
+    "defense": 57,
+    "special-attack": 100,
+    "special-defense": 85,
+    "speed": 93
+   }
+  },
+  {
+   "species": "flareon",
+   "types": [
+    "fire"
+   ],
+   "abilities": [
+    "flash-fire"
+   ],
+   "stats": {
+    "hp": 65,
+    "attack": 130,
+    "defense": 60,
+    "special-attack": 110,
+    "special-defense": 95,
+    "speed": 65
+   }
+  },
+  {
+   "species": "porygon",
+   "types": [
+    "normal"
+   ],
+   "abilities": [
+    "trace"
+   ],
+   "stats": {
+    "hp": 75,
+    "attack": 70,
+    "defense": 70,
+    "special-attack": 85,
+    "special-defense": 75,
+    "speed": 40
+   }
+  },
+  {
+   "species": "furret",
+   "types": [
+    "normal"
+   ],
+   "abilities": [
+    "run-away",
+    "keen-eye"
+   ],
+   "stats": {
+    "hp": 85,
+    "attack": 76,
+    "defense": 64,
+    "special-attack": 55,
+    "special-defense": 55,
+    "speed": 90
+   }
+  },
+  {
+   "species": "ledian",
+   "types": [
+    "bug",
+    "flying"
+   ],
+   "abilities": [
+    "swarm",
+    "early-bird"
+   ],
+   "stats": {
+    "hp": 75,
+    "attack": 35,
+    "defense": 50,
+    "special-attack": 55,
+    "special-defense": 110,
+    "speed": 85
+   }
+  },
+  {
+   "species": "ariados",
+   "types": [
+    "bug",
+    "poison"
+   ],
+   "abilities": [
+    "swarm",
+    "insomnia"
+   ],
+   "stats": {
+    "hp": 70,
+    "attack": 90,
+    "defense": 70,
+    "special-attack": 70,
+    "special-defense": 70,
+    "speed": 80
+   }
+  },
+  {
+   "species": "togetic",
+   "types": [
+    "normal",
+    "flying"
+   ],
+   "abilities": [
+    "hustle",
+    "serene-grace"
+   ],
+   "stats": {
+    "hp": 85,
+    "attack": 50,
+    "defense": 85,
+    "special-attack": 80,
+    "special-defense": 105,
+    "speed": 40
+   }
+  },
+  {
+   "species": "bellossom",
+   "types": [
+    "grass"
+   ],
+   "abilities": [
+    "chlorophyll"
+   ],
+   "stats": {
+    "hp": 90,
+    "attack": 80,
+    "defense": 95,
+    "special-attack": 90,
+    "special-defense": 110,
+    "speed": 50
+   }
+  },
+  {
+   "species": "marill",
+   "types": [
+    "water"
+   ],
+   "abilities": [
+    "thick-fat",
+    "huge-power"
+   ],
+   "stats": {
+    "hp": 70,
+    "attack": 20,
+    "defense": 50,
+    "special-attack": 40,
+    "special-defense": 50,
+    "speed": 40
+   }
+  },
+  {
+   "species": "azumarill",
+   "types": [
+    "water"
+   ],
+   "abilities": [
+    "thick-fat",
+    "huge-power"
+   ],
+   "stats": {
+    "hp": 100,
+    "attack": 50,
+    "defense": 80,
+    "special-attack": 70,
+    "special-defense": 80,
+    "speed": 50
+   }
+  },
+  {
+   "species": "sudowoodo",
+   "types": [
+    "rock"
+   ],
+   "abilities": [
+    "sturdy",
+    "rock-head"
+   ],
+   "stats": {
+    "hp": 80,
+    "attack": 100,
+    "defense": 115,
+    "special-attack": 30,
+    "special-defense": 85,
+    "speed": 30
+   }
+  },
+  {
+   "species": "aipom",
+   "types": [
+    "normal"
+   ],
+   "abilities": [
+    "run-away",
+    "pickup"
+   ],
+   "stats": {
+    "hp": 70,
+    "attack": 90,
+    "defense": 65,
+    "special-attack": 40,
+    "special-defense": 65,
+    "speed": 90
+   }
+  },
+  {
+   "species": "sunflora",
+   "types": [
+    "grass"
+   ],
+   "abilities": [
+    "chlorophyll"
+   ],
+   "stats": {
+    "hp": 75,
+    "attack": 75,
+    "defense": 55,
+    "special-attack": 125,
+    "special-defense": 85,
+    "speed": 30
+   }
+  },
+  {
+   "species": "yanma",
+   "types": [
+    "bug",
+    "flying"
+   ],
+   "abilities": [
+    "speed-boost",
+    "compound-eyes"
+   ],
+   "stats": {
+    "hp": 75,
+    "attack": 105,
+    "defense": 65,
+    "special-attack": 65,
+    "special-defense": 45,
+    "speed": 95
+   }
+  },
+  {
+   "species": "quagsire",
+   "types": [
+    "water",
+    "ground"
+   ],
+   "abilities": [
+    "damp",
+    "water-absorb"
+   ],
+   "stats": {
+    "hp": 95,
+    "attack": 85,
+    "defense": 85,
+    "special-attack": 75,
+    "special-defense": 75,
+    "speed": 35
+   }
+  },
+  {
+   "species": "murkrow",
+   "types": [
+    "dark",
+    "flying"
+   ],
+   "abilities": [
+    "insomnia"
+   ],
+   "stats": {
+    "hp": 70,
+    "attack": 105,
+    "defense": 52,
+    "special-attack": 76,
+    "special-defense": 52,
+    "speed": 95
+   }
+  },
+  {
+   "species": "misdreavus",
+   "types": [
+    "ghost"
+   ],
+   "abilities": [
+    "levitate"
+   ],
+   "stats": {
+    "hp": 60,
+    "attack": 60,
+    "defense": 60,
+    "special-attack": 95,
+    "special-defense": 95,
+    "speed": 90
+   }
+  },
+  {
+   "species": "gligar",
+   "types": [
+    "ground",
+    "flying"
+   ],
+   "abilities": [
+    "hyper-cutter",
+    "sand-veil"
+   ],
+   "stats": {
+    "hp": 70,
+    "attack": 85,
+    "defense": 105,
+    "special-attack": 35,
+    "special-defense": 65,
+    "speed": 90
+   }
+  },
+  {
+   "species": "qwilfish",
+   "types": [
+    "water",
+    "poison"
+   ],
+   "abilities": [
+    "poison-point",
+    "swift-swim"
+   ],
+   "stats": {
+    "hp": 75,
+    "attack": 95,
+    "defense": 85,
+    "special-attack": 65,
+    "special-defense": 75,
+    "speed": 85
+   }
+  },
+  {
+   "species": "sneasel",
+   "types": [
+    "dark",
+    "ice"
+   ],
+   "abilities": [
+    "inner-focus",
+    "keen-eye"
+   ],
+   "stats": {
+    "hp": 55,
+    "attack": 95,
+    "defense": 55,
+    "special-attack": 70,
+    "special-defense": 75,
+    "speed": 115
+   }
+  },
+  {
+   "species": "slugma",
+   "types": [
+    "fire"
+   ],
+   "abilities": [
+    "magma-armor",
+    "flame-body"
+   ],
+   "stats": {
+    "hp": 50,
+    "attack": 70,
+    "defense": 60,
+    "special-attack": 70,
+    "special-defense": 60,
+    "speed": 20
+   }
+  },
+  {
+   "species": "magcargo",
+   "types": [
+    "fire",
+    "rock"
+   ],
+   "abilities": [
+    "magma-armor",
+    "flame-body"
+   ],
+   "stats": {
+    "hp": 60,
+    "attack": 80,
+    "defense": 130,
+    "special-attack": 90,
+    "special-defense": 90,
+    "speed": 30
+   }
+  },
+  {
+   "species": "swinub",
+   "types": [
+    "ice",
+    "ground"
+   ],
+   "abilities": [
+    "oblivious"
+   ],
+   "stats": {
+    "hp": 80,
+    "attack": 65,
+    "defense": 40,
+    "special-attack": 65,
+    "special-defense": 40,
+    "speed": 50
+   }
+  },
+  {
+   "species": "piloswine",
+   "types": [
+    "ice",
+    "ground"
+   ],
+   "abilities": [
+    "oblivious"
+   ],
+   "stats": {
+    "hp": 100,
+    "attack": 100,
+    "defense": 80,
+    "special-attack": 80,
+    "special-defense": 70,
+    "speed": 50
+   }
+  },
+  {
+   "species": "corsola",
+   "types": [
+    "water",
+    "rock"
+   ],
+   "abilities": [
+    "hustle",
+    "natural-cure"
+   ],
+   "stats": {
+    "hp": 85,
+    "attack": 55,
+    "defense": 95,
+    "special-attack": 65,
+    "special-defense": 95,
+    "speed": 35
+   }
+  },
+  {
+   "species": "delibird",
+   "types": [
+    "ice",
+    "flying"
+   ],
+   "abilities": [
+    "vital-spirit",
+    "hustle"
+   ],
+   "stats": {
+    "hp": 60,
+    "attack": 75,
+    "defense": 55,
+    "special-attack": 85,
+    "special-defense": 45,
+    "speed": 80
+   }
+  },
+  {
+   "species": "mantine",
+   "types": [
+    "water",
+    "flying"
+   ],
+   "abilities": [
+    "swift-swim",
+    "water-absorb"
+   ],
+   "stats": {
+    "hp": 65,
+    "attack": 50,
+    "defense": 70,
+    "special-attack": 80,
+    "special-defense": 140,
+    "speed": 70
+   }
+  },
+  {
+   "species": "hitmontop",
+   "types": [
+    "fighting"
+   ],
+   "abilities": [
+    "intimidate"
+   ],
+   "stats": {
+    "hp": 50,
+    "attack": 95,
+    "defense": 95,
+    "special-attack": 35,
+    "special-defense": 110,
+    "speed": 75
+   }
+  },
+  {
+   "species": "entei",
+   "types": [
+    "fire"
+   ],
+   "abilities": [
+    "pressure"
+   ],
+   "stats": {
+    "hp": 115,
+    "attack": 90,
+    "defense": 85,
+    "special-attack": 115,
+    "special-defense": 75,
+    "speed": 100
+   }
+  },
+  {
+   "species": "sceptile",
+   "types": [
+    "grass"
+   ],
+   "abilities": [
+    "overgrow"
+   ],
+   "stats": {
+    "hp": 70,
+    "attack": 85,
+    "defense": 65,
+    "special-attack": 110,
+    "special-defense": 85,
+    "speed": 120
+   }
+  },
+  {
+   "species": "blaziken",
+   "types": [
+    "fire",
+    "fighting"
+   ],
+   "abilities": [
+    "blaze"
+   ],
+   "stats": {
+    "hp": 80,
+    "attack": 120,
+    "defense": 70,
+    "special-attack": 110,
+    "special-defense": 70,
+    "speed": 85
+   }
+  },
+  {
+   "species": "mightyena",
+   "types": [
+    "dark"
+   ],
+   "abilities": [
+    "intimidate"
+   ],
+   "stats": {
+    "hp": 75,
+    "attack": 95,
+    "defense": 75,
+    "special-attack": 60,
+    "special-defense": 60,
+    "speed": 80
+   }
+  },
+  {
+   "species": "linoone",
+   "types": [
+    "normal"
+   ],
+   "abilities": [
+    "pickup"
+   ],
+   "stats": {
+    "hp": 78,
+    "attack": 80,
+    "defense": 61,
+    "special-attack": 50,
+    "special-defense": 61,
+    "speed": 100
+   }
+  },
+  {
+   "species": "beautifly",
+   "types": [
+    "bug",
+    "flying"
+   ],
+   "abilities": [
+    "swarm"
+   ],
+   "stats": {
+    "hp": 60,
+    "attack": 80,
+    "defense": 50,
+    "special-attack": 100,
+    "special-defense": 50,
+    "speed": 75
+   }
+  },
+  {
+   "species": "dustox",
+   "types": [
+    "bug",
+    "poison"
+   ],
+   "abilities": [
+    "shield-dust"
+   ],
+   "stats": {
+    "hp": 70,
+    "attack": 50,
+    "defense": 80,
+    "special-attack": 50,
+    "special-defense": 100,
+    "speed": 65
+   }
+  },
+  {
+   "species": "ludicolo",
+   "types": [
+    "water",
+    "grass"
+   ],
+   "abilities": [
+    "swift-swim",
+    "rain-dish"
+   ],
+   "stats": {
+    "hp": 90,
+    "attack": 70,
+    "defense": 70,
+    "special-attack": 100,
+    "special-defense": 100,
+    "speed": 70
+   }
+  },
+  {
+   "species": "shiftry",
+   "types": [
+    "grass",
+    "dark"
+   ],
+   "abilities": [
+    "chlorophyll",
+    "early-bird"
+   ],
+   "stats": {
+    "hp": 90,
+    "attack": 110,
+    "defense": 60,
+    "special-attack": 95,
+    "special-defense": 60,
+    "speed": 85
+   }
+  },
+  {
+   "species": "shedinja",
+   "types": [
+    "bug",
+    "ghost"
+   ],
+   "abilities": [
+    "wonder-guard"
+   ],
+   "stats": {
+    "hp": 1,
+    "attack": 90,
+    "defense": 45,
+    "special-attack": 75,
+    "special-defense": 30,
+    "speed": 40
+   }
+  },
+  {
+   "species": "pelipper",
+   "types": [
+    "water",
+    "flying"
+   ],
+   "abilities": [
+    "keen-eye"
+   ],
+   "stats": {
+    "hp": 70,
+    "attack": 50,
+    "defense": 100,
+    "special-attack": 95,
+    "special-defense": 70,
+    "speed": 65
+   }
+  },
+  {
+   "species": "masquerain",
+   "types": [
+    "bug",
+    "flying"
+   ],
+   "abilities": [
+    "intimidate"
+   ],
+   "stats": {
+    "hp": 70,
+    "attack": 60,
+    "defense": 62,
+    "special-attack": 100,
+    "special-defense": 82,
+    "speed": 80
+   }
+  },
+  {
+   "species": "wailord",
+   "types": [
+    "water"
+   ],
+   "abilities": [
+    "water-veil",
+    "rain-dish"
+   ],
+   "stats": {
+    "hp": 170,
+    "attack": 90,
+    "defense": 50,
+    "special-attack": 100,
+    "special-defense": 50,
+    "speed": 60
+   }
+  },
+  {
+   "species": "delcatty",
+   "types": [
+    "normal"
+   ],
+   "abilities": [
+    "cute-charm"
+   ],
+   "stats": {
+    "hp": 75,
+    "attack": 70,
+    "defense": 70,
+    "special-attack": 75,
+    "special-defense": 65,
+    "speed": 95
+   }
+  },
+  {
+   "species": "kecleon",
+   "types": [
+    "normal"
+   ],
+   "abilities": [
+    "color-change"
+   ],
+   "stats": {
+    "hp": 75,
+    "attack": 90,
+    "defense": 70,
+    "special-attack": 70,
+    "special-defense": 120,
+    "speed": 40
+   }
+  },
+  {
+   "species": "nosepass",
+   "types": [
+    "rock"
+   ],
+   "abilities": [
+    "sturdy",
+    "magnet-pull"
+   ],
+   "stats": {
+    "hp": 45,
+    "attack": 45,
+    "defense": 135,
+    "special-attack": 70,
+    "special-defense": 105,
+    "speed": 30
+   }
+  },
+  {
+   "species": "torkoal",
+   "types": [
+    "fire"
+   ],
+   "abilities": [
+    "white-smoke"
+   ],
+   "stats": {
+    "hp": 70,
+    "attack": 85,
+    "defense": 140,
+    "special-attack": 95,
+    "special-defense": 70,
+    "speed": 20
+   }
+  },
+  {
+   "species": "sableye",
+   "types": [
+    "dark",
+    "ghost"
+   ],
+   "abilities": [
+    "keen-eye"
+   ],
+   "stats": {
+    "hp": 70,
+    "attack": 75,
+    "defense": 95,
+    "special-attack": 65,
+    "special-defense": 95,
+    "speed": 40
+   }
+  },
+  {
+   "species": "luvdisc",
+   "types": [
+    "water"
+   ],
+   "abilities": [
+    "swift-swim"
+   ],
+   "stats": {
+    "hp": 58,
+    "attack": 30,
+    "defense": 75,
+    "special-attack": 70,
+    "special-defense": 75,
+    "speed": 102
+   }
+  },
+  {
+   "species": "crawdaunt",
+   "types": [
+    "water",
+    "dark"
+   ],
+   "abilities": [
+    "hyper-cutter",
+    "shell-armor"
+   ],
+   "stats": {
+    "hp": 63,
+    "attack": 120,
+    "defense": 85,
+    "special-attack": 100,
+    "special-defense": 55,
+    "speed": 55
+   }
+  },
+  {
+   "species": "sharpedo",
+   "types": [
+    "water",
+    "dark"
+   ],
+   "abilities": [
+    "rough-skin"
+   ],
+   "stats": {
+    "hp": 80,
+    "attack": 120,
+    "defense": 40,
+    "special-attack": 95,
+    "special-defense": 40,
+    "speed": 105
+   }
+  },
+  {
+   "species": "vibrava",
+   "types": [
+    "ground",
+    "dragon"
+   ],
+   "abilities": [
+    "levitate"
+   ],
+   "stats": {
+    "hp": 60,
+    "attack": 80,
+    "defense": 60,
+    "special-attack": 60,
+    "special-defense": 60,
+    "speed": 80
+   }
+  },
+  {
+   "species": "flygon",
+   "types": [
+    "ground",
+    "dragon"
+   ],
+   "abilities": [
+    "levitate"
+   ],
+   "stats": {
+    "hp": 80,
+    "attack": 100,
+    "defense": 80,
+    "special-attack": 90,
+    "special-defense": 80,
+    "speed": 100
+   }
+  },
+  {
+   "species": "makuhita",
+   "types": [
+    "fighting"
+   ],
+   "abilities": [
+    "thick-fat",
+    "guts"
+   ],
+   "stats": {
+    "hp": 82,
+    "attack": 60,
+    "defense": 40,
+    "special-attack": 20,
+    "special-defense": 40,
+    "speed": 25
+   }
+  },
+  {
+   "species": "camerupt",
+   "types": [
+    "fire",
+    "ground"
+   ],
+   "abilities": [
+    "flame-body"
+   ],
+   "stats": {
+    "hp": 90,
+    "attack": 105,
+    "defense": 70,
+    "special-attack": 110,
+    "special-defense": 75,
+    "speed": 30
+   }
+  },
+  {
+   "species": "cacnea",
+   "types": [
+    "grass"
+   ],
+   "abilities": [
+    "sand-veil"
+   ],
+   "stats": {
+    "hp": 50,
+    "attack": 85,
+    "defense": 50,
+    "special-attack": 85,
+    "special-defense": 40,
+    "speed": 25
+   }
+  },
+  {
+   "species": "cacturne",
+   "types": [
+    "grass",
+    "dark"
+   ],
+   "abilities": [
+    "sand-veil"
+   ],
+   "stats": {
+    "hp": 100,
+    "attack": 90,
+    "defense": 90,
+    "special-attack": 115,
+    "special-defense": 70,
+    "speed": 35
+   }
+  },
+  {
+   "species": "snorunt",
+   "types": [
+    "ice"
+   ],
+   "abilities": [
+    "inner-focus"
+   ],
+   "stats": {
+    "hp": 60,
+    "attack": 60,
+    "defense": 60,
+    "special-attack": 60,
+    "special-defense": 60,
+    "speed": 60
+   }
+  },
+  {
+   "species": "glalie",
+   "types": [
+    "ice"
+   ],
+   "abilities": [
+    "levitate",
+    "intimidate"
+   ],
+   "stats": {
+    "hp": 85,
+    "attack": 85,
+    "defense": 85,
+    "special-attack": 85,
+    "special-defense": 85,
+    "speed": 85
+   }
+  },
+  {
+   "species": "lunatone",
+   "types": [
+    "rock",
+    "psychic"
+   ],
+   "abilities": [
+    "levitate"
+   ],
+   "stats": {
+    "hp": 90,
+    "attack": 65,
+    "defense": 65,
+    "special-attack": 95,
+    "special-defense": 85,
+    "speed": 70
+   }
+  },
+  {
+   "species": "solrock",
+   "types": [
+    "rock",
+    "psychic"
+   ],
+   "abilities": [
+    "levitate"
+   ],
+   "stats": {
+    "hp": 70,
+    "attack": 95,
+    "defense": 85,
+    "special-attack": 65,
+    "special-defense": 65,
+    "speed": 90
+   }
+  },
+  {
+   "species": "spoink",
+   "types": [
+    "psychic"
+   ],
+   "abilities": [
+    "thick-fat",
+    "own-tempo"
+   ],
+   "stats": {
+    "hp": 60,
+    "attack": 25,
+    "defense": 40,
+    "special-attack": 70,
+    "special-defense": 80,
+    "speed": 65
+   }
+  },
+  {
+   "species": "grumpig",
+   "types": [
+    "psychic"
+   ],
+   "abilities": [
+    "thick-fat",
+    "own-tempo"
+   ],
+   "stats": {
+    "hp": 90,
+    "attack": 35,
+    "defense": 70,
+    "special-attack": 90,
+    "special-defense": 110,
+    "speed": 85
+   }
+  },
+  {
+   "species": "plusle",
+   "types": [
+    "electric"
+   ],
+   "abilities": [
+    "plus"
+   ],
+   "stats": {
+    "hp": 60,
+    "attack": 70,
+    "defense": 40,
+    "special-attack": 95,
+    "special-defense": 65,
+    "speed": 105
+   }
+  },
+  {
+   "species": "minun",
+   "types": [
+    "electric"
+   ],
+   "abilities": [
+    "minus"
+   ],
+   "stats": {
+    "hp": 70,
+    "attack": 40,
+    "defense": 80,
+    "special-attack": 65,
+    "special-defense": 95,
+    "speed": 85
+   }
+  },
+  {
+   "species": "mawile",
+   "types": [
+    "steel"
+   ],
+   "abilities": [
+    "hyper-cutter",
+    "intimidate"
+   ],
+   "stats": {
+    "hp": 70,
+    "attack": 105,
+    "defense": 105,
+    "special-attack": 55,
+    "special-defense": 55,
+    "speed": 50
+   }
+  },
+  {
+   "species": "meditite",
+   "types": [
+    "fighting",
+    "psychic"
+   ],
+   "abilities": [
+    "pure-power"
+   ],
+   "stats": {
+    "hp": 30,
+    "attack": 40,
+    "defense": 55,
+    "special-attack": 60,
+    "special-defense": 55,
+    "speed": 60
+   }
+  },
+  {
+   "species": "medicham",
+   "types": [
+    "fighting",
+    "psychic"
+   ],
+   "abilities": [
+    "pure-power"
+   ],
+   "stats": {
+    "hp": 60,
+    "attack": 60,
+    "defense": 75,
+    "special-attack": 90,
+    "special-defense": 75,
+    "speed": 80
+   }
+  },
+  {
+   "species": "dusclops",
+   "types": [
+    "ghost"
+   ],
+   "abilities": [
+    "pressure"
+   ],
+   "stats": {
+    "hp": 65,
+    "attack": 60,
+    "defense": 130,
+    "special-attack": 75,
+    "special-defense": 130,
+    "speed": 25
+   }
+  },
+  {
+   "species": "roselia",
+   "types": [
+    "grass",
+    "poison"
+   ],
+   "abilities": [
+    "natural-cure",
+    "poison-point"
+   ],
+   "stats": {
+    "hp": 55,
+    "attack": 65,
+    "defense": 50,
+    "special-attack": 115,
+    "special-defense": 95,
+    "speed": 75
+   }
+  },
+  {
+   "species": "gulpin",
+   "types": [
+    "poison"
+   ],
+   "abilities": [
+    "liquid-ooze",
+    "sticky-hold"
+   ],
+   "stats": {
+    "hp": 85,
+    "attack": 43,
+    "defense": 53,
+    "special-attack": 43,
+    "special-defense": 53,
+    "speed": 40
+   }
+  },
+  {
+   "species": "swalot",
+   "types": [
+    "poison"
+   ],
+   "abilities": [
+    "liquid-ooze",
+    "sticky-hold"
+   ],
+   "stats": {
+    "hp": 115,
+    "attack": 73,
+    "defense": 83,
+    "special-attack": 73,
+    "special-defense": 83,
+    "speed": 55
+   }
+  },
+  {
+   "species": "tropius",
+   "types": [
+    "grass",
+    "flying"
+   ],
+   "abilities": [
+    "thick-fat",
+    "chlorophyll"
+   ],
+   "stats": {
+    "hp": 120,
+    "attack": 65,
+    "defense": 83,
+    "special-attack": 85,
+    "special-defense": 87,
+    "speed": 51
+   }
+  },
+  {
+   "species": "loudred",
+   "types": [
+    "normal"
+   ],
+   "abilities": [
+    "soundproof"
+   ],
+   "stats": {
+    "hp": 84,
+    "attack": 76,
+    "defense": 43,
+    "special-attack": 71,
+    "special-defense": 43,
+    "speed": 48
+   }
+  },
+  {
+   "species": "exploud",
+   "types": [
+    "normal"
+   ],
+   "abilities": [
+    "soundproof"
+   ],
+   "stats": {
+    "hp": 114,
+    "attack": 101,
+    "defense": 73,
+    "special-attack": 91,
+    "special-defense": 73,
+    "speed": 68
+   }
+  },
+  {
+   "species": "absol",
+   "types": [
+    "dark"
+   ],
+   "abilities": [
+    "pressure"
+   ],
+   "stats": {
+    "hp": 65,
+    "attack": 130,
+    "defense": 60,
+    "special-attack": 75,
+    "special-defense": 60,
+    "speed": 95
+   }
+  },
+  {
+   "species": "banette",
+   "types": [
+    "ghost"
+   ],
+   "abilities": [
+    "insomnia"
+   ],
+   "stats": {
+    "hp": 64,
+    "attack": 103,
+    "defense": 65,
+    "special-attack": 115,
+    "special-defense": 63,
+    "speed": 75
+   }
+  },
+  {
+   "species": "seviper",
+   "types": [
+    "poison"
+   ],
+   "abilities": [
+    "shed-skin",
+    "hustle"
+   ],
+   "stats": {
+    "hp": 73,
+    "attack": 100,
+    "defense": 60,
+    "special-attack": 100,
+    "special-defense": 60,
+    "speed": 65
+   }
+  },
+  {
+   "species": "relicanth",
+   "types": [
+    "water",
+    "rock"
+   ],
+   "abilities": [
+    "swift-swim",
+    "rock-head"
+   ],
+   "stats": {
+    "hp": 100,
+    "attack": 110,
+    "defense": 130,
+    "special-attack": 45,
+    "special-defense": 65,
+    "speed": 55
+   }
+  },
+  {
+   "species": "lairon",
+   "types": [
+    "steel",
+    "rock"
+   ],
+   "abilities": [
+    "sturdy",
+    "rock-head"
+   ],
+   "stats": {
+    "hp": 70,
+    "attack": 90,
+    "defense": 140,
+    "special-attack": 50,
+    "special-defense": 50,
+    "speed": 30
+   }
+  },
+  {
+   "species": "aggron",
+   "types": [
+    "steel",
+    "rock"
+   ],
+   "abilities": [
+    "sturdy",
+    "rock-head"
+   ],
+   "stats": {
+    "hp": 90,
+    "attack": 110,
+    "defense": 180,
+    "special-attack": 60,
+    "special-defense": 60,
+    "speed": 30
+   }
+  },
+  {
+   "species": "castform",
+   "types": [
+    "normal"
+   ],
+   "abilities": [
+    "forecast"
+   ],
+   "stats": {
+    "hp": 75,
+    "attack": 70,
+    "defense": 75,
+    "special-attack": 85,
+    "special-defense": 75,
+    "speed": 90
+   }
+  },
+  {
+   "species": "volbeat",
+   "types": [
+    "bug"
+   ],
+   "abilities": [
+    "illuminate",
+    "swarm"
+   ],
+   "stats": {
+    "hp": 70,
+    "attack": 88,
+    "defense": 55,
+    "special-attack": 87,
+    "special-defense": 65,
+    "speed": 85
+   }
+  },
+  {
+   "species": "illumise",
+   "types": [
+    "bug"
+   ],
+   "abilities": [
+    "oblivious"
+   ],
+   "stats": {
+    "hp": 80,
+    "attack": 73,
+    "defense": 75,
+    "special-attack": 47,
+    "special-defense": 90,
+    "speed": 85
+   }
+  },
+  {
+   "species": "kirlia",
+   "types": [
+    "psychic"
+   ],
+   "abilities": [
+    "synchronize",
+    "trace"
+   ],
+   "stats": {
+    "hp": 38,
+    "attack": 35,
+    "defense": 35,
+    "special-attack": 75,
+    "special-defense": 65,
+    "speed": 50
+   }
+  },
+  {
+   "species": "chimecho",
+   "types": [
+    "psychic"
+   ],
+   "abilities": [
+    "levitate"
+   ],
+   "stats": {
+    "hp": 75,
+    "attack": 50,
+    "defense": 80,
+    "special-attack": 95,
+    "special-defense": 90,
+    "speed": 65
+   }
+  }
+ ],
+ "notes": "All data comes from the game source at release tag V1.1.4. The repo's main branch has later, unreleased encounter edits that are not used here. Areas list only the main-story encounter tables. 41 map tables (many routes, Petalburg Woods, Rusturf Tunnel, Granite Cave, Mt. Pyre, Victory Road, Meteor Falls, Slateport, Mossdeep, Petalburg, Shoal Cave Ice Room and others) switch to a second post-game table after the post-Champion Jirachi event. Those tables are left out, as are Navel Rock and unused maps. Area order follows the official Sorted Encounters sheet; post-game areas, legendaries and the towns used for gifts were placed by me. Gifts and statics come from map scripts: fossils (Rustboro), Wynaut and Togepi eggs, Castform, Eevee, Porygon, the contest prizes, Trainer Hill Snorlax, Beldum, the Regis, Kyogre, Groudon, Rayquaza, Kecleon, Voltorb and Electrode. Starters are left out. Feebas (Route 119 special tiles) comes from the doc. Quest legendaries (Lati@s, the beasts, the Kanto birds, Mewtwo, Lugia, Ho-Oh, Jirachi, Celebi, Deoxys, Mew) are in the doc only and not added to areas. speciesChanges has 109 entries, a source diff against vanilla Emerald (stats, types, abilities); no types changed. New Deoxys forms (Attack/Defense/Speed) are left out. The doc says Emerald Legacy keeps the Gen 3 type chart, has no Fairy type and no physical/special split.",
+ "slug": "emerald-legacy"
+}

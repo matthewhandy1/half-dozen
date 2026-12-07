@@ -1,0 +1,1009 @@
+{
+ "key": "blue-kaizo",
+ "name": "Blue Kaizo",
+ "version": "4.5",
+ "baseGame": "Blue",
+ "mechanics": "gen1",
+ "sources": [
+  "https://drive.google.com/drive/folders/1WvPI61KXVdwHvdfXfOv4LMt58octHAKn",
+  "https://docs.google.com/spreadsheets/d/1rqewYHOSalMHemDOf1pbbjsMHQzMcQYTmGUZGr_rexI",
+  "https://docs.google.com/spreadsheets/d/1rofLs8J2uh-22zxWoRRWdyvbA4C65h8cqvbIenQLOBs",
+  "https://docs.google.com/spreadsheets/d/1StHjWKItp5JhfBIKNtF4tmWt-xbMapTC7-EoGn8HrQQ",
+  "https://www.reddit.com/r/PokemonROMhacks/comments/1h2ov7c/new_blue_kaizo_documentation/",
+  "https://www.pokecommunity.com/threads/pok%C3%A9mon-crystal-kaizo-the-official-sequel-to-blue-kaizo.334713/"
+ ],
+ "caps": [
+  {
+   "label": "Brock",
+   "level": 15,
+   "badge": 0
+  },
+  {
+   "label": "Misty",
+   "level": 26,
+   "badge": 1
+  },
+  {
+   "label": "Lt. Surge",
+   "level": 39,
+   "badge": 2
+  },
+  {
+   "label": "Erika",
+   "level": 54,
+   "badge": 3
+  },
+  {
+   "label": "Koga",
+   "level": 66,
+   "badge": 4
+  },
+  {
+   "label": "Sabrina",
+   "level": 75,
+   "badge": 5
+  },
+  {
+   "label": "Blaine",
+   "level": 84,
+   "badge": 6
+  },
+  {
+   "label": "Giovanni",
+   "level": 90,
+   "badge": 7
+  },
+  {
+   "label": "Lorelei",
+   "level": 115,
+   "badge": 8
+  },
+  {
+   "label": "Prof. Oak (replaces Bruno)",
+   "level": 115,
+   "badge": 8
+  },
+  {
+   "label": "Agatha",
+   "level": 115,
+   "badge": 8
+  },
+  {
+   "label": "Lance",
+   "level": 115,
+   "badge": 8
+  },
+  {
+   "label": "Champion Blue",
+   "level": 115,
+   "badge": 8
+  }
+ ],
+ "capNotes": "Blue Kaizo has no built-in level caps; levels are the highest on each boss team from the community Trainers sheet. The Elite Four and Champion use level 115 Pokémon, and Prof. Oak takes Bruno's slot.",
+ "areas": [
+  {
+   "name": "Pallet Town",
+   "pokemon": [
+    "magikarp",
+    "tentacool",
+    "gyarados",
+    "bulbasaur",
+    "horsea",
+    "charmander",
+    "squirtle"
+   ]
+  },
+  {
+   "name": "Route 1 (North of Pallet)",
+   "pokemon": [
+    "pidgey",
+    "caterpie",
+    "weedle",
+    "rattata",
+    "ekans",
+    "sandshrew",
+    "spearow",
+    "nidoran-f",
+    "nidoran-m",
+    "pikachu"
+   ]
+  },
+  {
+   "name": "Viridian City",
+   "pokemon": [
+    "magikarp",
+    "tentacool",
+    "gyarados",
+    "eevee",
+    "horsea"
+   ]
+  },
+  {
+   "name": "Route 22 (West of Viridian)",
+   "pokemon": [
+    "cubone",
+    "magikarp",
+    "tentacool",
+    "dewgong",
+    "nidoran-f",
+    "horsea",
+    "nidoran-m",
+    "bulbasaur",
+    "charmander",
+    "squirtle",
+    "ditto"
+   ]
+  },
+  {
+   "name": "Route 2 (North of Viridian)",
+   "pokemon": [
+    "cubone",
+    "magikarp",
+    "tentacool",
+    "ekans",
+    "horsea",
+    "sandshrew",
+    "vulpix",
+    "diglett",
+    "mankey",
+    "jigglypuff",
+    "growlithe",
+    "psyduck",
+    "meowth"
+   ]
+  },
+  {
+   "name": "Viridian Forest",
+   "pokemon": [
+    "pikachu",
+    "metapod",
+    "kakuna",
+    "pidgey",
+    "paras",
+    "venonat",
+    "oddish",
+    "bellsprout",
+    "poliwag",
+    "ponyta"
+   ]
+  },
+  {
+   "name": "Pewter City",
+   "pokemon": [
+    "magikarp",
+    "tentacool",
+    "horsea"
+   ]
+  },
+  {
+   "name": "Route 3 (East of Pewter)",
+   "pokemon": [
+    "jigglypuff",
+    "magikarp",
+    "tentacool",
+    "pidgey",
+    "horsea",
+    "ekans",
+    "spearow",
+    "psyduck",
+    "poliwag",
+    "machop",
+    "geodude",
+    "ponyta",
+    "rhyhorn"
+   ]
+  },
+  {
+   "name": "Route 4 (Mt. Moon exits)",
+   "pokemon": [
+    "voltorb",
+    "magikarp",
+    "tentacool",
+    "poliwrath",
+    "pikachu",
+    "horsea",
+    "dewgong",
+    "magnemite",
+    "shellder",
+    "oddish",
+    "bellsprout",
+    "seel",
+    "growlithe",
+    "krabby",
+    "psyduck",
+    "grimer"
+   ]
+  },
+  {
+   "name": "Mt. Moon",
+   "pokemon": [
+    "clefairy",
+    "diglett",
+    "machop",
+    "zubat",
+    "paras",
+    "geodude",
+    "onix",
+    "cubone",
+    "rhyhorn",
+    "seel",
+    "voltorb",
+    "grimer",
+    "koffing",
+    "sandshrew"
+   ]
+  },
+  {
+   "name": "Cerulean City",
+   "pokemon": [
+    "magikarp",
+    "tentacool",
+    "poliwrath",
+    "horsea",
+    "dewgong",
+    "shellder"
+   ]
+  },
+  {
+   "name": "Route 24 (North of Cerulean)",
+   "pokemon": [
+    "farfetchd",
+    "magikarp",
+    "tentacool",
+    "poliwrath",
+    "pidgeotto",
+    "horsea",
+    "dewgong",
+    "doduo",
+    "shellder",
+    "oddish",
+    "bellsprout",
+    "krabby",
+    "vulpix",
+    "ponyta",
+    "growlithe",
+    "poliwhirl"
+   ]
+  },
+  {
+   "name": "Route 25 (Bill's House)",
+   "pokemon": [
+    "mankey",
+    "magikarp",
+    "tentacool",
+    "poliwrath",
+    "butterfree",
+    "horsea",
+    "dewgong",
+    "beedrill",
+    "shellder",
+    "psyduck",
+    "poliwag",
+    "krabby",
+    "nidoran-f",
+    "seel",
+    "nidoran-m",
+    "mr-mime"
+   ]
+  },
+  {
+   "name": "Route 5 (South of Cerulean)",
+   "pokemon": [
+    "meowth",
+    "spearow",
+    "ditto",
+    "pidgeotto",
+    "paras",
+    "doduo",
+    "ponyta",
+    "lickitung",
+    "tangela",
+    "sandshrew"
+   ]
+  },
+  {
+   "name": "Route 6 (North of Vermilion)",
+   "pokemon": [
+    "pikachu",
+    "magikarp",
+    "tentacool",
+    "nidorina",
+    "horsea",
+    "nidorino",
+    "butterfree",
+    "beedrill",
+    "hitmonchan",
+    "pidgeotto",
+    "hitmonlee",
+    "lickitung",
+    "ditto"
+   ]
+  },
+  {
+   "name": "Vermilion City",
+   "pokemon": [
+    "magikarp",
+    "tentacool",
+    "poliwrath",
+    "horsea"
+   ]
+  },
+  {
+   "name": "Diglett's Cave",
+   "pokemon": [
+    "diglett"
+   ]
+  },
+  {
+   "name": "Route 11 (East of Vermilion)",
+   "pokemon": [
+    "cubone",
+    "magikarp",
+    "tentacool",
+    "poliwrath",
+    "farfetchd",
+    "horsea",
+    "doduo",
+    "sandshrew",
+    "magnemite",
+    "voltorb",
+    "vulpix",
+    "growlithe",
+    "seel"
+   ]
+  },
+  {
+   "name": "Route 9 (East of Cerulean)",
+   "pokemon": [
+    "magnemite",
+    "butterfree",
+    "beedrill",
+    "gloom",
+    "weepinbell",
+    "scyther",
+    "lickitung",
+    "tangela",
+    "ponyta",
+    "poliwhirl"
+   ]
+  },
+  {
+   "name": "Route 10 (Rock Tunnel exits)",
+   "pokemon": [
+    "voltorb",
+    "magikarp",
+    "tentacool",
+    "wartortle",
+    "venonat",
+    "horsea",
+    "magnemite",
+    "ekans",
+    "sandshrew",
+    "paras",
+    "grimer",
+    "koffing",
+    "psyduck",
+    "krabby"
+   ]
+  },
+  {
+   "name": "Rock Tunnel",
+   "pokemon": [
+    "onix",
+    "voltorb",
+    "koffing",
+    "golbat",
+    "machop",
+    "grimer",
+    "diglett",
+    "geodude",
+    "lickitung",
+    "graveler",
+    "magnemite",
+    "gloom",
+    "machoke",
+    "primeape"
+   ]
+  },
+  {
+   "name": "Pokémon Tower",
+   "pokemon": [
+    "gastly",
+    "haunter",
+    "cubone",
+    "marowak"
+   ]
+  },
+  {
+   "name": "Route 8 (West of Lavender)",
+   "pokemon": [
+    "growlithe",
+    "magikarp",
+    "tentacool",
+    "poliwrath",
+    "vulpix",
+    "horsea",
+    "ponyta",
+    "jigglypuff",
+    "grimer",
+    "koffing",
+    "lickitung",
+    "scyther",
+    "psyduck",
+    "poliwhirl"
+   ]
+  },
+  {
+   "name": "Route 7 (East of Celadon)",
+   "pokemon": [
+    "pidgeotto",
+    "nidorina",
+    "nidorino",
+    "ivysaur",
+    "charmeleon",
+    "wartortle",
+    "machop",
+    "doduo",
+    "magnemite",
+    "ditto"
+   ]
+  },
+  {
+   "name": "Celadon City",
+   "pokemon": [
+    "magikarp",
+    "tentacool",
+    "wartortle",
+    "ivysaur",
+    "horsea",
+    "charmeleon",
+    "nidoqueen",
+    "nidoking",
+    "porygon"
+   ]
+  },
+  {
+   "name": "Route 12 (Silence Bridge)",
+   "pokemon": [
+    "farfetchd",
+    "magikarp",
+    "tentacool",
+    "snorlax",
+    "lickitung",
+    "horsea",
+    "tangela",
+    "gloom",
+    "parasect",
+    "weepinbell",
+    "fearow",
+    "poliwhirl",
+    "raticate",
+    "flareon"
+   ]
+  },
+  {
+   "name": "Route 13 (South of Silence Bridge)",
+   "pokemon": [
+    "scyther",
+    "magikarp",
+    "tentacool",
+    "arbok",
+    "horsea",
+    "sandslash",
+    "marowak",
+    "raticate",
+    "fearow",
+    "lickitung",
+    "tangela",
+    "krabby"
+   ]
+  },
+  {
+   "name": "Route 14 (Northeast of Fuchsia)",
+   "pokemon": [
+    "machoke",
+    "ponyta",
+    "parasect",
+    "wigglytuff",
+    "psyduck",
+    "scyther",
+    "marowak",
+    "dodrio",
+    "pidgeot"
+   ]
+  },
+  {
+   "name": "Route 15 (East of Fuchsia)",
+   "pokemon": [
+    "pikachu",
+    "arbok",
+    "ponyta",
+    "pidgeot",
+    "sandslash",
+    "parasect",
+    "scyther",
+    "primeape",
+    "venomoth"
+   ]
+  },
+  {
+   "name": "Fuchsia City",
+   "pokemon": [
+    "magikarp",
+    "tentacool",
+    "slowpoke",
+    "horsea"
+   ]
+  },
+  {
+   "name": "Safari Zone",
+   "pokemon": [
+    "kangaskhan",
+    "magikarp",
+    "tentacool",
+    "dratini",
+    "horsea",
+    "porygon",
+    "magmar",
+    "electabuzz",
+    "nidoking",
+    "nidoqueen",
+    "golduck",
+    "vileplume",
+    "victreebel",
+    "golem",
+    "rhydon",
+    "machamp",
+    "mr-mime",
+    "clefable"
+   ]
+  },
+  {
+   "name": "Route 18 (West of Fuchsia)",
+   "pokemon": [
+    "weezing",
+    "magikarp",
+    "tentacool",
+    "shellder",
+    "raticate",
+    "horsea",
+    "muk",
+    "pidgeot",
+    "fearow",
+    "tangela",
+    "primeape",
+    "dodrio",
+    "magnemite",
+    "golduck"
+   ]
+  },
+  {
+   "name": "Route 17 (Cycling Road)",
+   "pokemon": [
+    "voltorb",
+    "magikarp",
+    "tentacool",
+    "grimer",
+    "horsea",
+    "koffing",
+    "fearow",
+    "growlithe",
+    "graveler",
+    "muk",
+    "weezing",
+    "electrode",
+    "dodrio"
+   ]
+  },
+  {
+   "name": "Route 16 (West of Celadon)",
+   "pokemon": [
+    "doduo",
+    "snorlax",
+    "ponyta",
+    "rhyhorn",
+    "sandslash",
+    "nidorina",
+    "nidorino",
+    "gloom",
+    "weepinbell",
+    "raticate",
+    "wigglytuff"
+   ]
+  },
+  {
+   "name": "Power Plant",
+   "pokemon": [
+    "electabuzz",
+    "electrode",
+    "ditto",
+    "porygon",
+    "pikachu"
+   ]
+  },
+  {
+   "name": "Saffron City",
+   "pokemon": [
+    "magikarp",
+    "tentacool",
+    "horsea",
+    "hitmonlee",
+    "hitmonchan"
+   ]
+  },
+  {
+   "name": "Silph Co.",
+   "pokemon": [
+    "lapras"
+   ]
+  },
+  {
+   "name": "Sea Route 19 (South of Fuchsia)",
+   "pokemon": [
+    "tentacool",
+    "magikarp",
+    "staryu",
+    "seel",
+    "horsea",
+    "poliwhirl",
+    "goldeen",
+    "wartortle",
+    "tentacruel"
+   ]
+  },
+  {
+   "name": "Sea Route 20 (East of Cinnabar)",
+   "pokemon": [
+    "tentacool",
+    "magikarp",
+    "staryu",
+    "seel",
+    "horsea",
+    "poliwhirl",
+    "goldeen",
+    "wartortle",
+    "tentacruel"
+   ]
+  },
+  {
+   "name": "Seafoam Islands",
+   "pokemon": [
+    "dewgong",
+    "golduck",
+    "poliwrath",
+    "seadra",
+    "blastoise",
+    "kingler",
+    "golbat",
+    "machoke",
+    "marowak",
+    "primeape",
+    "graveler",
+    "ditto",
+    "onix",
+    "muk",
+    "hitmonlee",
+    "gyarados",
+    "machamp",
+    "tentacruel",
+    "magikarp",
+    "tentacool",
+    "staryu",
+    "horsea",
+    "kangaskhan"
+   ]
+  },
+  {
+   "name": "Cinnabar Island",
+   "pokemon": [
+    "magikarp",
+    "tentacool",
+    "staryu",
+    "omanyte",
+    "horsea",
+    "kabuto",
+    "aerodactyl"
+   ]
+  },
+  {
+   "name": "Pokémon Mansion",
+   "pokemon": [
+    "magmar",
+    "muk",
+    "weezing",
+    "flareon",
+    "arcanine",
+    "ninetales",
+    "charizard",
+    "clefable",
+    "kabuto",
+    "omanyte",
+    "vileplume",
+    "parasect",
+    "raticate",
+    "venomoth",
+    "electrode",
+    "haunter",
+    "omastar",
+    "kabutops"
+   ]
+  },
+  {
+   "name": "Sea Route 21 (North of Cinnabar)",
+   "pokemon": [
+    "pidgeot",
+    "seel",
+    "magikarp",
+    "tentacool",
+    "staryu",
+    "kangaskhan",
+    "horsea",
+    "arbok",
+    "wartortle",
+    "tangela",
+    "golduck",
+    "sandslash",
+    "poliwhirl",
+    "dodrio",
+    "seadra",
+    "vileplume",
+    "goldeen",
+    "victreebel",
+    "tentacruel",
+    "dewgong"
+   ]
+  },
+  {
+   "name": "Route 23 (South of Victory Road)",
+   "pokemon": [
+    "jolteon",
+    "magikarp",
+    "tentacool",
+    "slowpoke",
+    "vaporeon",
+    "horsea",
+    "shellder",
+    "flareon",
+    "staryu",
+    "sandslash",
+    "dratini",
+    "dugtrio",
+    "exeggcute",
+    "dodrio",
+    "drowzee",
+    "abra"
+   ]
+  },
+  {
+   "name": "Victory Road",
+   "pokemon": [
+    "kangaskhan",
+    "nidoqueen",
+    "persian",
+    "golem",
+    "electrode",
+    "electabuzz",
+    "nidoking",
+    "clefable",
+    "gyarados",
+    "venomoth",
+    "ditto",
+    "machamp",
+    "muk",
+    "victreebel",
+    "jolteon",
+    "cloyster",
+    "vaporeon",
+    "rhydon",
+    "kadabra",
+    "hypno",
+    "mr-mime",
+    "dugtrio",
+    "haunter"
+   ]
+  }
+ ],
+ "speciesChanges": [
+  {
+   "species": "vileplume",
+   "types": [
+    "grass",
+    "poison"
+   ],
+   "abilities": [],
+   "stats": {
+    "hp": 95,
+    "attack": 80,
+    "defense": 85,
+    "special-attack": 110,
+    "special-defense": 110,
+    "speed": 50
+   }
+  },
+  {
+   "species": "machamp",
+   "types": [
+    "fighting"
+   ],
+   "abilities": [],
+   "stats": {
+    "hp": 90,
+    "attack": 130,
+    "defense": 80,
+    "special-attack": 85,
+    "special-defense": 85,
+    "speed": 55
+   }
+  },
+  {
+   "species": "rapidash",
+   "types": [
+    "fire"
+   ],
+   "abilities": [],
+   "stats": {
+    "hp": 65,
+    "attack": 100,
+    "defense": 70,
+    "special-attack": 80,
+    "special-defense": 80,
+    "speed": 110
+   }
+  },
+  {
+   "species": "exeggcute",
+   "types": [
+    "grass",
+    "psychic"
+   ],
+   "abilities": [],
+   "stats": {
+    "hp": 80,
+    "attack": 65,
+    "defense": 80,
+    "special-attack": 80,
+    "special-defense": 80,
+    "speed": 40
+   }
+  },
+  {
+   "species": "chansey",
+   "types": [
+    "normal"
+   ],
+   "abilities": [],
+   "stats": {
+    "hp": 255,
+    "attack": 5,
+    "defense": 45,
+    "special-attack": 105,
+    "special-defense": 105,
+    "speed": 50
+   }
+  },
+  {
+   "species": "kangaskhan",
+   "types": [
+    "normal"
+   ],
+   "abilities": [],
+   "stats": {
+    "hp": 105,
+    "attack": 95,
+    "defense": 80,
+    "special-attack": 75,
+    "special-defense": 75,
+    "speed": 90
+   }
+  },
+  {
+   "species": "jynx",
+   "types": [
+    "ice",
+    "psychic"
+   ],
+   "abilities": [],
+   "stats": {
+    "hp": 65,
+    "attack": 50,
+    "defense": 60,
+    "special-attack": 115,
+    "special-defense": 115,
+    "speed": 100
+   }
+  },
+  {
+   "species": "electabuzz",
+   "types": [
+    "electric"
+   ],
+   "abilities": [],
+   "stats": {
+    "hp": 65,
+    "attack": 95,
+    "defense": 60,
+    "special-attack": 100,
+    "special-defense": 100,
+    "speed": 110
+   }
+  },
+  {
+   "species": "magmar",
+   "types": [
+    "fire"
+   ],
+   "abilities": [],
+   "stats": {
+    "hp": 65,
+    "attack": 100,
+    "defense": 60,
+    "special-attack": 125,
+    "special-defense": 125,
+    "speed": 105
+   }
+  },
+  {
+   "species": "tauros",
+   "types": [
+    "normal"
+   ],
+   "abilities": [],
+   "stats": {
+    "hp": 75,
+    "attack": 105,
+    "defense": 95,
+    "special-attack": 70,
+    "special-defense": 70,
+    "speed": 115
+   }
+  },
+  {
+   "species": "ditto",
+   "types": [
+    "normal"
+   ],
+   "abilities": [],
+   "stats": {
+    "hp": 100,
+    "attack": 100,
+    "defense": 100,
+    "special-attack": 100,
+    "special-defense": 100,
+    "speed": 100
+   }
+  },
+  {
+   "species": "articuno",
+   "types": [
+    "ice",
+    "flying"
+   ],
+   "abilities": [],
+   "stats": {
+    "hp": 105,
+    "attack": 85,
+    "defense": 100,
+    "special-attack": 125,
+    "special-defense": 125,
+    "speed": 85
+   }
+  },
+  {
+   "species": "mewtwo",
+   "types": [
+    "psychic"
+   ],
+   "abilities": [],
+   "stats": {
+    "hp": 106,
+    "attack": 110,
+    "defense": 90,
+    "special-attack": 154,
+    "special-defense": 154,
+    "speed": 140
+   }
+  }
+ ],
+ "notes": "Version 4.5 is the latest numbered update I found (PokéCommunity thread title 'Update 4.5', TASVideos entry). The Nov 2024 community documentation (Google Drive folder announced on r/PokemonROMhacks; trainer AI and fishing data credited to Buggford) doesn't state which version it covers. Gen 1 game: no abilities (abilities = []). The single Special stat is written to both special-attack and special-defense. speciesChanges only lists the 13 Pokémon whose base stats changed on the doc's 'Pokémon Changes' tab. No type changes are listed. Many more entries there are catch-rate-only changes, which are left out. Caps use the Trainers sheet: each split tab is named after the gym leader and their top level (Brock 15 ... Giovanni 90). The Elite Four and Champion are all level 115, and Prof. Oak replaces Bruno. Rival Blue fights (max 85 on Route 22) and Giovanni 1/2 are left out of caps. Areas include wild grass/cave, surf, Old/Good/Super Rod, static and gift columns. Starters are under Pallet Town, Eevee under Viridian City. In-game trades are left out (Mr. Mime, Horsea, Tentacool, Farfetch'd, Pinsir, Raichu, Alakazam, Dratini). Lavender Town, Rocket Hideout and Indigo Plateau have no encounters. The doc has no Cerulean Cave entry.",
+ "slug": "blue-kaizo"
+}

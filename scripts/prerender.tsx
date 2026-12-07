@@ -52,7 +52,7 @@ for (const g of GUIDE_GAMES) {
   const areas = JSON.parse(readFileSync(path.resolve('data/nuzlocke-areas', `${g.key}.json`), 'utf8'));
   const caps = LEVEL_CAPS[g.key] || [];
   const withPokemon = areas.areas.some((a: any) => a.pokemon?.length);
-  const desc = `${g.name} Nuzlocke level caps for every gym leader, the Elite Four and the Champion${withPokemon ? `, plus all ${areas.areas.length} areas with their wild Pokémon` : `, plus all ${areas.areas.length} areas`}. Track your run free on Half Dozen.`;
+  const desc = `${g.name}${g.hack ? ` ${g.hack.version}` : ''} Nuzlocke level caps for every gym leader, the Elite Four and the Champion${withPokemon ? `, plus all ${areas.areas.length} areas with their wild Pokémon` : `, plus all ${areas.areas.length} areas`}. Track your run free on Half Dozen.`;
   page(`/nuzlocke/${g.slug}`, `${g.name} Nuzlocke Level Caps & Areas | Half Dozen`, desc,
     renderToStaticMarkup(<GameGuide game={g} caps={caps} areas={areas} />));
 }
@@ -60,3 +60,14 @@ for (const g of GUIDE_GAMES) {
 page('/changelog', "What's New | Half Dozen", 'Every update to Half Dozen, the free Pokémon team builder and Nuzlocke tracker, in plain words.');
 page('/terms', 'Premium Terms | Half Dozen', 'Terms for Half Dozen Premium: price, billing, refunds and what Founding Trainers get.');
 page('/privacy', 'Privacy | Half Dozen', 'What Half Dozen keeps about you, why, and how to download or delete it.');
+
+// Guide pages not yet in the sitemap (e.g. a new ROM hack) are added to dist/sitemap.xml
+const sitemapPath = path.join(dist, 'sitemap.xml');
+let sitemap = readFileSync(sitemapPath, 'utf8');
+const today = new Date().toISOString().slice(0, 10);
+const added = GUIDE_GAMES.map(g => `${SITE}/nuzlocke/${g.slug}`).filter(u => !sitemap.includes(`<loc>${u}</loc>`));
+if (added.length) {
+  sitemap = sitemap.replace('</urlset>', added.map(u => `  <url>\n    <loc>${u}</loc>\n    <lastmod>${today}</lastmod>\n  </url>\n`).join('') + '</urlset>');
+  writeFileSync(sitemapPath, sitemap);
+  console.log(`sitemap: added ${added.length} guide pages`);
+}

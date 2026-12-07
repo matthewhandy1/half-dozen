@@ -33,6 +33,9 @@ const genNo = (name: string) => ROMAN[name.replace('generation-', '')] || 99;
 // Game key -> generation (for types and which evolutions exist). Let's Go only has Kanto's 151 + Meltan.
 const GAME_GEN: Record<string, number> = { rby: 1, gsc: 2, rse: 3, frlg: 3, dppt: 4, hgss: 4, bw: 5, b2w2: 5, xy: 6, oras: 6, sm: 7, usum: 7, lgpe: 1, swsh: 8 };
 const TYPE_GEN: Record<string, number> = { lgpe: 7 };
+// ROM hacks (data/romhacks.json): their own generation, and their changed types/stats override PokéAPI's
+for (const h of JSON.parse(readFileSync('data/romhacks.json', 'utf8'))) { GAME_GEN[h.key] = h.typeGen; TYPE_GEN[h.key] = h.typeGen; }
+const bstOfStats = (s: Record<string, number>) => Object.values(s).reduce((n, v) => n + v, 0);
 
 const typesIn = (p: any, gen: number): string[] => {
   // past_types: types a Pokémon had up to and including that generation
@@ -48,13 +51,15 @@ for (const file of readdirSync(OUT).filter(f => f.endsWith('.json'))) {
   const ids: number[] = [...new Set<number>(data.areas.flatMap((a: any) => a.pokemon || []))];
   if (!gen || !ids.length) { delete data.mons; delete data.families; writeFileSync(`${OUT}/${file}`, JSON.stringify(data)); console.log(game, 'skipped'); continue; }
   const typeGen = TYPE_GEN[game] || gen;
+  const changes: Record<number, any> = data.changes || {};
+  const withChanges = (id: number, t: string[], b: number) => ({ t: changes[id]?.t || t, b: changes[id]?.s ? bstOfStats(changes[id].s) : b });
   const mons: Record<number, any> = {};
   const families: Record<number, string[]> = {};
   await pool(ids, 12, async id => {
     const p = await get(`https://pokeapi.co/api/v2/pokemon/${id}/`);
     const species = await get(p.species.url);
     const chainId = species.evolution_chain ? idOf(species.evolution_chain.url) : -species.id;
-    const m: any = { t: typesIn(p, typeGen), b: bstOf(p), f: chainId };
+    const m: any = { ...withChanges(id, typesIn(p, typeGen), bstOf(p)), f: chainId };
     if (species.is_legendary || species.is_mythical) m.l = 1;
     if (species.evolution_chain) {
       const chain = await get(species.evolution_chain.url);
@@ -84,7 +89,7 @@ for (const file of readdirSync(OUT).filter(f => f.endsWith('.json'))) {
         m.e = [];
         for (const f of finals) {
           const fp = await get(`https://pokeapi.co/api/v2/pokemon/${idOf(f.species.url)}/`);
-          m.e.push({ i: fp.id, n: fp.name, t: typesIn(fp, typeGen), b: bstOf(fp) });
+          m.e.push({ i: fp.id, n: fp.name, ...withChanges(fp.id, typesIn(fp, typeGen), bstOf(fp)) });
         }
       }
     } else families[chainId] = [species.name];

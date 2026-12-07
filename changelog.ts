@@ -10,6 +10,16 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-12-07',
+    title: 'ROM hack Nuzlockes',
+    items: [
+      'Eight popular ROM hacks are now games you can pick for a run: Radical Red, Emerald Imperium, Emerald Kaizo, Platinum Kaizo, Blue Kaizo, Yellow Legacy, Crystal Legacy and Emerald Legacy.',
+      "Each one has its own level caps, every area with its wild Pokémon, the catch planner, and a guide page at halfdozen.ca/nuzlocke.",
+      "Pokémon you catch get the hack's own types, abilities and base stats automatically, and evolving swaps in the new Pokémon's changes. They're marked with a * and can still be edited.",
+      'The data comes from each hack\'s own documentation and is free for everyone. Spot something wrong? Let us know through Contact.',
+    ],
+  },
+  {
+    date: '2026-12-07',
     title: 'Nuzlocke catch planner',
     items: [
       "New Catch planner tab on your runs: every Pokémon you can still catch in areas you haven't used yet, with where to find it and what it evolves into. Filter by type or search, and tap an area to log it.",

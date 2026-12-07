@@ -49,7 +49,7 @@ export const GameGuide: React.FC<{
       <header className="space-y-3">
         <h1 className="text-3xl sm:text-5xl font-black text-white uppercase italic tracking-tight leading-none">{game.name} Nuzlocke</h1>
         <p className="text-sm sm:text-base text-slate-400 max-w-3xl leading-relaxed">
-          Level caps for every gym leader and boss in Pokémon {game.name}{withPokemon ? ', and every area with the wild Pokémon you can find there' : ', and every area to log an encounter in'}. Use them to plan your run, then track it free on Half Dozen.
+          {game.hack ? <>Level caps for every gym leader and boss in {game.name} {game.hack.version}, the {game.hack.base}-based ROM hack</> : <>Level caps for every gym leader and boss in Pokémon {game.name}</>}{withPokemon ? ', and every area with the wild Pokémon you can find there' : ', and every area to log an encounter in'}. Use them to plan your run, then track it free on Half Dozen.
         </p>
       </header>
 
@@ -126,7 +126,11 @@ export const GameGuide: React.FC<{
         </div>
       </section>
 
-      <p className="text-[11px] text-slate-600">Level caps are the highest level on each boss's first-battle team, checked against Bulbapedia. Area and encounter data comes from PokéAPI. Half Dozen is an unofficial fan tool, not affiliated with Nintendo, Game Freak or The Pokémon Company.</p>
+      {game.hack ? (
+        <p className="text-[11px] text-slate-600">Level caps are the highest level on each boss's team, and areas and changed Pokémon come from {game.name}'s own documentation{game.hack.sources.length ? <> (<a href={game.hack.sources[0]} target="_blank" rel="noopener noreferrer" className="underline hover:text-slate-400">source</a>)</> : ''}, for version {game.hack.version}. In a run, Pokémon you catch get the hack's types, abilities and base stats automatically. Half Dozen is an unofficial fan tool, not affiliated with the hack's makers, Nintendo, Game Freak or The Pokémon Company.</p>
+      ) : (
+        <p className="text-[11px] text-slate-600">Level caps are the highest level on each boss's first-battle team, checked against Bulbapedia. Area and encounter data comes from PokéAPI. Half Dozen is an unofficial fan tool, not affiliated with Nintendo, Game Freak or The Pokémon Company.</p>
+      )}
     </main>
   );
 };

@@ -14,7 +14,9 @@ export interface GameAreas {
   names: Record<number, string>; // Pokemon id -> PokéAPI name
   mons?: Record<number, CatchMon>; // catch-planner data (scripts/build-catch-data.ts)
   families?: Record<number, string[]>; // family id -> species names
+  changes?: Record<number, HackChange>; // ROM hacks: Pokémon whose types, abilities or base stats differ
 }
+export interface HackChange { t?: string[]; a?: string[]; s?: Partial<Record<string, number>> }
 
 const files = import.meta.glob<GameAreas>('../data/nuzlocke-areas/*.json', { import: 'default' });
 const cache = new Map<string, Promise<GameAreas | null>>();

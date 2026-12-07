@@ -46,3 +46,16 @@ export const cleanStatEdits = (p: PokemonData, edits: StatSpread): StatSpread | 
   }
   return Object.keys(out).length ? out : undefined;
 };
+
+/** A ROM hack's own types, abilities and base stats for this species, as edits (keeps the player's own picks). */
+export const applyHackChange = <T extends PokemonData>(p: T, change?: { t?: string[]; a?: string[]; s?: Partial<Record<string, number>> }): T => {
+  if (!change) return p;
+  const out: T = { ...p };
+  if (change.t?.length) out.customTypes = change.t;
+  if (change.s) out.customStats = change.s as StatSpread;
+  if (change.a?.length) {
+    out.customAbilities = change.a.map(name => ({ name, description: p.abilities?.find(x => x.name === name)?.description || '' }));
+    if (!change.a.includes(out.selectedAbility || '')) out.selectedAbility = change.a[0];
+  }
+  return out;
+};

@@ -1,12 +1,17 @@
 import { NuzlockeRun, NuzlockeRules, RunPokemon, PokemonData } from '../types';
 import { getJson } from './pokeApi';
+import ROM_HACKS from '../data/romhacks.json';
 
 export interface NuzlockeGame {
   key: string;
   name: string;
   generation: number; // GENERATIONS id (moves, type chart, Pokemon list)
   slug?: string; // guide page at /nuzlocke/<slug> (games with area and cap data)
+  hack?: { version: string; base: string; sources: string[] }; // ROM hacks, from data/romhacks.json
 }
+
+export interface RomHackMeta { key: string; name: string; version: string; base: string; generation: number; slug: string; caps: { label: string; level: number; badge: number }[]; capNotes: string; sources: string[] }
+export const ROM_HACK_LIST = ROM_HACKS as RomHackMeta[];
 
 export const NUZLOCKE_GAMES: NuzlockeGame[] = [
   { key: 'rby', name: 'Red / Blue / Yellow', generation: 1, slug: 'red-blue-yellow' },
@@ -25,6 +30,7 @@ export const NUZLOCKE_GAMES: NuzlockeGame[] = [
   { key: 'swsh', name: 'Sword / Shield', generation: 8, slug: 'sword-shield' },
   { key: 'bdsp', name: 'Brilliant Diamond / Shining Pearl', generation: 14, slug: 'brilliant-diamond-shining-pearl' },
   { key: 'sv', name: 'Scarlet / Violet', generation: 9, slug: 'scarlet-violet' },
+  ...ROM_HACK_LIST.map(h => ({ key: h.key, name: h.name, generation: h.generation, slug: h.slug, hack: { version: h.version, base: h.base, sources: h.sources } })),
   { key: 'other', name: 'Other / ROM hack', generation: 9 },
 ];
 
