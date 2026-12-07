@@ -2,6 +2,7 @@
 import React from 'react';
 import { PokemonTeam, PokemonData } from '../types';
 import { getChartForGen, getTypesForGen, getMoveMultiplier, TYPE_COLORS } from '../constants';
+import { useTypeChart } from '../services/typeRules';
 import { Shield, Sword, AlertCircle, CheckCircle2, Zap } from 'lucide-react';
 
 interface TeamRecommendationsProps {
@@ -11,7 +12,7 @@ interface TeamRecommendationsProps {
 
 const TeamRecommendationsView: React.FC<TeamRecommendationsProps> = ({ team, generation }) => {
   const activePokemon = team.filter((p): p is PokemonData => p !== null);
-  const chart = getChartForGen(generation);
+  const chart = useTypeChart(generation);
   const types = getTypesForGen(generation);
 
   // Defensive Logic

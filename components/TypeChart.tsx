@@ -3,6 +3,7 @@ import React, { useState, useMemo } from 'react';
 import { PokemonTeam, PokemonData } from '../types';
 import { getChartForGen, getTypesForGen, TYPE_COLORS } from '../constants';
 import { ShieldAlert } from 'lucide-react';
+import { useTypeChart } from '../services/typeRules';
 import { TypeTooltip } from './PokemonSharedUI';
 
 interface TypeChartProps {
@@ -44,7 +45,7 @@ const TypeChartView: React.FC<TypeChartProps> = ({ team, generation, onReplace }
   const [useTera, setUseTera] = useState(false);
   const teraAvailable = generation === 9 && team.some(p => p?.teraType && p.teraType !== 'stellar');
   const teraOn = useTera && teraAvailable;
-  const chart = getChartForGen(generation);
+  const chart = useTypeChart(generation);
   const relevantTypes = getTypesForGen(generation);
 
   const getEffectivenessInfo = (attackingType: string, pokemon: NonNullable<PokemonTeam[0]>) => {

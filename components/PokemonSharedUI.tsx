@@ -5,6 +5,7 @@ import {
   Loader2, User
 } from 'lucide-react';
 import { TYPE_COLORS, getChartForGen, getTypesForGen } from '../constants';
+import { useTypeRules } from '../services/typeRules';
 import { MoveDetails } from '../types';
 
 export const TrainerSprite: React.FC<{ id: string; name?: string; className?: string }> = ({ id, name, className = "" }) => {
@@ -94,8 +95,9 @@ export const TypeTooltip = React.memo(({
   mode?: 'offensive' | 'defensive' | 'both';
   isLast?: boolean;
 }) => {
+  const rules = useTypeRules();
   const intel = useMemo(() => {
-    const chart = getChartForGen(generation);
+    const chart = getChartForGen(generation, rules);
     const types = getTypesForGen(generation);
     
     const resists: string[] = [];
@@ -129,7 +131,7 @@ export const TypeTooltip = React.memo(({
         secondary: { label: 'Ineffective / NVE', items: resists, icon: ShieldAlert, color: 'text-red-400' }
       };
     }
-  }, [type, generation, mode]);
+  }, [type, generation, mode, rules]);
 
   if (!visible) return null;
 

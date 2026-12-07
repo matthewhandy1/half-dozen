@@ -65,9 +65,9 @@ const typesOf = (p: RunPokemon) => (p.customTypes ? p.customTypes.filter(t => t 
 export interface WeakSpot { type: string; weak: number; resist: number }
 
 /** Attacking types that hit at least two party members (one, for a party of one or two) super-effectively and few resist. */
-export function partyWeakSpots(party: RunPokemon[], generation: number): WeakSpot[] {
+export function partyWeakSpots(party: RunPokemon[], generation: number, hack?: string): WeakSpot[] {
   if (!party.length) return [];
-  const chart = getChartForGen(generation);
+  const chart = getChartForGen(generation, hack);
   const types = getTypesForGen(generation);
   const need = party.length <= 2 ? 1 : 2;
   const mult = (atk: string, def: string[]) => def.reduce((m, d) => m * (chart[atk]?.[d] ?? 1), 1);
@@ -88,11 +88,11 @@ export interface Pick extends Catchable {
 
 /** Catchable Pokémon ranked by how well they (or what they evolve into) patch the party's weak spots.
  *  Legendaries are left out (usually one-off, late-game catches), and each family appears once. */
-export function rankPicks(catchable: Catchable[], party: RunPokemon[], generation: number, limit = 8): Pick[] {
-  const chart = getChartForGen(generation);
+export function rankPicks(catchable: Catchable[], party: RunPokemon[], generation: number, limit = 8, hack?: string): Pick[] {
+  const chart = getChartForGen(generation, hack);
   const allTypes = getTypesForGen(generation);
   const mult = (atk: string, def: string[]) => def.reduce((m, d) => m * (chart[atk]?.[d] ?? 1), 1);
-  const spots = partyWeakSpots(party, generation);
+  const spots = partyWeakSpots(party, generation, hack);
   const partyTypes = party.map(typesOf);
   const typeCount = new Map<string, number>();
   partyTypes.flat().forEach(t => typeCount.set(t, (typeCount.get(t) || 0) + 1));

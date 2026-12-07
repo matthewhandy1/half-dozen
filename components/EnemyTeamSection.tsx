@@ -5,6 +5,7 @@ import { getChartForGen, getTypesForGen, getMoveMultiplier, TYPE_COLORS } from '
 import { Search, X, ShieldAlert, Loader2, Save, FolderOpen, Sword, Check, AlertCircle, Trash2, LayoutGrid } from 'lucide-react';
 import { fetchPokemonBasic } from '../services/pokeApi';
 import { TrainerSprite } from './PokemonSharedUI';
+import { useTypeChart } from '../services/typeRules';
 import { PokemonPickerModal } from './PokemonPickerModal';
 
 interface EnemyTeamSectionProps {
@@ -223,7 +224,7 @@ const EnemyPokemonSelector: React.FC<{
 };
 
 const RivalMatchupMatrix: React.FC<{ userTeam: PokemonTeam, enemyTeam: PokemonTeam, generation: number }> = ({ userTeam, enemyTeam, generation }) => {
-  const chart = getChartForGen(generation);
+  const chart = useTypeChart(generation);
   const relevantTypes = getTypesForGen(generation);
 
   const getBestUserEffectiveness = (userPkmn: NonNullable<PokemonTeam[0]>, enemyPkmn: NonNullable<PokemonTeam[0]>) => {

@@ -8,7 +8,8 @@
   "https://github.com/cRz-Shadows/Pokemon_Yellow_Legacy (tag V1.0.10: data/trainers/parties.asm, data/wild/*, data/pokemon/base_stats/*, scripts/*Gym.asm, data/maps/objects/*, data/events/prize*.asm)",
   "https://github.com/cRz-Shadows/Pokemon_Yellow_Legacy/releases/tag/V1.0.10",
   "https://docs.google.com/document/d/1JlZRhW2fcBUd7y23DB7MGfJCU95FK_yJI-QdRFdMawI (official Yellow Legacy doc)",
-  "https://github.com/pret/pokeyellow (vanilla baseline for stat comparison)"
+  "https://github.com/pret/pokeyellow (vanilla baseline for stat comparison)",
+  "https://github.com/cRz-Shadows/Pokemon_Yellow_Legacy/blob/V1.0.10/data/types/type_matchups.asm"
  ],
  "caps": [
   {
@@ -1367,5 +1368,17 @@
   }
  ],
  "notes": "Data comes from the game source at release tag V1.0.10, checked against the official doc. The doc's 27-entry Stat Changes table matches the source diff exactly. Gen 1 has a single Special stat, so special-attack and special-defense both hold that value. Types are Gen 1 types, compared with vanilla Yellow. Type chart changes from the doc: Ghost is now a Special type and super effective against Psychic, and Bug is no longer super effective against Poison. The area order is my own story order; the docs do not give one. Old Rod (Goldeen, Poliwag) and Good Rod (Horsea, Krabby) work on any water, but they are listed only in areas that have a Super Rod table. Gifts, statics and Game Corner prizes are added to their towns. In-game trades are left out, and so is the starter Pikachu. The doc also lists Fuchsia fishing-guru fossils (Kabuto or Omanyte, Lv 10, depending on the Mt. Moon fossil you pick), which explains those two in Fuchsia City. Mew is listed in the doc only as \"??\".",
- "slug": "yellow-legacy"
+ "slug": "yellow-legacy",
+ "typeChartChanges": [
+  {
+   "attack": "ghost",
+   "defend": "psychic",
+   "multiplier": 2
+  },
+  {
+   "attack": "bug",
+   "defend": "poison",
+   "multiplier": 1
+  }
+ ]
 }

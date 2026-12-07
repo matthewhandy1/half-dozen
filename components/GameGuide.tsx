@@ -1,5 +1,6 @@
 import React from 'react';
-import { NuzlockeGame, GUIDE_GAMES } from '../services/nuzlocke';
+import { NuzlockeGame, GUIDE_GAMES, ROM_HACK_LIST } from '../services/nuzlocke';
+import { getChartForGen } from '../constants';
 import { LevelCap, CAP_NOTES } from '../services/nuzlockeCaps';
 import type { GameAreas } from '../services/nuzlockeAreas';
 import { formatName } from '../services/pokeApi';
@@ -88,6 +89,25 @@ export const GameGuide: React.FC<{
           {CAP_NOTES[game.key] && <p className="text-xs text-slate-500 mt-4">{CAP_NOTES[game.key]}</p>}
         </section>
       )}
+
+      {(() => {
+        const changes = ROM_HACK_LIST.find(h => h.key === game.key) as { chart?: Record<string, Record<string, number>> } | undefined;
+        if (!changes?.chart) return null;
+        const official = getChartForGen(game.generation);
+        const word = (m: number) => m === 0 ? 'no effect' : m === 2 ? 'super effective (2×)' : m === 0.5 ? 'not very effective (½×)' : 'normal damage (1×)';
+        const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+        return (
+          <section className={`${card} p-5 sm:p-6`}>
+            <h2 className={h2}><Gauge className="w-5 h-5 text-amber-400" /> {game.name} type chart changes</h2>
+            <ul className="text-sm text-slate-300 space-y-2 list-disc pl-5">
+              {Object.entries(changes.chart).flatMap(([atk, row]) => Object.entries(row).map(([def, m]) => (
+                <li key={atk + def}>{cap(atk)} against {cap(def)}: <span className="font-bold text-white">{word(m)}</span> (officially {word(official[atk]?.[def] ?? 1)}).</li>
+              )))}
+            </ul>
+            <p className="text-xs text-slate-500 mt-3">Half Dozen uses these in {game.name} runs, the catch planner, and the team builder when you load a {game.name} party.</p>
+          </section>
+        );
+      })()}
 
       {areas && areas.areas.length > 0 && (
         <section className={`${card} p-5 sm:p-6`}>

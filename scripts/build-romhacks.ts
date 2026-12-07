@@ -72,6 +72,8 @@ for (const file of readdirSync('data/romhacks').filter(f => f.endsWith('.json'))
   meta.push({
     key, name: src.name, version: src.version, base: src.baseGame, generation, typeGen: src.mechanics === 'modern' ? 9 : Number(String(src.mechanics).replace('gen', '')) || 9,
     slug: src.slug || key, caps: src.caps || [], capNotes: src.capNotes || '', sources: src.sources || [],
+    // Type matchups the hack changes from its base game's chart: { attacking: { defending: multiplier } }
+    ...(src.typeChartChanges?.length ? { chart: Object.fromEntries([...new Set<string>(src.typeChartChanges.map((c: any) => c.attack))].map(atk => [atk, Object.fromEntries(src.typeChartChanges.filter((c: any) => c.attack === atk).map((c: any) => [c.defend, c.multiplier]))])) } : {}),
   });
   console.log(key, `${areas.length} areas, ${Object.keys(names).length} Pokémon, ${Object.keys(changes).length} changed, ${(src.caps || []).length} caps`, missing.size ? `UNRESOLVED: ${[...missing].join(', ')}` : '');
 }

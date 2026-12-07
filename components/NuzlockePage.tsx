@@ -28,7 +28,7 @@ interface NuzlockePageProps {
   allMovesList: string[];
   allItemsList: string[];
   onGenerationChange: (gen: number) => void;
-  onSendToTeam: (party: PokemonData[]) => void;
+  onSendToTeam: (party: PokemonData[], gameKey?: string) => void;
   onBack: () => void;
   runLimit: number | null; // null = no limit
   signedIn: boolean;
@@ -396,7 +396,7 @@ const RunView: React.FC<RunViewProps> = ({ run, setRuns, mainBox, pokemonList, a
 
   const sendToTeam = () => {
     if (!party.length) { notify('Your party is empty.'); return; }
-    onSendToTeam(party.map(p => hydrated[p.uid] || p));
+    onSendToTeam(party.map(p => hydrated[p.uid] || p), run.game);
   };
 
   const tabClass = (t: typeof tab) => `flex items-center gap-2 px-4 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${tab === t ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white hover:bg-slate-800'}`;

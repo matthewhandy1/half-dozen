@@ -1,3 +1,4 @@
+import ROM_HACKS from './data/romhacks.json';
 
 export const TYPE_COLORS: Record<string, string> = {
   normal: '#A8A77A',
@@ -105,13 +106,37 @@ const GEN1_CHART: Record<string, Record<string, number>> = {
   dragon: { dragon: 2 },
 };
 
-export const getChartForGen = (genId: number) => {
+const baseChart = (genId: number) => {
   const gen = GENERATIONS.find(g => g.id === genId);
   const mechanics = gen?.mechanics || 9;
   if (mechanics === 1) return GEN1_CHART;
   if (mechanics <= 5) return GEN2_5_CHART;
   return MODERN_CHART;
 };
+
+// ROM hacks that change type matchups (data/romhacks.json "chart"), keyed by hack
+const HACK_CHARTS: Record<string, Record<string, Record<string, number>>> = Object.fromEntries(
+  (ROM_HACKS as { key: string; chart?: Record<string, Record<string, number>> }[]).filter(h => h.chart).map(h => [h.key, h.chart!]));
+const mergedCharts = new Map<string, Record<string, Record<string, number>>>();
+
+/** Type chart for a generation; with a ROM hack key, that hack's changed matchups are applied. */
+export const getChartForGen = (genId: number, hack?: string | null) => {
+  const base = baseChart(genId);
+  const changes = hack ? HACK_CHARTS[hack] : undefined;
+  if (!changes) return base;
+  const id = `${genId}:${hack}`;
+  if (!mergedCharts.has(id)) {
+    const out: Record<string, Record<string, number>> = {};
+    for (const [atk, row] of Object.entries(base)) out[atk] = { ...row };
+    for (const [atk, row] of Object.entries(changes)) {
+      out[atk] = { ...out[atk] };
+      for (const [def, m] of Object.entries(row)) { if (m === 1) delete out[atk][def]; else out[atk][def] = m; }
+    }
+    mergedCharts.set(id, out);
+  }
+  return mergedCharts.get(id)!;
+};
+export const hasHackChart = (hack?: string | null) => !!hack && !!HACK_CHARTS[hack];
 
 export const getTypesForGen = (genId: number) => {
   const gen = GENERATIONS.find(g => g.id === genId);

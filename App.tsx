@@ -15,6 +15,9 @@ import { Sparkles, FileText, Trash2, Save, Check, BarChart3, LayoutGrid, Fingerp
 import { TrainerSprite } from './components/PokemonSharedUI';
 import { DEFAULT_RIVAL_TEAM } from './defaultRival';
 import { effectiveStats } from './services/romHack';
+import { TypeRulesContext } from './services/typeRules';
+import { hasHackChart } from './constants';
+import { gameByKey } from './services/nuzlocke';
 import { LATEST_CHANGE } from './changelog';
 
 // Pop-up windows load on first open, so the charting library and the vault
@@ -139,6 +142,8 @@ const App: React.FC = () => {
   const [allMovesList, setAllMovesList] = useState<string[]>([]);
   const [allItemsList, setAllItemsList] = useState<string[]>([]);
   const [selectedGen, setSelectedGen] = useState(9);
+  // A ROM hack whose type chart the team builder uses (set by loading that hack's Nuzlocke party)
+  const [chartRules, setChartRules] = useState<string | null>(null);
   const [showSavedFeedback, setShowSavedFeedback] = useState(false);
   const [showBulkStashFeedback, setShowBulkStashFeedback] = useState(false);
   const [isNamingTeam, setIsNamingTeam] = useState(false);
@@ -655,7 +660,8 @@ const App: React.FC = () => {
     });
   };
 
-  const handleSendRunParty = (party: PokemonData[]) => {
+  const handleSendRunParty = (party: PokemonData[], gameKey?: string) => {
+    setChartRules(hasHackChart(gameKey) ? gameKey! : null);
     const next: PokemonTeam = Array.from({ length: 6 }, (_, i) => party[i] ? JSON.parse(JSON.stringify(party[i])) : null);
     setTeam(next);
     next.forEach((p, idx) => { if (p) hydrateSlot(idx, p); });
@@ -828,6 +834,7 @@ const App: React.FC = () => {
   const currentYear = new Date().getFullYear();
 
   return (
+    <TypeRulesContext.Provider value={chartRules}>
     <div className="min-h-screen pb-4 bg-slate-950 text-slate-100 selection:bg-indigo-500/30">
       <header className="bg-slate-900/80 backdrop-blur-md border-b border-slate-800 px-4 sm:px-8 py-4 sm:py-6 sticky top-0 z-[60]">
         <div className="max-w-[1920px] mx-auto flex items-center justify-between gap-4">
@@ -873,7 +880,7 @@ const App: React.FC = () => {
               <select 
                 value={selectedGen} 
                 onChange={(e) => { 
-                  setSelectedGen(Number(e.target.value)); 
+                  setSelectedGen(Number(e.target.value)); setChartRules(null);
                 }}
                 className="bg-transparent text-[9px] font-black uppercase text-slate-300 outline-none cursor-pointer pr-1"
               >
@@ -968,7 +975,7 @@ const App: React.FC = () => {
                 <select 
                   value={selectedGen} 
                   onChange={(e) => { 
-                    setSelectedGen(Number(e.target.value)); 
+                    setSelectedGen(Number(e.target.value)); setChartRules(null);
                   }}
                   className="bg-transparent text-[10px] font-black uppercase text-slate-300 outline-none"
                 >
@@ -1057,6 +1064,12 @@ const App: React.FC = () => {
           </div>
         </section>
 
+        {chartRules && (
+          <div className="flex items-center justify-between gap-3 flex-wrap px-4 py-3 rounded-2xl bg-amber-500/10 border border-amber-500/30">
+            <p className="text-xs text-amber-100">Using <span className="font-black">{gameByKey(chartRules).name}</span>'s type chart, which changes some matchups from the official games.</p>
+            <button onClick={() => setChartRules(null)} className="text-[10px] font-black uppercase tracking-widest text-amber-300 hover:text-white">Use the standard chart</button>
+          </div>
+        )}
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 sm:gap-8">
           <TypeChart team={team} generation={selectedGen} onReplace={handleReplacePokemon} />
           <OffensiveMatrix team={team} generation={selectedGen} onReplace={handleReplacePokemon} />
@@ -1279,6 +1292,7 @@ const App: React.FC = () => {
 
       <NoticeHost />
     </div>
+    </TypeRulesContext.Provider>
   );
 };
 

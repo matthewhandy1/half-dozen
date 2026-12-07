@@ -3,6 +3,7 @@ import React, { useState, useMemo } from 'react';
 import { PokemonTeam, PokemonData } from '../types';
 import { getChartForGen, getTypesForGen, getMoveMultiplier, TYPE_COLORS } from '../constants';
 import { Sword } from 'lucide-react';
+import { useTypeChart } from '../services/typeRules';
 import { TypeTooltip } from './PokemonSharedUI';
 
 interface OffensiveMatrixProps {
@@ -23,7 +24,7 @@ const OFFENSIVE_ARCHETYPES: Record<string, { pokemon: string; types: string[]; i
 const OffensiveMatrixView: React.FC<OffensiveMatrixProps> = ({ team, generation, onReplace }) => {
   const [hoveredType, setHoveredType] = useState<string | null>(null);
   const [isReplacing, setIsReplacing] = useState(false);
-  const chart = getChartForGen(generation);
+  const chart = useTypeChart(generation);
   const relevantTypes = getTypesForGen(generation);
 
   const getBestEffectiveness = (defendingType: string, pokemon: NonNullable<PokemonTeam[0]>) => {

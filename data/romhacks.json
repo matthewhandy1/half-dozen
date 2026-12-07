@@ -74,7 +74,7 @@
     "badge": 8
    }
   ],
-  "capNotes": "Blue Kaizo has no built-in level caps; levels are the highest on each boss team from the community Trainers sheet. The Elite Four and Champion use level 115 Pok\u00e9mon, and Prof. Oak takes Bruno's slot.",
+  "capNotes": "Blue Kaizo has no built-in level caps; levels are the highest on each boss team from the community Trainers sheet. The Elite Four and Champion use level 115 Pokémon, and Prof. Oak takes Bruno's slot.",
   "sources": [
    "https://drive.google.com/drive/folders/1WvPI61KXVdwHvdfXfOv4LMt58octHAKn",
    "https://docs.google.com/spreadsheets/d/1rqewYHOSalMHemDOf1pbbjsMHQzMcQYTmGUZGr_rexI",
@@ -403,7 +403,7 @@
     "badge": 8
    }
   ],
-  "capNotes": "Emerald Kaizo has no built-in level caps; these are the highest levels on each boss team from the community walkthrough. The whole Pok\u00e9mon League is level 100, and the hack sells cheap Rare Candies just before it.",
+  "capNotes": "Emerald Kaizo has no built-in level caps; these are the highest levels on each boss team from the community walkthrough. The whole Pokémon League is level 100, and the hack sells cheap Rare Candies just before it.",
   "sources": [
    "https://www.romhacking.net/hacks/4291/",
    "https://www.pokecommunity.com/threads/pokemon-emerald-kaizo.395830/",
@@ -584,7 +584,7 @@
     "badge": 8
    }
   ],
-  "capNotes": "The hack has soft level caps: gym leaders and Barry #3/#5 refuse to battle if any party Pok\u00e9mon is above the cap (Barry caps only apply to those fights). Levels here are the highest level on each boss's team in the Platinum Kaizo Docs trainer sheets.",
+  "capNotes": "The hack has soft level caps: gym leaders and Barry #3/#5 refuse to battle if any party Pokémon is above the cap (Barry caps only apply to those fights). Levels here are the highest level on each boss's team in the Platinum Kaizo Docs trainer sheets.",
   "sources": [
    "https://docs.google.com/spreadsheets/d/1y95UYKY9HNgZjUlbeZbQ3BWf5IqcFqAkmstC-OSa6vc",
    "https://docs.google.com/spreadsheets/d/1uAPGjsY5a-X9DJ9HK_Wyy8TcYHwzVI5uJ1UUwHo4MLI",
@@ -825,7 +825,16 @@
    "https://github.com/cRz-Shadows/Pokemon_Yellow_Legacy (tag V1.0.10: data/trainers/parties.asm, data/wild/*, data/pokemon/base_stats/*, scripts/*Gym.asm, data/maps/objects/*, data/events/prize*.asm)",
    "https://github.com/cRz-Shadows/Pokemon_Yellow_Legacy/releases/tag/V1.0.10",
    "https://docs.google.com/document/d/1JlZRhW2fcBUd7y23DB7MGfJCU95FK_yJI-QdRFdMawI (official Yellow Legacy doc)",
-   "https://github.com/pret/pokeyellow (vanilla baseline for stat comparison)"
-  ]
+   "https://github.com/pret/pokeyellow (vanilla baseline for stat comparison)",
+   "https://github.com/cRz-Shadows/Pokemon_Yellow_Legacy/blob/V1.0.10/data/types/type_matchups.asm"
+  ],
+  "chart": {
+   "ghost": {
+    "psychic": 2
+   },
+   "bug": {
+    "poison": 1
+   }
+  }
  }
 ]

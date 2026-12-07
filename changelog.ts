@@ -15,6 +15,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       'Eight popular ROM hacks are now games you can pick for a run: Radical Red, Emerald Imperium, Emerald Kaizo, Platinum Kaizo, Blue Kaizo, Yellow Legacy, Crystal Legacy and Emerald Legacy.',
       "Each one has its own level caps, every area with its wild Pokémon, the catch planner, and a guide page at halfdozen.ca/nuzlocke.",
       "Pokémon you catch get the hack's own types, abilities and base stats automatically, and evolving swaps in the new Pokémon's changes. They're marked with a * and can still be edited.",
+      "Yellow Legacy's changed type chart (Ghost beats Psychic, Bug is neutral against Poison) is used in its runs, its catch planner and its guide page. Loading a Yellow Legacy party into the team builder switches the matchup charts to it, with a button to go back to the standard chart.",
       'The data comes from each hack\'s own documentation and is free for everyone. Spot something wrong? Let us know through Contact.',
     ],
   },

@@ -30,8 +30,8 @@ export const CatchPlanner: React.FC<{
   const [showAll, setShowAll] = useState(false);
   const catchable = useMemo(() => catchableNow(run, data), [run.encounters, run.pokemon, run.rules.dupesClause, data]);
   const alive = party.filter(p => !p.death);
-  const spots = useMemo(() => partyWeakSpots(alive, run.generation), [alive.map(p => p.uid + (p.customTypes || p.types.map(t => t.name)).join()).join(), run.generation]);
-  const picks = useMemo(() => premium && alive.length ? rankPicks(catchable, alive, run.generation, 6) : [], [premium, catchable, spots]);
+  const spots = useMemo(() => partyWeakSpots(alive, run.generation, run.game), [alive.map(p => p.uid + (p.customTypes || p.types.map(t => t.name)).join()).join(), run.generation]);
+  const picks = useMemo(() => premium && alive.length ? rankPicks(catchable, alive, run.generation, 6, run.game) : [], [premium, catchable, spots]);
 
   if (!data.mons) {
     return <p className="text-center text-sm text-slate-500 py-10">The catch planner needs encounter data, which isn't available for this game yet. The Areas tab still lists every place to log.</p>;
