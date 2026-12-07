@@ -2,9 +2,18 @@
 import { useEffect, useState } from 'react';
 
 // Built by scripts/build-nuzlocke-areas.ts. Each game's file is its own chunk, loaded when a run opens.
+export interface CatchMon {
+  t: string[];  // types in this game
+  b: number;    // base stat total
+  f: number;    // evolution family id (see families)
+  l?: 1;        // legendary or mythical
+  e?: { i: number; n: string; t: string[]; b: number }[]; // last evolutions that exist in this game
+}
 export interface GameAreas {
   areas: { name: string; pokemon?: number[] }[];
   names: Record<number, string>; // Pokemon id -> PokéAPI name
+  mons?: Record<number, CatchMon>; // catch-planner data (scripts/build-catch-data.ts)
+  families?: Record<number, string[]>; // family id -> species names
 }
 
 const files = import.meta.glob<GameAreas>('../data/nuzlocke-areas/*.json', { import: 'default' });

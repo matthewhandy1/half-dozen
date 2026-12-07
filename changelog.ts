@@ -10,6 +10,16 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-12-07',
+    title: 'Nuzlocke catch planner',
+    items: [
+      "New Catch planner tab on your runs: every Pokémon you can still catch in areas you haven't used yet, with where to find it and what it evolves into. Filter by type or search, and tap an area to log it.",
+      'With the dupes clause on, families you already caught are left out.',
+      "It also shows your party's weak spots: types that hit several of your Pokémon super-effectively.",
+      'Premium: Fill my gaps ranks the Pokémon you can still catch by how well they, or what they evolve into, cover those weak spots, and says why.',
+    ],
+  },
+  {
+    date: '2026-12-07',
     title: 'ROM hack edits',
     items: [
       "Playing a ROM hack that rebalances Pokémon? Open a Pokémon's editor and choose \"Playing a ROM hack?\" to change its base stats and abilities.",

@@ -10,12 +10,13 @@ import { LEVEL_CAPS, currentCapIndex } from '../services/nuzlockeCaps';
 import { buildSharedRun, createRunShare, updateRunShare, deleteRunShare, runShareUrl } from '../services/runShare';
 import { buildSoulRun, soulPairs, partnerOf, applyPartnerDeaths, startSoulLink, joinSoulLink, syncSoulLink, endSoulLink } from '../services/soulLink';
 import { SoulLinkView } from '../types';
+import { CatchPlanner } from './CatchPlanner';
 import {
   NUZLOCKE_GAMES, GUIDE_GAMES, DEFAULT_RULES, RULE_LABELS, gameByKey, createRun, toRunPokemon, partyPokemon, boxPokemon,
   deadPokemon, runStats, findDupe, usedLocations, normalizeLocation, miniaturizeRunPokemon,
 } from '../services/nuzlocke';
 import {
-  ArrowLeft, ChevronLeft, ChevronRight, Gauge, Plus, Skull, Trophy, Flag, Trash2, MapPin, Swords, Package, Heart, Loader2, Search, X, RotateCcw, Award, Minus, Compass, Check, Share2, Copy, Link2, HeartHandshake, Crown,
+  ArrowLeft, ChevronLeft, ChevronRight, Gauge, Plus, Skull, Trophy, Flag, Trash2, MapPin, Swords, Package, Heart, Loader2, Search, X, RotateCcw, Award, Minus, Compass, Check, Share2, Copy, Link2, HeartHandshake, Crown, Crosshair,
 } from 'lucide-react';
 
 interface NuzlockePageProps {
@@ -234,7 +235,7 @@ const RunView: React.FC<RunViewProps> = ({ run, setRuns, mainBox, pokemonList, a
   const [logging, setLogging] = useState<false | { area: string }>(false);
   const [dying, setDying] = useState<RunPokemon | null>(null);
   const [hydrated, setHydrated] = useState<Record<string, PokemonData>>({});
-  const [tab, setTab] = useState<'box' | 'graveyard' | 'log' | 'areas' | 'soul'>('box');
+  const [tab, setTab] = useState<'box' | 'graveyard' | 'log' | 'areas' | 'soul' | 'plan'>('box');
   const updateRun = useCallback((fn: (r: NuzlockeRun) => NuzlockeRun) => {
     setRuns(prev => prev.map(r => r.id === run.id ? fn(r) : r));
   }, [run.id, setRuns]);
@@ -472,6 +473,7 @@ const RunView: React.FC<RunViewProps> = ({ run, setRuns, mainBox, pokemonList, a
           <button role="tab" aria-selected={tab === 'graveyard'} className={tabClass('graveyard')} onClick={() => setTab('graveyard')}><Skull className="w-3.5 h-3.5" /> Graveyard ({dead.length})</button>
           <button role="tab" aria-selected={tab === 'log'} className={tabClass('log')} onClick={() => setTab('log')}><MapPin className="w-3.5 h-3.5" /> Encounters ({run.encounters.length})</button>
           {partner && <button role="tab" aria-selected={tab === 'soul'} className={tabClass('soul')} onClick={() => setTab('soul')}><HeartHandshake className="w-3.5 h-3.5" /> Soul Link</button>}
+          {gameAreas?.mons && <button role="tab" aria-selected={tab === 'plan'} className={tabClass('plan')} onClick={() => setTab('plan')}><Crosshair className="w-3.5 h-3.5" /> Catch planner</button>}
           {gameAreas && <button role="tab" aria-selected={tab === 'areas'} className={tabClass('areas')} onClick={() => setTab('areas')}><Compass className="w-3.5 h-3.5" /> Areas ({gameAreas.areas.filter(a => used.has(normalizeLocation(a.name))).length}/{gameAreas.areas.length})</button>}
         </div>
 
@@ -506,6 +508,10 @@ const RunView: React.FC<RunViewProps> = ({ run, setRuns, mainBox, pokemonList, a
             </div>
           );
         })()}
+
+        {tab === 'plan' && gameAreas && (
+          <CatchPlanner run={run} data={gameAreas} party={party} premium={canHostSoulLink} signedIn={signedIn} onSignIn={onSignIn} supportUrl={supportUrl} onLog={area => setLogging({ area })} />
+        )}
 
         {tab === 'areas' && gameAreas && (() => {
           const left = gameAreas.areas.filter(a => !used.has(normalizeLocation(a.name)));

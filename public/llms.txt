@@ -7,8 +7,10 @@
 - Team builder: build teams of six for any generation, check offensive and defensive type coverage, set moves, abilities, items, natures, EVs, IVs and Tera Types, and import or export Pokémon Showdown sets.
 - Nuzlocke tracker: log the first encounter in each area, see the next level cap from your badge count, keep a party and Box per run, and send fainted Pokémon to a graveyard with what took them out.
 - Area lists for 16 games, with the wild Pokémon in each area for games PokéAPI covers.
+- Catch planner: every Pokémon still catchable in a run's unused areas, filterable by type (including what it evolves into).
+- ROM hack edits: change a Pokémon's base stats, types and abilities for hacks that rebalance them.
 - Shareable run pages with a preview image, and Soul Link runs with a friend (Pokémon caught in the same area are paired and fall together).
-- Free to use. Half Dozen Premium ($3 CAD a month on Ko-fi) adds unlimited saved teams and Nuzlocke runs and starting Soul Links.
+- Free to use. Half Dozen Premium ($3 CAD a month on Ko-fi) adds unlimited saved teams and Nuzlocke runs, starting Soul Links, and catch-planner picks that rank the Pokémon that best cover a party's weak spots.
 
 ## Nuzlocke guides (level caps and areas)
 
