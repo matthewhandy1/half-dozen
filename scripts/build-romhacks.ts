@@ -4,8 +4,8 @@
  *   data/nuzlocke-areas/<key>.json  areas + Pokémon ids (same format as the official games),
  *                                    plus "changes": the hack's own types/abilities/base stats
  *   data/romhacks.json              game list entries: name, version, level caps, notes, sources
- * Then run scripts/build-catch-data.ts for the catch planner data.
- *   npx tsx scripts/build-romhacks.ts && npx tsx scripts/build-catch-data.ts
+ * It then runs scripts/build-catch-data.ts, which adds the catch planner data back.
+ *   npx tsx scripts/build-romhacks.ts
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync } from 'fs';
 
@@ -79,3 +79,6 @@ for (const file of readdirSync('data/romhacks').filter(f => f.endsWith('.json'))
 }
 meta.sort((a, b) => a.name.localeCompare(b.name));
 writeFileSync('data/romhacks.json', JSON.stringify(meta, null, 1));
+
+// The area files were just rewritten without catch-planner data: rebuild it (it reads them back)
+await import('./build-catch-data');
